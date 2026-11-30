@@ -11,6 +11,8 @@
 // hug the tiling's edges.
 //
 // The dials and their ranges for a jali come from C-031's measures (`pieces/jali/grammar.md`).
+// Frozen (2026-12-01) as the record of C-032 to C-043: the generator's work goes on in agentic-blender's
+// shots/jali-design/, a Python port that draws the same masks (96 recipes checked; pieces/jali/grammar.md).
 import { distanceTo, signedDistance } from './field.js';
 import { noise1, noise2, hash2 } from './random.js';
 

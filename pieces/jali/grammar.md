@@ -3,6 +3,10 @@
 How a jali is made, in layers, each with its dials: what `engine/core/jali-design.js` draws (C-032), with the ranges
 real jalis measure (C-031, `README.md`), and what is still missing. Command line: `node engine/jali-design.mjs`.
 
+**Frozen (2026-12-01).** The generator stays as it is here, the record of C-032 to C-043. Work on generating jalis
+goes on in agentic-blender (`shots/jali-design/`), in a Python port that draws the same mask as
+`engine/core/jali-design.js` on all 96 recipes checked, among them every recipe these cards recorded.
+
 ## How it was made (METHOD 2c)
 
 A jali was set out on a dressed slab with compass, straight-edge and cord, then drilled and sawn through and finished
