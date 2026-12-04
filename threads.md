@@ -599,3 +599,15 @@ uneven, the style's type section needs a note for dark grounds; if both Impact p
 heaviest condensed caps should change.
 **Answer:** —
 
+### T-058 · Does a look worked out from the page's own subject beat a house style carried over from another page?
+
+**Status:** open
+**Parent:** C-011
+**Opened:** 2026-12-04
+**Question:** The second security writeup copied the first one's plum field-magazine look, and the judge asked for "new
+colored page, new theme + new kind of styling" (`docs/field-notes.md`, 2026-12-04). The baggage X-ray look that replaced
+it was worked out from the subject (scanners see material, not meaning). Build one page both ways, the carried-over
+look and the subject-derived one, with the same content, and ask C-011's questions. If the subject-derived one wins,
+METHOD gains a step: pick each page's look from its subject. If not, the request was about seeing the same look twice.
+**Answer:** —
+

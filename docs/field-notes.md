@@ -9,6 +9,62 @@ Newest first.
 
 ---
 
+## 2026-12-04 · A second page in the same look, and three name clashes in two days
+
+**The page.** "What a model download can prove": whether the checks that run when you download an open model would
+notice a fact planted with ROME ([live](https://rubix982.github.io/open-concept-lab/demos/model-download-checks/);
+source `open-concept-lab/security/model-download-checks/index.html`). It was built the day after the post-quantum map
+by copying that page's stylesheet and markup and changing only the content.
+
+### 1. The judge asked for a new look
+
+On seeing it, the judge wrote: "new colored page, new theme + new kind of styling is wanted". Three directions were
+offered: a baggage X-ray screen, a cyanotype blueprint, and Pakistani truck-art enamel painting. The judge picked the
+baggage X-ray. So on this page, a theme carried over from the previous page read to the judge as the same page again,
+not as a house style. That is one request, made while building, not a blind pick (T-058).
+
+### 2. The X-ray look, worked out from the process (METHOD step 2c)
+
+- **The process.** A conveyor pulls a bag through a fan of X-rays, so the image builds one line at a time. Two
+  detector energies sort what the rays pass through into material classes, and the software paints each class one
+  false colour, with brightness standing for thickness.
+- **Its constraint, which carries the page's argument.** The scanner sees material and density, never meaning. The
+  masthead shows a model copy clearing the scan, with the planted fact inside one weight file in the same colour as
+  everything around it.
+- **The imperfections kept.** Faint scan lines on every image panel, a soft glow where an edge meets air, and darker
+  colour where things overlap.
+- **The values.**
+  - Ground `#07111a`, text `#e8f1f5`.
+  - Orange `#ff9f43` for organic (the weights), green `#5fd38d` for mixed (configs), blue `#4aa8ff` for dense (code).
+  - Red `#ff4d6d` only for an alarm box.
+  - Type: Barlow Condensed 600 for headings, JetBrains Mono only for scanner readouts, and Atkinson Hyperlegible Next
+    at about 430 for reading.
+- **What the colour roles rest on.** The orange, green and blue convention of common baggage-scanner displays,
+  which was not checked against a manufacturer's manual. There is no process page for baggage scanners yet;
+  `processes/film-radiography.md` is the nearest.
+
+### 3. Three name clashes from copying a page
+
+All three were invisible in the code and showed only in screenshots.
+
+- **2026-12-03, a class.** The post-quantum page's sticky section bar shared `.bar` with its 8px coverage bars and
+  collapsed to 8px (entry below).
+- **2026-12-04, a class again.** The new signature panels were first named `.sg`. The copied stylesheet already used
+  `.sg` for the post-quantum handshake's segments, with `white-space:nowrap` and `overflow:hidden`, so the captions
+  ran on one line and were cut off. They are `.sigs` now.
+- **2026-12-04, an ID.** The masthead drawing was `<svg id="scan">`, and the scan-line texture was
+  `<pattern id="scan">`. `getElementById` returns the first one in the document, which was the pattern, so the
+  drawing was painted into the hidden definitions and the screen showed nothing. A check for elements past the
+  window's edge found it, because it listed shapes inside the hidden SVG.
+
+The fix each time was a rename. The lesson for an agent: when a new page starts from an old one, write a new
+stylesheet rather than copying the old one, or before the first screenshot, list the class names the two share and
+check for duplicate IDs. After the third clash, this page got a stylesheet written from scratch.
+
+Opened: T-058.
+
+---
+
 ## 2026-12-03 · The field-magazine style on a dark security reference page
 
 **The page.** A map of post-quantum cryptography libraries: 16 libraries across 8 languages in a filterable table, size
