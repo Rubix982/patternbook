@@ -33,6 +33,9 @@ Magazine hand-inked style (C-011), which beat the left one in a blind pick.*
    Lumenary's 214 (see below). Treatments change the pictures, not the page: in C-014, pages
    built with the engine were the ones the judge would rather spend time on, but the page
    around the pictures still needed a style to stop looking AI-made.
+5. Check `docs/field-notes.md` for the style or entry you picked. It records what happened when
+   one was used on a real page: what the judge asked to change while it was built, and faults that
+   only showed in the build. Nothing there is blind-tested.
 
 ## Pictures: treatments and the Lumenary engine
 
@@ -91,6 +94,7 @@ work yet, on the live site or locally. Everything else opens straight from disk.
 ```
 docs/library/<problem>/         problem entries, one file per source (template: docs/library/_template.md)
 docs/library/art-styles/        art styles, used alongside any problem entry
+docs/field-notes.md             what happened when the library was used on real pages (not blind-tested)
 METHOD.md                       how an entry is made and tested
 CARD.md                         the open card, and closed ones with results
 threads.md                      open questions, not yet worked on

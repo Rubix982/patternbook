@@ -562,3 +562,40 @@ the photographed ones carry the camera and the generated ones don't. Render gene
 to chance, the models were seeing the camera; if it stays, they see the design.
 **Answer:** —
 
+### T-055 · Does the field-magazine style on a plum night ground beat its white two-colour version?
+
+**Status:** open
+**Parent:** C-011
+**Opened:** 2026-12-03
+**Question:** On the post-quantum library map (`docs/field-notes.md`, 2026-12-03) the judge asked for a plum-black
+ground in place of the style's white while the page was being built ("it made it look more relaxing!") and kept it:
+page `#1a0f1f`, rose marks, dusty rose fills, lilac lines. The two were never compared blind. Build one page in both
+palettes with everything else the same, and ask C-011's questions and whether the judge would read it at length. If the
+plum page wins, the style file gets a night palette; if not, the request belonged to that page.
+**Answer:** —
+
+### T-056 · On a screen, does the style's "dense, never empty" mean filling the width rather than packing the spacing?
+
+**Status:** open
+**Parent:** C-011
+**Opened:** 2026-12-03
+**Question:** The style says no breathing room. On the post-quantum library map the judge asked twice for a wider page
+with more spacing, after being told this pulls against the style. Either the density doesn't carry from print to a
+long page read on a screen, or density means filling the width while lines and sections get room. Test them apart on
+one page: the same width with tight and roomy spacing, then the same spacing at 1180px and at full width on a wide
+screen. Close to T-006 (step-layout density).
+**Answer:** —
+
+### T-057 · Is the gap in weight between the style's display face and its body text a fault only on a dark ground?
+
+**Status:** open
+**Parent:** C-011
+**Opened:** 2026-12-03
+**Question:** C-011's winner pairs Impact with Century Schoolbook on white and drew no complaint about weight. The
+post-quantum library map paired Impact, used down to small buttons, with Literata at 400 on plum, and drew "too think
+then too light"; Oswald 600, IBM Plex Sans Condensed 600 and Literata at 440 fixed it. Set one page four ways (Impact
+and the fixed type, each on white and on plum) and ask which reads evenly. If only the plum Impact page is called
+uneven, the style's type section needs a note for dark grounds; if both Impact pages are, its advice to use the
+heaviest condensed caps should change.
+**Answer:** —
+

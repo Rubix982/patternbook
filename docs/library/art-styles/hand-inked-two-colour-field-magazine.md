@@ -34,6 +34,11 @@ one is excluded on its own terms, not only for copyright.
 > drawings and the page read as less AI-made, but the judge said the drawings looked filtered.
 > Not adopted until a retuned version passes (T-013).
 
+> **Used on a page (2026-12-03, not a blind pick):** a long security reference page. While it was
+> being built the judge asked for a plum-black ground in place of white, a wider page with more
+> spacing, and closer type weights, and the section links broke inside a frame. What changed is in
+> `docs/field-notes.md`; the open questions are T-055 to T-057.
+
 ## Palette
 
 Black plus **one** flat spot colour, on white. Each issue picked one spot ink: red in
@@ -48,6 +53,10 @@ Black plus **one** flat spot colour, on white. Each issue picked one spot ink: r
 
 The 1953 red has faded to terracotta in the scans (`#B37355`). Don't use that value: it
 lands on the agent's own default accent (C-005).
+
+Field note, untested (T-055): on one long page read on screen, the judge preferred this style
+repainted on a plum-black ground (`#1a0f1f`) with a rose spot and more than one tint. The values are
+in `docs/field-notes.md`, 2026-12-03.
 
 ## Drawing (the main thing)
 
@@ -71,6 +80,10 @@ lands on the agent's own default accent (C-005).
 - **Labels on drawings:** short condensed caps in a box (white or spot tint) with an arrow
   to the part: `MUFFLER`, `TAIL PIPE`, `INSERT CAP SEAL HERE`.
 - Speech balloons, hand-lettered caps, for asides from the people in the drawing.
+- Field note, untested (T-057): on a dark ground, Impact used for everything from headlines to
+  buttons, beside a body at weight 400, read as mismatched ("too think then too light", for
+  *thick*). Oswald 600 for headlines, a semibold condensed sans for labels, and the body at
+  about 440 evened it out.
 
 ## Layout
 
@@ -78,6 +91,8 @@ lands on the agent's own default accent (C-005).
   that runs across the top. A contents box lists articles by equipment type, with page numbers.
 - **Dense, never empty.** Art and text fill the page. Drawings break out of the columns and
   overlap their edges. No large blank areas, and no generous "breathing room" margins.
+  On one long reference page read on screen, the judge asked twice for more width and spacing
+  than this allows (field note, 2026-12-03; T-056).
 - **Steps as captioned panels:** a grid of 2–4 drawings, each with a numbered caption in a
   spot-tint box underneath ("1. Aim the ring so it screws on straight…").
 - **RIGHT / WRONG** drawn side by side, labelled in caps with arrows.
@@ -96,9 +111,16 @@ lands on the agent's own default accent (C-005).
 
 ## When this style fights the content
 
-- **Formal or legal pages** (terms, security notices). The voice is wrong there.
+- **Formal or legal pages** (terms, security notices). The voice is wrong there. A security
+  reference page, for choosing a library, took the voice made plainer without complaint (field
+  note, 2026-12-03), so the case may be notices rather than every security page.
 - **Audiences that would read slang as disrespect.** Keep the drawing and layout, and make
   the voice plainer.
 - **Practical limit for agents:** convincing hand-inked art is hard in SVG. A drawing with
   varied strokes, hatching and a light roughen is still closer to this than a clean vector
   icon.
+- **Labels in drawings collide.** Screenshot each drawing at desktop and phone widths. On the
+  2026-12-03 page four collisions showed only that way, and the interaction tests missed all four.
+- **Jump links inside a frame** (an artifact viewer, an embed): IntersectionObserver's
+  `rootMargin` is ignored in a cross-origin frame, so a section bar that relies on it marks the
+  wrong section. Work out the current section from the scroll position.
