@@ -75,6 +75,26 @@ catch. Three things were wrong, found with the research-legibility census:
 
 The fix was more words, not fewer: the page's visible text grew from 3,509 to about 4,600 words.
 
+### 5. The same request for room, on a second page
+
+After the rewrite went live, the judge wrote: "the font size, the organization, is a bit too small and less breathy".
+The page had a 17px body, 12px chart labels, about 34px between one finding and the next, and charts 360px tall.
+What went live instead:
+
+- body text 19px with a 1.7 line height, and the opening paragraphs, verdicts and list of findings at about 21px;
+- chart labels 14px, captions and source lines 15px to 17.5px, headings up to 58px;
+- about 72px between findings, and 26px to 30px of padding inside each chart's screen;
+- charts about 430px tall.
+
+It is the second time. On 3 December, on the post-quantum map, the judge asked for "more spacing for breathing room",
+and that page went to an 18px body with a 1.7 line height (the 2026-12-03 note below, section 2). This page then
+started smaller than that, at 17px. The lesson was kept as a note about that page and its style, so a page in a
+different style, built three days later, didn't inherit it.
+
+The two pages share no style: one is the field-magazine look, this one an oscilloscope. So the request for room doesn't
+come from the field-magazine style's "dense, never empty" rule, which bears on T-056. For an agent: start a reading page
+at a 19px body and leave about 70px between blocks, whatever the style, and shrink only if the judge asks.
+
 Questions raised: whether the entry's six rules beat an unguided agent is T-059, unchanged by this note. Two candidate
 rules came out of this page: that limits are checked against the data like claims (section 2), and that each finding
 gets its own heading and figure, with its terms defined where they first appear (section 4). The next use of the
