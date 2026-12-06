@@ -21,7 +21,7 @@ Magazine hand-inked style (C-011), which beat the left one in a blind pick.*
 
 1. Pick two things separately:
    - a **problem entry**: the folder in `docs/library/` that matches what your page has to do
-     (`step-by-step-instructions/`, `troubleshooting-by-symptom/`);
+     (`step-by-step-instructions/`, `troubleshooting-by-symptom/`, `checking-a-quantitative-claim/`);
    - an **art style** from `docs/library/art-styles/` for how it looks. Three styles so far:
      PS Magazine hand-inked (C-011) beat IKEA line art, which had beaten the default (C-008);
      NASA typographic (C-009) didn't help. Check a style's `tested_in` before relying on it.

@@ -9,6 +9,79 @@ Newest first.
 
 ---
 
+## 2026-12-06 · First use of the checking-a-quantitative-claim entry, on an oscilloscope page
+
+**The page.** "SubQ Savant check": seven claims from a model vendor's launch post, checked against public prices,
+public model shapes, the vendor's own charts, and a paid test of 40 requests (source `~/code/subq-savant-check/page`,
+built by `page/build.py` from the results). The entry (`docs/library/checking-a-quantitative-claim/`) was written the
+same morning from a web survey, and this was its first page.
+
+### 1. The look, and how it was chosen
+
+Three previews of the same real chart were offered on one sample page: an oscilloscope, a microfiche reader, a
+telephone switchboard. The judge picked the oscilloscope. Two things confused the judge on the way, and both were the
+builder's fault:
+
+- **An unlabelled grid.** The microfiche preview had a 7 × 14 grid of squares with one lit, meant as a fiche card's
+  frame map. The judge asked "i am not sure what this is?". A picture with no label, in a page about checking claims,
+  broke the entry's own first principle, that every element carries something you can check.
+- **The description of the preview page.** The judge asked "is there some other page I should be looking at?". A
+  preview page needs one plain sentence: it is one sample page, the looks are stacked, pick one.
+
+The process, for METHOD step 2c: a digital storage oscilloscope draws each input as a trace on a 10 × 8 graticule, in
+a fixed colour per channel, with the scale settings printed on the screen and cursors that read values off the trace.
+The constraint that carries the argument: a scope never shows a trace without its scale. That became a settings line
+on every chart ("x: prompt tokens, logarithmic · y: US$ per request · prices 6 Dec 2026"), which is the entry's rule 5
+(conditions beside the chart) in the instrument's own form. The vendor's published figures became saved reference
+traces, in white; our measurements are channel 1.
+
+### 2. The entry's rules on a real page
+
+- **Rule 2 (the headline states the finding).** Every chart headline and verdict sentence is computed from the data
+  in the page's script, not typed, so a headline can't drift from its numbers. This caught one overstatement before
+  it shipped: 105 ÷ 19 rounded to "6×" when it is 5.5×, so ratios under 10 now keep one decimal.
+- **Rule 4 (the reader sets the disputed assumption).** Two figures have controls: output length on the price chart,
+  and model shape and starting length on the compute chart, which steps through fixed lengths (a free slider
+  produced numbers like 102,687, which read as noise).
+- **Rule 6 (limits as sentences with numbers).** One limit was written before it was checked and was false: that the
+  model's reasoning text could be read in the run files. The vendor returns it as an encoded string. Checking every
+  limit against the data, not just every claim, is not in the entry yet.
+
+### 3. Faults that only showed in the build
+
+- **A phone page 722 px wide.** Two status labels and the chart settings lines were set to `white-space:nowrap`, and
+  one settings line held a long model description. An overflow check that listed only the first five offenders showed
+  only the (intentionally scrolling) section links, and missed them. Hiding sections one at a time found it.
+- **The validator against the process.** A scope's channel 1 is a bright yellow trace. The dark-mode lightness band
+  (OKLCH L 0.48–0.70) allows only an olive yellow (`#9ea327`), and the validator's band was followed. The page reads as
+  a scope anyway, so the band cost less than expected.
+
+### 4. The judge's verdict on the first version: not "one item at one time"
+
+After the first version was published, the judge wrote that the page "does not explain the findings clearly and cleanly
+enough, one item at one time". The entry's six rules were all met on that version, so this is a fault the rules don't
+catch. Three things were wrong, found with the research-legibility census:
+
+- **Terms used before they were explained: about 30.** Token, context window, time to first token, attention, FLOP,
+  reasoning, output allowance, seed, schema, tokenizer, and the oscilloscope's own REF and CH1 labels on the chart
+  settings lines. After the rewrite, about 3 remain (JSON, API, logarithmic), all in method details.
+- **Several findings packed into one place.** Verdict paragraphs carried three or four findings each, and two chart
+  headlines joined findings with a semicolon. The rewrite gives each finding its own heading and its own figure, and
+  the overview became a numbered list of findings, one per line, each with a small captioned trace.
+- **No running example, and no chronology.** The test's four questions were described in the abstract. The rewrite
+  shows one real log (eight of its 97,248 lines, with line numbers) and what the model answered to each question. A
+  new section, "How the test changed as it ran", keeps the reversals: streaming that couldn't time reading, reasoning
+  that came back encoded, requests that ran out of room and were sent again.
+
+The fix was more words, not fewer: the page's visible text grew from 3,509 to about 4,600 words.
+
+Questions raised: whether the entry's six rules beat an unguided agent is T-059, unchanged by this note. Two candidate
+rules came out of this page: that limits are checked against the data like claims (section 2), and that each finding
+gets its own heading and figure, with its terms defined where they first appear (section 4). The next use of the
+entry can test both.
+
+---
+
 ## 2026-12-04 · A second page in the same look, and three name clashes in two days
 
 **The page.** "What a model download can prove": whether the checks that run when you download an open model would

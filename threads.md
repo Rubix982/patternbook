@@ -611,3 +611,16 @@ look and the subject-derived one, with the same content, and ask C-011's questio
 METHOD gains a step: pick each page's look from its subject. If not, the request was about seeing the same look twice.
 **Answer:** —
 
+### T-059 · Does a claim-check page built from the checking-a-quantitative-claim entry beat one built without it?
+
+**Status:** open
+**Parent:** C-007
+**Opened:** 2026-12-06
+**Question:** The entry (`docs/library/checking-a-quantitative-claim/`) was written from a web survey of fact-checkers,
+data publishers, a benchmarking site and interactive explainers, outside a card. C-007 showed an entry can lose when an
+unguided agent already does what it says. Give two fresh agents the same claim and the same data (the SubQ Savant
+check's results are ready-made), one with the entry and one without, and ask C-011's questions blind. Count which of
+the six rules each page meets. If the entry's page wins and the unguided page misses rules 2, 4 and 5, those rules
+carry the entry. If the pages tie and both meet the rules, the entry restates what the agent already does.
+**Answer:** —
+
