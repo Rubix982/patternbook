@@ -9,6 +9,70 @@ Newest first.
 
 ---
 
+## 2026-12-07 · A chess wall-board page, and three requests: interactive, a story first, render the source
+
+**The page.** "Autofit check": the claims of a launch post for Autofit, a Claude Code plug-in that runs an agent on
+the TabPFN-4 table model, checked against the plug-in's code, Kaggle's own records and a test on three finished
+Kaggle competitions (source `~/code/autofit-check/page`, built by `page/build.py`). It started from the 12-06 lessons:
+a findings list, one heading and figure per finding, every term defined where it first appears.
+
+### 1. The look
+
+Three previews on one sample page: a punched-card tabulator, a chess tournament wall board, a photo-finish camera. The
+one-sentence description from 12-06 ("one sample page, three looks stacked, pick one") worked: the judge answered "B".
+The process: a demonstration board in a playing hall shows a game with pieces moved by hand, and the crosstable on the
+wall fills in each result. So results are pieces that move along a board (ours gold, the vendor's blue, hollow before
+and filled after), the 13 competitions are a crosstable, and the ground is a board's alternating green squares.
+
+### 2. The first draft met the 12-06 rules and was "too much text"
+
+The legibility census on the first draft found 28 terms used before they were explained; the fix brought it to 0.
+Then the judge wrote: "too much text and not interactive ... a data machine learning approach problems should be
+around interactive diagrams and visuals rather than a bunch of text -- showing over talking about it".
+
+So 12-06's "more words, simply" has a limit: past a point the definitions and the findings list turned into a wall of
+prose, around 285 lines of it. What replaced it, keeping every fact:
+
+- a **stepper** in the first screen that moves the pieces along the three leaderboards: plain, then plus the note's
+  trick, then the vendor's result, with one sentence of caption per step;
+- a **claims board** of the post's quotes, each with a verdict chip and a link, instead of the findings list;
+- a **crosstable whose rows open their source**: click a competition and the note the agent was given appears beside
+  it, with the line its label rests on highlighted;
+- an **explorer on real model output**: seven grade boundaries the reader drags over a histogram of held-out
+  predictions, with the score and a grade-mix chart live, and two presets (rounding, the vendor's cut points);
+- a **slider for a trade-off** (how coarsely to match dates: more matches against less agreement), and a **stepper for
+  a mechanism** (folds, then the blend chosen on them, then a test set);
+- **terms as tap-to-define popovers**, so legibility costs no paragraph; method, chronology and sources behind
+  `<details>`, limits still visible.
+
+### 3. "Someone may not know what these things are"
+
+After the interactive version: "someone may not absolutely know what Prudential, Autofit actually is ... an
+introduction, screenshot, mentions of its features, etc would help a lot". The page had defined terms, not things. A
+story section now comes after the stepper: what the model does (a schematic), what the plug-in looks like (its own
+screenshot, with a seven-stop tour that outlines one region at a time and, on a phone, shows it magnified), the
+evidence as the vendor published it, and the competition's own record (Kaggle's question, dates, prize, teams, what
+one row holds, how the target is spread).
+
+### 4. Faults that only showed in the build
+
+- **A full stop on its own line.** Terms were `<button>`s inside a sentence; Chrome lays a button out as an atomic
+  inline box even with `all:unset`, so the full stop after one wrapped alone. Spans with `role="button"` and
+  `tabindex="0"` fixed it.
+- **A move replayed on every resize.** The stepper's pieces animate by CSS transitions on persistent SVG groups; a
+  redraw on resize made new elements, so each redraw replayed the move. A redraw now sets positions with transitions
+  off.
+- **Source text shown raw.** Each competition's note is Markdown, and the panel showed it in a `<pre>`, asterisks and
+  all. The judge asked "this should render as Markdown, no?". It is escaped, then its bullets, bold and code spans
+  become HTML.
+- **A vendor's image on a public page.** The plug-in's screenshot is Apache 2.0 and ships with credit; the vendor's
+  chart is theirs, so public copies leave it out and the page swaps in a link when the file is missing.
+
+Questions raised: T-060, whether the interactive version beats the 12-06 findings-list version for a reader deciding
+whether the claim holds.
+
+---
+
 ## 2026-12-06 · First use of the checking-a-quantitative-claim entry, on an oscilloscope page
 
 **The page.** "SubQ Savant check": seven claims from a model vendor's launch post, checked against public prices,

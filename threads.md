@@ -624,3 +624,18 @@ the six rules each page meets. If the entry's page wins and the unguided page mi
 carry the entry. If the pages tie and both meet the rules, the entry restates what the agent already does.
 **Answer:** —
 
+
+### T-060 · Does an interactive claim-check page beat the findings-list page for a reader who decides?
+
+**Status:** open
+**Parent:** T-059
+**Opened:** 2026-12-07
+**Question:** The Autofit check's first draft followed the 12-06 lessons (a findings list one per line, a heading and
+figure per finding, every term defined inline) and the judge called it "too much text and not interactive"
+(`docs/field-notes.md`, 2026-12-07). The page that replaced it moves the same facts into steppers, a clickable
+crosstable, a draggable explorer and tap-to-define terms. Both versions exist (the first in the artifact's history,
+the second live), with the same facts. Show each to readers who must say whether "beats the baseline" holds, and time
+them and count right answers. If the interactive one is faster with no loss of right answers, METHOD gains "for data
+claims, build the interactives first". If readers miss facts that sit behind a click, the findings list stays, above
+the interactives.
+**Answer:** —
