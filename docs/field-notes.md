@@ -11,8 +11,8 @@ Newest first.
 
 ## 2026-12-08 · A working-paper page, and a header that said what fell but not why
 
-**The page.** "Bending Spoons AI cost check": a LinkedIn post saying "Bending Spoons AI coding spend is down 90%",
-checked against the company's Q3 2026 results release, where its numbers come from (source
+**The page.** "Bending Spoons AI cost check": the figure going around, "AI coding spend is down 90%", checked
+against Bending Spoons' Q3 2026 results release, where it comes from (source
 `~/code/bending-spoons-check/page`, built by `page/build.py`). It started from the 12-07 lessons: interactives first,
 a claims board, terms as tap-to-define popovers, method behind `<details>`.
 
@@ -60,6 +60,14 @@ claim about a change, the mechanism goes in the header with the measurement.
   the chart image has no text layer, so those quotes were checked by eye at full size.
 - **The census script found nothing.** It looks for Markdown marks, and rendered HTML has none. The hand count found
   15 terms used before they were explained, and all 15 were fixed.
+
+### 4. The claim, not the post
+
+The first version checked one post sentence by sentence: its text in the story section with the claims underlined,
+its author, and what his company sells. The judge asked for it not to mention the post, "just that some analysis was
+done". The page now opens with the figure going around and its source; the claims board lists the circulating claims
+in plain words rather than as quotes, and the section on who wrote the post is gone. The analysis lost nothing: every
+number came from the release.
 
 Questions raised: T-061, whether putting the mechanism in the header changes what readers take away.
 
