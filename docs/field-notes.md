@@ -9,6 +9,62 @@ Newest first.
 
 ---
 
+## 2026-12-08 · A working-paper page, and a header that said what fell but not why
+
+**The page.** "Bending Spoons AI cost check": a LinkedIn post saying "Bending Spoons AI coding spend is down 90%",
+checked against the company's Q3 2026 results release, where its numbers come from (source
+`~/code/bending-spoons-check/page`, built by `page/build.py`). It started from the 12-07 lessons: interactives first,
+a claims board, terms as tap-to-define popovers, method behind `<details>`.
+
+### 1. The look
+
+Three previews on one sample page: a utility bill's meter readings, an auditor's working papers, a Milan metro
+interchange. The judge picked B: "B looks really cool!". The process: an auditor's working paper ticks every figure
+against its source, keeps the key to the marks on the same sheet, and writes the auditor's own working in a different
+pencil from the client's figures. So the page has dark ruled paper, tick marks as the verdicts (✓ agreed, ≈ narrower,
+⊘ not in the source, Ⓔ an estimate), the release's line in cream ink, and our working (the multiplied line, the
+baseline, the rings round compared points) in red pencil, with Caveat for pencil notes.
+
+The colour script moved one colour. Green ticks next to red marks measured 13.0 apart under deuteranopia (ΔE in
+CIELAB after simulation). Teal `#4fd1c5` measured 38.1 against the red, with contrast 9.0 on the ground.
+
+### 2. The header said what fell, and not why
+
+The first draft's header had the finding as its title, a lead, and the post's chart with a baseline the reader drags,
+stepping to the chart the post left out and then to the two multiplied. The judge: "the page does not put it upfront
+in the hero header why the company has been able to reduce their costs". The release does say why, in its harness
+paragraph and in the two labels under its chart. The page had them, but lower down and in the story section.
+
+What fixed it: a before-and-after diagram between the lead and the chart. Each side is a small flow in boxes (a coding
+task, then the model it goes to, then how that is paid for), headed by the release's own chart label and footed by a
+pencil note saying what the chart measures on that side. Tapping a side lights up its weeks on the chart. The cause
+and the change of measurement sit in the same picture, so the header shows both why it fell and why the January
+comparison is shaky.
+
+The 12-07 interactive rules say what the reader can do; none of them said the first screen must answer "why". For a
+claim about a change, the mechanism goes in the header with the measurement.
+
+### 3. Faults that only showed in the build
+
+- **Dragging selected the chart's text.** Pointer drags on the SVG selected its labels, which showed as blue boxes
+  behind them in the screenshot. `user-select:none` on the chart's SVG fixed it.
+- **Labels too long for narrower plots.** At 1400 px the release's two long axis labels ran into each other. Below an
+  860 px plot they now switch to shorter forms, and to two words each on a phone.
+- **Pencil notes on top of lines.** "last estimate", "week 1 at 1.00" and "90% below the peak" each sat on a line; each
+  now goes to the clear side of the curve, worked out from the data.
+- **A caption that was false.** "Pull requests swing by up to a third from one week to the next" was written before it
+  was checked: week 27 to 28 is +79%. The caption now gives a computed figure.
+- **A date outside the chart.** "Bought Airtable and Miro during these weeks": Miro closed in week 44, after the chart
+  ends. The week of each date is now computed from the date.
+- **A paraphrase inside quote marks.** A script that checks every quote against its source found it. Text printed in
+  the chart image has no text layer, so those quotes were checked by eye at full size.
+- **The census script found nothing.** It looks for Markdown marks, and rendered HTML has none. The hand count found
+  15 terms used before they were explained, and all 15 were fixed.
+
+Questions raised: T-061, whether putting the mechanism in the header changes what readers take away.
+
+---
+
 ## 2026-12-07 · A chess wall-board page, and three requests: interactive, a story first, render the source
 
 **The page.** "Autofit check": the claims of a launch post for Autofit, a Claude Code plug-in that runs an agent on

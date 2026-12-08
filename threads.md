@@ -639,3 +639,17 @@ them and count right answers. If the interactive one is faster with no loss of r
 claims, build the interactives first". If readers miss facts that sit behind a click, the findings list stays, above
 the interactives.
 **Answer:** —
+
+### T-061 · Does putting the mechanism in the header change what readers take away from a claim check?
+
+**Status:** open
+**Parent:** T-060
+**Opened:** 2026-12-08
+**Question:** The Bending Spoons page's first header showed the finding and the measurement (a chart with a draggable
+baseline); the judge said it didn't put up front why the cost fell. A before-and-after diagram of the cause now sits
+between the lead and the chart (`docs/field-notes.md`, 2026-12-08). Both versions exist in the artifact's history. Ask
+readers, after one minute on each, why the cost fell and whether "spend is down 90%" holds. If the diagram version
+gets more right answers to the first without losing the second, the claim-check entry gains "for a claim about a
+change, show the mechanism in the first screen". If readers then accept the headline more often, the diagram is
+lending the claim credit, and it needs its measurement caveat drawn into it, as this page's pencil notes are.
+**Answer:** —
