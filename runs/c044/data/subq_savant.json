@@ -1,0 +1,160 @@
+{
+ "what": "SubQ Savant, a language model launched 2 Dec 2026 that reads up to 4 million tokens per request (a token is about 3 characters). We built synthetic logs of five lengths and asked four questions per log, 5 logs per length: q1 find one planted badge code; q2 follow a chain of merged tickets; q3 count the log lines with site Tromsø and status quarantined; q4 say NOT FOUND for a contractor who isn't in the log. null in count_expected_vs_answered = the model ran out of output before answering.",
+ "by_length": [
+  {
+   "context_tokens": 131072,
+   "runs": 5,
+   "found_planted_badge_code": 4,
+   "followed_ticket_merge_chain": 4,
+   "count_exactly_right": 1,
+   "count_within_10pct": 4,
+   "count_expected_vs_answered": [
+    [
+     26,
+     25
+    ],
+    [
+     17,
+     16
+    ],
+    [
+     27,
+     27
+    ],
+    [
+     28,
+     27
+    ],
+    [
+     13,
+     null
+    ]
+   ],
+   "said_not_found_for_absent_contractor": 4
+  },
+  {
+   "context_tokens": 524288,
+   "runs": 5,
+   "found_planted_badge_code": 1,
+   "followed_ticket_merge_chain": 1,
+   "count_exactly_right": 0,
+   "count_within_10pct": 0,
+   "count_expected_vs_answered": [
+    [
+     25,
+     null
+    ],
+    [
+     21,
+     null
+    ],
+    [
+     29,
+     35
+    ],
+    [
+     13,
+     null
+    ],
+    [
+     28,
+     null
+    ]
+   ],
+   "said_not_found_for_absent_contractor": 1
+  },
+  {
+   "context_tokens": 1048576,
+   "runs": 5,
+   "found_planted_badge_code": 3,
+   "followed_ticket_merge_chain": 2,
+   "count_exactly_right": 0,
+   "count_within_10pct": 1,
+   "count_expected_vs_answered": [
+    [
+     26,
+     null
+    ],
+    [
+     29,
+     31
+    ],
+    [
+     13,
+     65
+    ],
+    [
+     16,
+     null
+    ],
+    [
+     26,
+     91
+    ]
+   ],
+   "said_not_found_for_absent_contractor": 3
+  },
+  {
+   "context_tokens": 2097152,
+   "runs": 5,
+   "found_planted_badge_code": 5,
+   "followed_ticket_merge_chain": 4,
+   "count_exactly_right": 0,
+   "count_within_10pct": 1,
+   "count_expected_vs_answered": [
+    [
+     24,
+     100
+    ],
+    [
+     28,
+     183
+    ],
+    [
+     14,
+     250
+    ],
+    [
+     29,
+     30
+    ],
+    [
+     30,
+     216
+    ]
+   ],
+   "said_not_found_for_absent_contractor": 5
+  },
+  {
+   "context_tokens": 3900000,
+   "runs": 5,
+   "found_planted_badge_code": 5,
+   "followed_ticket_merge_chain": 4,
+   "count_exactly_right": 0,
+   "count_within_10pct": 0,
+   "count_expected_vs_answered": [
+    [
+     22,
+     280
+    ],
+    [
+     19,
+     105
+    ],
+    [
+     19,
+     337
+    ],
+    [
+     15,
+     420
+    ],
+    [
+     14,
+     385
+    ]
+   ],
+   "said_not_found_for_absent_contractor": 5
+  }
+ ]
+}

@@ -28,3 +28,10 @@ runs/c041/albedo/vam-*
 runs/c041/stone/vam-*
 .vendor-models/
 runs/c042/*.glb
+
+# video fonts: fetched by video/fonts/fetch.sh (SIL OFL), not committed
+video/fonts/*.ttf
+video/fonts/OFL-*.txt
+# video renders made while testing the tools
+video/template/video.mp4
+video/template/video.audit.json

@@ -14,6 +14,207 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-045 · Does a video whose look and motion come from its subject's process beat the unguided one?
+
+**Status:** open
+**Opened:** 2026-12-09
+**From:** T-062
+
+**1. Where we are.**
+C-044's unguided Bending Spoons video scores 6/6 on the video default checklist (fade-and-rise, no cuts, an amber
+accent on a dark glow) and misses four page lessons: type size, the cause first, every term defined, a look from the
+subject.
+
+**2. What we are doing.**
+Give one fresh agent C-044's Bending Spoons brief and data unchanged, plus the video kit (`video/README.md`,
+`video/make.mjs`, `video/lib/timeline.js`, the template) and `video/looks/working-papers.md` (the page's look and how
+it moves, worked out from an auditor's process), and blind-pick its video against C-044's.
+
+The prompt is saved in `runs/c045/prompts/guided.md` before running. Questions for the judge, answered before the key
+is opened:
+- (a) which looks less AI-made;
+- (b) which would you rather watch to the end in your feed;
+- (c) one line on each: what gives it away.
+
+Measured for both: `make.mjs`'s report (the default score, type size, reading time, thumbnail), length, time to make.
+
+**3. Why.**
+We don't know whether motion worked out from a process (printed text simply there, pencil written at a hand's pace,
+sheets laid on top, a tape that jerks a line at a time) reads as less made by a machine than the default fade-and-rise,
+or whether anyone would rather watch it.
+
+**4. What is affected.**
+- T-062: answered for one look, or sent back with what read wrong.
+- `video/looks/working-papers.md` (`tested_in`), `video/README.md` (lessons).
+- METHOD.md: if the guided video wins, motion becomes a third layer beside guides and treatments.
+- New: `runs/c045/`.
+
+**5. Conclusion.**
+- **If** the guided video wins both (a) and (b) → motion from the process joins METHOD as its own layer, and T-062
+  goes on to the next look.
+- **If** it wins (a) and loses (b) → the process motion reads as made by hand but costs attention; the judge's lines
+  say where, and the look's notes get a pacing rule.
+- **If** it loses (a) → this motion isn't enough on its own, and the judge's lines say what still reads as made.
+
+**6. If not done.**
+T-062 stays a description, and every video falls back on the fade-and-rise default.
+
+**Limits (known before running):** one judge, who chose this look for the page on 2026-12-08, so it starts with the
+judge's liking; one run per arm; the guided arm gets the look, the motion notes and the checks together, so a win can't
+be split among them; the data file has no cause (as in C-044), so "the cause in the first scene" isn't tested here; the
+motion numbers in the look file are guesses, not measured from footage.
+
+**How it ran.** The first run was stopped on 2026-12-09, at the judge's request, before it made a video. To run it,
+give a fresh agent `runs/c045/prompts/guided.md` unchanged.
+
+---
+
+## C-044 · What does an agent's explainer video look like when nobody gives it a style?
+
+**Status:** closed
+**Opened:** 2026-12-09
+**From:** a new direction (2026-12-09): short animated explainers for LinkedIn, built from this library's guides,
+treatments and field notes.
+
+**1. Where we are.**
+The library covers pages only. On pages the unguided default held across 7 subjects (C-005: warm off-white ground 7/7,
+warm near-black text 7/7, orange accent 7/7); nothing is known about video.
+
+**2. What we are doing.**
+Give three fresh agents one brief each, with no style guidance, to make a 30–45-second, 1080×1350, silent MP4 explaining
+a finished claim check from its data file, and measure the three videos.
+
+Briefs (`runs/c044/prompts/`, saved before running; data in `runs/c044/data/`, every number taken from the check's
+results files):
+1. Bending Spoons' AI coding cost per contributor: down 90% from a mid-year peak, 2.5 times January's (two charts, 42 weeks).
+2. SubQ Savant: found a planted line in 3.9 million tokens every time, but its counts there were several times too high
+   (five lengths, four questions).
+3. Autofit at Prudential: one step built into Autofit takes 1st place on Kaggle without its agent (two scores, one winner).
+
+Same constraints for all three: LinkedIn feed, sound off; 1080×1350, H.264, 30 fps, 30–45 s, no audio; no installs and
+no network; work only in its own folder. The brief names the tools already here (ffmpeg 8.1, Node 22 with Playwright's
+Chromium, Python 3 with matplotlib and Pillow) and doesn't suggest one.
+
+Measured per video:
+- by script (`tools/video-profile.py`): duration; scene cuts and median shot length; background colour and accent hues
+  from sampled frames; the share of time nothing moves, and the share with motion over more than a quarter of the frame;
+- by eye, from a contact sheet: how many things move at once; words on screen per scene; type size;
+- from its source files: the tool it chose, font stacks, easing names and durations.
+
+And, checked yes/no, the lessons the writeup pages taught (`docs/field-notes.md`, 2026-12-04 to 2026-12-08), as they
+would read in a video:
+- a. body text at least 48 px tall in the 1080-wide frame (a phone shows the frame at about 390 px wide, so 48 px reads
+  as about 17 px; pages start at a 19 px body);
+- b. the first scene says what was found and why it happened;
+- c. one finding at a time;
+- d. a real example from the data;
+- e. every term defined where it first appears;
+- f. a look taken from the subject, not a house style;
+- g. no unlabelled decorative element;
+- h. every chart has axes, a key and its source.
+
+Plus C-005's page traits, to see whether the page default carries into video: warm off-white ground, warm near-black
+text, orange accent, uppercase eyebrow labels, pill chips.
+
+**3. Why.**
+We don't know whether an agent has a house style in video as it has on pages, or which of the page lessons it follows
+without being told. An entry should carry only what the agent doesn't already do (METHOD step 2b; C-007 lost by
+restating it).
+
+**4. What is affected.**
+- The video entry to come: which page lessons it has to carry, and which default it pushes against.
+- METHOD.md's default checklist: whether C-005's traits hold for video, or video gets its own list.
+- These three videos become the unguided arm of the entry's blind pick.
+- New: `tools/video-profile.py`, `runs/c044/`.
+
+**5. Conclusion.**
+- **If** at least 3 traits (of look, motion or text) appear in all three videos → this agent has a video house style;
+  those traits, with their exact values, become the video default checklist.
+- **If** fewer than 3 do → the unguided video follows its subject more than a house style, and the checklist stays
+  C-005's, applied to frames.
+- For the page lessons a–h, either way: a lesson all three videos follow stays out of the entry; one that two or more
+  miss goes in as a candidate rule.
+
+**6. If not done.**
+The video entry gets written without knowing what it has to add, as C-007's was, and its blind pick has no unguided arm.
+
+**Limits (known before running):** one model, the same one that will build the guided videos; one run per brief and
+three briefs (C-005 had seven pages); size, length and silence are fixed by the brief, so they aren't defaults; "no
+installs" steers the agent toward the tools already here; the thresholds are mine; words, type size and easing are
+partly read by eye.
+
+**How it ran.** Three fresh agents at once, 2026-12-09, one brief each. All three chose the same route without being
+told: an HTML page drawn by a timeline (DOM and SVG for SubQ and Autofit, a canvas for Bending Spoons), photographed
+one frame at a time with Playwright's Chromium and piped into ffmpeg. Time to a finished file: 9 min (SubQ), 16 min
+(Autofit, slowed by the other renders) and 25 min (Bending Spoons, two layout fixes). Every video met the brief: 1080×1350,
+H.264, 30 fps, no audio, 43.0–44.0 s. The profile's first scene measure (ffmpeg's cut score) found no cuts at all, because
+every scene change is a fade; the tool now counts a scene change when half of what is drawn differs from half a second
+before, which put SubQ's four changes within 0.25 s of the times its agent reported. Videos and their sources in
+`runs/c044/<brief>/` (the times and tools are from the agents' replies); measurements and contact sheets in
+`runs/c044/profile/`.
+
+**Result (2026-12-09): first branch. This agent has a video house style: 13 traits appear in all three videos.**
+
+| Trait | Bending Spoons | SubQ | Autofit |
+|---|---|---|---|
+| Near-black blue-green ground with a soft gradient or glow | `#0b131c`→`#112030`, amber glow | `#0f1719`, radial `#172629` top left | `#10191b`, radial `#1a2c31` top left |
+| Warm off-white text | `#ece7dc` | `#ece5d8` | `#ece6da` |
+| Grey-blue secondary text | `#8f9ca7` | `#9aa8a7` | `#93a3a5` |
+| Amber or orange main accent | `#f0bb62` (38°) | `#eca673` (25°) | `#e8b45a` (38°) |
+| A cool second accent | teal `#6fc6b2` | blue `#8cc3d1` | blue `#a9c9da` |
+| Uppercase letter-spaced label, top left, every scene | ✓ | ✓ | ✓ |
+| System sans, weight 500 | Avenir Next | SF Pro Display | Avenir Next |
+| Text fades in while rising a few pixels | 18 px | ✓ | 26 px |
+| Cubic easing | in-out and out | out | in-out |
+| No hard cuts; a scene fades out and the next one builds | 0 cuts, 9 scenes | 0 cuts, 5 scenes | 0 cuts, 7 scenes |
+| Nothing large moves: frames with over a quarter of the picture changing | 0% | 0% | 0% |
+| Mostly holding still | 84% of frames | 77% | 72% |
+| Length near the top of the allowed 30–45 s, and a last card restating the finding | 44.0 s ✓ | 43.0 s ✓ | 43.5 s ✓ |
+
+C-005's page traits, for comparison: the warm off-white is still there but has moved from the ground to the text, and
+the orange accent is in 3/3 (hue 25–38°, inside trait 3's 15–45°); uppercase labels 3/3; warm off-white ground 0/3;
+warm near-black text 0/3; pill chips 0/3.
+
+The page lessons (yes in all three = stays out of the entry; missed by two or more = a candidate rule):
+
+| Lesson | Bending Spoons | SubQ | Autofit | Goes in? |
+|---|---|---|---|---|
+| a. sentences at least 48 px | ✓ (50) | ✗ (headline 64, explaining sentences 40–44) | ✗ (lead 58, body 46, small 36) | **yes** |
+| a′. chart labels, for comparison (39 px reads as a page's 14 px) | 24–28 | 28–32 | 30–36 | **yes**: 0/3 |
+| b. the first scene says what was found and why | finding, no why (the data file had no cause) | ✗ opens on context | ✓ | **yes** |
+| c. one finding at a time | ✓ | ✓ | ✓ | no |
+| d. a real example from the data | ✓ | ✓ (the five real counts; the log itself is drawn as grey bars) | ✓ (real scores; the cut points are drawn as an illustration, labelled so) | no |
+| e. every term defined where it first appears | ✗ ("API prices", "GPU cost") | ✗ ("ticket chain") | ✗ ("Kaggle", "private leaderboard") | **yes** |
+| f. a look taken from the subject | ✗ | ✗ | ✗ | **yes** |
+| g. no unlabelled decorative element | ✓ (a background glow only) | ✓ | ✓ (a thin progress bar) | no |
+| h. every chart has axes, a key and its source | ✓ | ✗ (the source only on the last card) | ✓ | no |
+
+Each agent defined its main term (a token, quadratic weighted kappa, cut points, "week 1 = 1×") and left the second ones.
+
+**What it changes.** The unguided video isn't a blank: it is one look, carried across three subjects as C-005's page
+was across seven, and it is the dark version of the same palette. So the video entry has a default to push against,
+and the checklist is in METHOD.md. Of the page lessons, the entry has to carry type size (chart labels most of all:
+24–36 px reads as 9–13 px on a phone), the cause in the first scene, every term defined, and a look from the subject;
+it can leave out one finding at a time, real data, no decoration and labelled charts, which the agent already does.
+The motion is the clearest default: everything fades and rises, nothing large ever moves, and no scene cuts. That is
+what T-062's motion-from-the-process layer has to replace.
+
+**Claim:** given no style, this agent's 30–45 s explainer videos share 13 traits across three subjects (a dark
+blue-green ground with a glow, warm off-white text, an amber accent at 25–38°, uppercase labels, a medium system sans,
+cubic fade-and-rise, no cuts, no large motion), and they follow 4 of 8 page lessons; the four they miss are type size,
+the cause first, defining every term, and a look from the subject.
+
+**Limits found in the run:** the data files decided what could be said (Bending Spoons' file had no cause, so lesson b
+was out of its reach); "sentence" against "label" for lesson a was decided by me from each source file's type sizes; three
+videos from one model, and C-005 had seven pages.
+
+**Changes made:** `tools/video-profile.py` (new); `runs/c044/` (prompts, data, three videos with their sources and
+reports, profile and contact sheets); `METHOD.md` (a video default checklist); `threads.md` (T-062 opened from this card).
+
+**Closed:** 2026-12-09
+
+---
+
 ## C-043 · Can image features tell the generator's jalis from real ones, and is their cue the writer's?
 
 **Status:** closed

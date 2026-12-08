@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bending Spoons AI coding cost per contributor (video scene)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0c141d; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+// Every frame is drawn by renderFrame(t), t in seconds. render.mjs steps t at 30 fps.
+const W = 1080, H = 1350;
+const DUR = 44.0;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const layer = document.createElement('canvas');
+layer.width = W; layer.height = H;
+const lctx = layer.getContext('2d');
+
+const FONT = '"Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const C = {
+  bgTop: '#0b131c',
+  bgBot: '#112030',
+  text: '#ece7dc',
+  soft: 'rgba(236,231,220,0.80)',
+  muted: '#8f9ca7',
+  grid: 'rgba(236,231,220,0.08)',
+  gold: '#f0bb62',
+  teal: '#6fc6b2',
+  rose: '#e98b8c',
+};
+const LEFT = 72, TEXTW = 936;
+
+// ---------- small helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const easeOut = u => 1 - Math.pow(1 - u, 3);
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+// 0..1 visibility for a window [a, b] with fade-in fi and fade-out fo
+function win(t, a, b, fi = 0.45, fo = 0.4) {
+  if (t < a || t > b) return 0;
+  const i = fi > 0 ? easeOut(clamp((t - a) / fi)) : 1;
+  const o = fo > 0 ? easeOut(clamp((b - t) / fo)) : 1;
+  return Math.min(i, o);
+}
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function setFont(c, size, weight) { c.font = `${weight} ${size}px ${FONT}`; }
+function measure(s, size, weight = 500, spacing = 0) {
+  ctx.save(); setFont(ctx, size, weight); ctx.letterSpacing = spacing + 'px';
+  const w = ctx.measureText(s).width; ctx.restore(); return w;
+}
+function txt(s, x, y, o = {}) {
+  const { size = 40, weight = 500, color = C.text, align = 'left', alpha = 1, spacing = 0, baseline = 'alphabetic', c = ctx } = o;
+  if (alpha <= 0.001) return;
+  c.save();
+  c.globalAlpha *= alpha;
+  setFont(c, size, weight);
+  c.letterSpacing = spacing + 'px';
+  c.fillStyle = color; c.textAlign = align; c.textBaseline = baseline;
+  c.fillText(s, x, y);
+  c.restore();
+}
+// Rich paragraph: words written as "g|90%" are drawn in gold, "t|" teal, "r|" rose.
+const MARK = { g: C.gold, t: C.teal, r: C.rose };
+function parseWords(s) {
+  return s.split(' ').map(w => {
+    const m = w.match(/^([gtr])\|(.*)$/);
+    return m ? { w: m[2], color: MARK[m[1]] } : { w, color: null };
+  });
+}
+function para(s, x, y, o = {}) {
+  const { size = 50, weight = 500, lh = Math.round(size * 1.25), maxW = TEXTW, color = C.text, alpha = 1 } = o;
+  if (alpha <= 0.001) return 0;
+  const words = parseWords(s);
+  const space = measure(' ', size, weight);
+  const lines = [[]]; let cur = 0;
+  for (const wd of words) {
+    const ww = measure(wd.w, size, weight);
+    if (cur > 0 && cur + space + ww > maxW) { lines.push([]); cur = 0; }
+    lines[lines.length - 1].push({ ...wd, ww });
+    cur += (cur > 0 ? space : 0) + ww;
+  }
+  lines.forEach((line, i) => {
+    let cx = x;
+    for (const wd of line) {
+      txt(wd.w, cx, y + i * lh, { size, weight, color: wd.color || color, alpha });
+      cx += wd.ww + space;
+    }
+  });
+  return lines.length * lh;
+}
+// A caption that rises a little as it fades in
+function caption(s, t, a, b, o = {}) {
+  const al = win(t, a, b, 0.45, 0.35);
+  if (al <= 0) return;
+  const rise = (1 - easeOut(clamp((t - a) / 0.55))) * 18;
+  para(s, LEFT, (o.y || 205) + rise, { size: o.size || 50, alpha: al, color: C.text });
+}
+
+// ---------- data ----------
+let D = null;
+window.init = async (raw) => {
+  const weeks = raw.weeks;
+  const series = obj => weeks.filter(w => obj[String(w)] !== undefined).map(w => ({ w, v: obj[String(w)] }));
+  D = {
+    cpc: series(raw.cost_per_contributor),
+    prs: series(raw.prs_per_contributor),
+    cpp: series(raw.cost_per_pr),
+    measure: raw.cost_measure,
+    missing: raw.missing_weeks,
+  };
+  const max = s => s.reduce((a, b) => (b.v > a.v ? b : a));
+  D.peak = max(D.cpc);
+  D.last = D.cpc[D.cpc.length - 1];
+  D.cppPeak = max(D.cpp);
+  D.cppLast = D.cpp[D.cpp.length - 1];
+  D.prsLast = D.prs[D.prs.length - 1];
+  const est = Object.keys(raw.cost_measure).filter(k => raw.cost_measure[k] === 'estimated').map(Number);
+  const act = Object.keys(raw.cost_measure).filter(k => raw.cost_measure[k] === 'actual').map(Number);
+  D.estFrom = Math.min(...est); D.estTo = Math.max(...est);
+  D.actFrom = Math.min(...act); D.actTo = Math.max(...act);
+  // Every number shown on screen is built here from the data.
+  const fallPct = (D.last.v / D.peak.v - 1) * 100;          // -90.5
+  const vsW1 = D.last.v / 1.0;                               // indexed: week 1 = 1
+  D.L = {
+    fall: `−${Math.trunc(-fallPct)}%`,                  // "−90%" (90.5% fall, truncated as in the finding)
+    vsW1: `${vsW1.toFixed(1)}×`,                         // "2.5×"
+    peak: `${Math.round(D.peak.v)}×`,                    // "26×"
+    peakWeek: D.peak.w,                                       // 32
+    lastWeek: D.last.w,                                       // 42
+    cppPeak: `${D.cppPeak.v.toFixed(1)}×`,               // "7.8×"
+    cppLast: `${D.cppLast.v.toFixed(2)}×`,               // "0.57×"
+    prsLast: `${D.prsLast.v.toFixed(1)}×`,               // "4.4×"
+    weeksFalling: D.last.w - D.peak.w,                        // 10
+  };
+  for (const w of [400, 500]) { try { await document.fonts.load(`${w} 50px "Avenir Next"`); } catch (e) {} }
+  return {
+    peakWeek: D.peak.w, peak: D.peak.v, last: D.last.v, fallPct, vsW1,
+    cppPeak: D.cppPeak.v, cppLast: D.cppLast.v, prsLast: D.prsLast.v,
+    estimated: [D.estFrom, D.estTo], actual: [D.actFrom, D.actTo],
+    labels: D.L,
+    fontOk: document.fonts.check('500 50px "Avenir Next"'),
+  };
+};
+
+// ---------- chart primitives ----------
+function runs(series) {
+  const out = []; let cur = [];
+  for (const p of series) {
+    if (cur.length && p.w - cur[cur.length - 1].w > 1) { out.push(cur); cur = []; }
+    cur.push(p);
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+function partial(run, p) {
+  const pts = [];
+  for (let i = 0; i < run.length; i++) {
+    const a = run[i];
+    if (a.w <= p) { pts.push(a); continue; }
+    if (i > 0 && run[i - 1].w < p) {
+      const b = run[i - 1], u = (p - b.w) / (a.w - b.w);
+      pts.push({ w: p, v: b.v + (a.v - b.v) * u });
+    }
+    break;
+  }
+  return pts;
+}
+function makeBox(x0, x1, y0, y1, yMax) {
+  return {
+    x0, x1, y0, y1, yMax,
+    X: w => x0 + (w - 1) / 41 * (x1 - x0),
+    Y: v => y1 - v / yMax * (y1 - y0),
+  };
+}
+// Draw a series up to week p into context c. opts.dash(run) -> 0..1 dash amount.
+function drawSeries(c, series, p, box, o = {}) {
+  const { color = C.gold, width = 5, fill = 0.16, dash = () => 0, runAlpha = () => 1, head = true } = o;
+  const rs = runs(series);
+  for (const run of rs) {
+    const pts = partial(run, p);
+    if (pts.length < 1) continue;
+    const ra = runAlpha(run);
+    c.save();
+    c.globalAlpha *= ra;
+    if (pts.length >= 2 && fill > 0) {
+      const g = c.createLinearGradient(0, box.y0, 0, box.y1);
+      g.addColorStop(0, hexA(color, fill)); g.addColorStop(1, hexA(color, 0));
+      c.beginPath();
+      c.moveTo(box.X(pts[0].w), box.y1);
+      pts.forEach(q => c.lineTo(box.X(q.w), box.Y(q.v)));
+      c.lineTo(box.X(pts[pts.length - 1].w), box.y1);
+      c.closePath(); c.fillStyle = g; c.fill();
+    }
+    if (pts.length >= 2) {
+      c.beginPath();
+      pts.forEach((q, i) => (i ? c.lineTo(box.X(q.w), box.Y(q.v)) : c.moveTo(box.X(q.w), box.Y(q.v))));
+      c.strokeStyle = color; c.lineWidth = width; c.lineJoin = 'round'; c.lineCap = 'round';
+      const d = dash(run);
+      if (d > 0.001) { c.lineCap = 'butt'; c.setLineDash([15, 0.01 + 11 * d]); } else c.setLineDash([]);
+      c.shadowColor = hexA(color, 0.35); c.shadowBlur = 12;
+      c.stroke();
+    }
+    c.restore();
+    // glowing head while drawing
+    const endW = run[run.length - 1].w;
+    if (head && p > run[0].w && p < endW) {
+      const q = pts[pts.length - 1];
+      dot(c, box.X(q.w), box.Y(q.v), 8, color, 1, true);
+    }
+  }
+}
+function pulse(x, y, t, t0) {
+  const u = (t - t0) / 1.1;
+  if (u < 0 || u > 1) return;
+  ctx.save();
+  ctx.globalAlpha *= (1 - u) * 0.9;
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 9 + 34 * easeOut(u), 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+function dot(c, x, y, r, color, alpha = 1, glow = false) {
+  if (alpha <= 0.001) return;
+  c.save(); c.globalAlpha *= alpha;
+  if (glow) { c.shadowColor = hexA(color, 0.8); c.shadowBlur = 18; }
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = color; c.fill();
+  c.shadowBlur = 0;
+  c.lineWidth = 3; c.strokeStyle = '#0b131c'; c.stroke();
+  c.restore();
+}
+function hline(x0, x1, y, color, alpha = 1, w = 1.5, dashA = null) {
+  if (alpha <= 0.001) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.lineWidth = w;
+  if (dashA) ctx.setLineDash(dashA);
+  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.restore();
+}
+function vline(x, y0, y1, color, alpha = 1, w = 1.5, dashA = null) {
+  if (alpha <= 0.001) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.lineWidth = w;
+  if (dashA) ctx.setLineDash(dashA);
+  ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); ctx.restore();
+}
+function arrowDown(x, y0, y1, prog, color, alpha) {
+  if (alpha <= 0.001 || prog <= 0) return;
+  const yEnd = lerp(y0, y1, prog);
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, yEnd - 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 11, yEnd - 16); ctx.lineTo(x + 11, yEnd - 16); ctx.lineTo(x, yEnd + 1); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ---------- persistent furniture ----------
+function background() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, C.bgTop); g.addColorStop(1, C.bgBot);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = ctx.createRadialGradient(W * 0.78, H * 0.42, 40, W * 0.78, H * 0.42, 950);
+  r.addColorStop(0, 'rgba(240,187,98,0.045)'); r.addColorStop(1, 'rgba(240,187,98,0)');
+  ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
+}
+function kicker() {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(LEFT + 6, 84, 6, 0, Math.PI * 2); ctx.fillStyle = C.gold; ctx.fill();
+  ctx.restore();
+  txt('BENDING SPOONS  ·  AI CODING COST', LEFT + 24, 93, { size: 25, weight: 500, color: C.muted, spacing: 3 });
+}
+function sourceLine(alpha) {
+  txt('Source: Bending Spoons, Q3 2026 results release, page 4', LEFT, 1252, { size: 24, weight: 400, color: C.muted, alpha });
+}
+
+// ---------- scene 1 and 6: the finding as two numbers ----------
+function titleCard(t, alpha, drawT0, compact, pulses) {
+  if (alpha <= 0.001) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  para('AI coding cost per contributor at Bending Spoons', LEFT, 206, { size: 58, weight: 500, lh: 70 });
+  const colB = 588;
+  txt(D.L.fall, LEFT - 6, 475, { size: 168, weight: 500, color: C.gold });
+  txt(D.L.vsW1, colB - 6, 475, { size: 168, weight: 500, color: C.gold });
+  para(`since its mid-year peak (week ${D.L.peakWeek})`, LEFT, 532, { size: 34, weight: 400, lh: 44, maxW: 440, color: C.soft });
+  para('what it was in January (week 1)', colB, 532, { size: 34, weight: 400, lh: 44, maxW: 420, color: C.soft });
+
+  // the shape behind the two numbers
+  const y0 = 690, y1 = compact ? 930 : 1100;
+  const box = makeBox(110, 925, y0, y1, 28);
+  const p = 1 + 41 * ease(clamp((t - drawT0) / 3.0));
+  hline(box.x0, box.x1, box.y1, C.grid, 1, 1.5);
+  hline(box.x0, box.x1, box.Y(1), 'rgba(236,231,220,0.22)', 1, 1.5, [4, 7]);
+  drawSeries(ctx, D.cpc, p, box, { color: C.gold, width: 4.5, fill: 0.14 });
+  const pk = D.peak, ls = D.last;
+  dot(ctx, box.X(1), box.Y(1), 7, C.gold, p >= 1.05 ? 1 : 0);
+  txt('1×', box.X(1) - 18, box.Y(1) + 9, { size: 28, color: C.soft, align: 'right', alpha: ramp(t, drawT0, drawT0 + 0.4) });
+  const pa = p >= pk.w ? easeOut(ramp(p, pk.w, pk.w + 1.5)) : 0;
+  dot(ctx, box.X(pk.w), box.Y(pk.v), 8, C.gold, pa);
+  txt(D.L.peak, box.X(pk.w), box.Y(pk.v) - 22, { size: 36, color: C.text, align: 'center', alpha: pa });
+  const la = p >= ls.w - 0.01 ? 1 : 0;
+  dot(ctx, box.X(ls.w), box.Y(ls.v), 8, C.gold, la);
+  if (pulses) { pulse(box.X(pk.w), box.Y(pk.v), t, 0.5); pulse(box.X(ls.w), box.Y(ls.v), t, 1.9); pulse(box.X(pk.w), box.Y(pk.v), t, 3.3); pulse(box.X(ls.w), box.Y(ls.v), t, 4.5); }
+  txt(D.L.vsW1, box.X(ls.w) + 18, box.Y(ls.v) + 12, { size: 36, color: C.text, alpha: la });
+  const ly = box.y1 + 42;
+  txt('week 1', box.X(1), ly, { size: 26, weight: 400, color: C.muted, align: 'center' });
+  txt(`week ${pk.w}`, box.X(pk.w), ly, { size: 26, weight: 400, color: C.muted, align: 'center' });
+  txt(`week ${ls.w}`, box.X(ls.w), ly, { size: 26, weight: 400, color: C.muted, align: 'center' });
+  ctx.restore();
+}
+
+// ---------- scene 2: the two published charts ----------
+function inputsScene(t, alpha) {
+  if (alpha <= 0.001) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  const A = makeBox(130, 900, 455, 690, 8.5);
+  const B = makeBox(130, 900, 855, 1090, 8.5);
+  const pA = 1 + 41 * ease(ramp(t, 6.6, 8.8));
+  const pB = 1 + 41 * ease(ramp(t, 7.3, 9.5));
+  for (const [box, label, color, aT] of [[A, 'Pull requests per contributor', C.teal, 6.4], [B, 'AI coding cost per pull request', C.rose, 7.1]]) {
+    const la = ramp(t, aT, aT + 0.4);
+    txt(label, box.x0, box.y0 - 26, { size: 31, weight: 500, color, alpha: la });
+    hline(box.x0, box.x1, box.y1, C.grid, la, 1.5);
+    hline(box.x0, box.x1, box.Y(1), 'rgba(236,231,220,0.22)', la, 1.5, [4, 7]);
+    txt('1×', box.x0 - 16, box.Y(1) + 9, { size: 26, weight: 400, color: C.muted, align: 'right', alpha: la });
+  }
+  drawSeries(ctx, D.prs, pA, A, { color: C.teal, width: 4.5, fill: 0.13 });
+  drawSeries(ctx, D.cpp, pB, B, { color: C.rose, width: 4.5, fill: 0.13 });
+  const ea = easeOut(ramp(pA, 41.9, 42) * ramp(t, 8.8, 9.2));
+  dot(ctx, A.X(42), A.Y(D.prsLast.v), 7, C.teal, ea);
+  txt(D.L.prsLast, A.X(42) + 16, A.Y(D.prsLast.v) + 11, { size: 34, color: C.text, alpha: ea });
+  const pka = pB >= D.cppPeak.w ? easeOut(ramp(pB, D.cppPeak.w, D.cppPeak.w + 1.5)) : 0;
+  dot(ctx, B.X(D.cppPeak.w), B.Y(D.cppPeak.v), 7, C.rose, pka);
+  txt(D.L.cppPeak, B.X(D.cppPeak.w), B.Y(D.cppPeak.v) - 18, { size: 32, color: C.text, align: 'center', alpha: pka });
+  const eb = easeOut(ramp(t, 9.5, 9.9));
+  dot(ctx, B.X(42), B.Y(D.cppLast.v), 7, C.rose, eb);
+  txt(D.L.cppLast, B.X(42) + 16, B.Y(D.cppLast.v) + 11, { size: 34, color: C.text, alpha: eb });
+  // x axis under the second chart
+  const xa = ramp(t, 7.1, 7.5);
+  for (const w of [1, 10, 20, 30, 42]) {
+    txt(w === 1 ? 'week 1' : String(w), B.X(w), B.y1 + 40, { size: 26, weight: 400, color: C.muted, align: 'center', alpha: xa });
+  }
+  // multiply sign between the charts
+  const ma = easeOut(ramp(t, 10.1, 10.6));
+  if (ma > 0) {
+    const s = lerp(0.6, 1, ma);
+    ctx.save(); ctx.translate(515, 770); ctx.scale(s, s);
+    txt('×', 0, 0, { size: 78, weight: 400, color: C.text, align: 'center', baseline: 'middle', alpha: ma });
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- scenes 3 to 5: the main chart ----------
+const P0 = { x0: 130, x1: 900, y0: 450, y1: 1070 };
+function mainYMax(t) {
+  const lo = Math.log(6), hi = Math.log(30);
+  if (t < 22.6) return 30;
+  if (t < 24.0) return Math.exp(lerp(hi, lo, ease(ramp(t, 22.6, 24.0))));
+  if (t < 31.0) return 6;
+  if (t < 32.2) return Math.exp(lerp(lo, hi, ease(ramp(t, 31.0, 32.2))));
+  return 30;
+}
+function mainProgress(t) {
+  if (t < 13.9) return 1;
+  if (t < 17.4) return 1 + 31 * ease(ramp(t, 13.9, 17.4)) * 1.0;
+  if (t < 18.2) return 32;
+  if (t < 19.8) return 32 + 10 * ease(ramp(t, 18.2, 19.8));
+  return 42;
+}
+function mainChart(t, alpha) {
+  if (alpha <= 0.001) return;
+  const yMax = mainYMax(t);
+  const box = makeBox(P0.x0, P0.x1, P0.y0, P0.y1, yMax);
+  const p = mainProgress(t);
+  ctx.save(); ctx.globalAlpha = alpha;
+
+  txt('AI coding cost per contributor, week 1 = 1×', LEFT, 404, { size: 28, weight: 500, color: C.muted });
+
+  // measure bands (scene 5)
+  const bandA = win(t, 31.8, 39.5, 0.8, 0.4);
+  if (bandA > 0) {
+    const hw = (box.X(2) - box.X(1)) / 2;
+    ctx.save(); ctx.globalAlpha *= bandA;
+    ctx.fillStyle = 'rgba(236,231,220,0.035)';
+    ctx.fillRect(box.X(D.estFrom) - hw, box.y0, box.X(D.estTo) - box.X(D.estFrom) + 2 * hw, box.y1 - box.y0);
+    ctx.fillStyle = 'rgba(240,187,98,0.07)';
+    ctx.fillRect(box.X(D.actFrom) - hw, box.y0, box.X(D.actTo) - box.X(D.actFrom) + 2 * hw, box.y1 - box.y0);
+    // hatch the missing weeks
+    const gx0 = box.X(D.estTo) + hw, gx1 = box.X(D.actFrom) - hw;
+    ctx.beginPath(); ctx.rect(gx0, box.y0, gx1 - gx0, box.y1 - box.y0); ctx.clip();
+    ctx.strokeStyle = 'rgba(236,231,220,0.10)'; ctx.lineWidth = 2;
+    for (let k = -40; k < 700; k += 16) { ctx.beginPath(); ctx.moveTo(gx0 - 20, box.y0 + k); ctx.lineTo(gx1 + 20, box.y0 + k - 60); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  // grid and y labels (cross-fade between the coarse and the zoomed tick sets)
+  const coarseA = ramp(yMax, 9, 18), fineA = 1 - ramp(yMax, 7, 12);
+  const ticks = [];
+  for (let v = 5; v <= 30; v += 5) ticks.push([v, coarseA]);
+  for (let v = 1; v <= 6; v += 1) ticks.push([v, fineA]);
+  for (const [v, a] of ticks) {
+    const y = box.Y(v);
+    if (y < box.y0 - 2 || a <= 0.001) continue;
+    hline(box.x0, box.x1, y, C.grid, a, 1.5);
+    txt(`${v}×`, box.x0 - 18, y + 9, { size: 26, weight: 400, color: C.muted, align: 'right', alpha: a });
+  }
+  hline(box.x0, box.x1, box.y1, 'rgba(236,231,220,0.20)', 1, 1.5);
+  txt('0', box.x0 - 18, box.y1 + 9, { size: 26, weight: 400, color: C.muted, align: 'right' });
+  for (const w of [1, 10, 20, 30, 42]) {
+    txt(w === 1 ? 'week 1' : String(w), box.X(w), box.y1 + 40, { size: 26, weight: 400, color: C.muted, align: 'center' });
+  }
+
+  // reference line at 1x (scene 4)
+  const refA = win(t, 23.2, 31.3, 0.6, 0.4);
+  hline(box.x0, box.x1, box.Y(1), 'rgba(236,231,220,0.45)', refA, 2, [5, 8]);
+  txt('week 1 = 1×', box.x1 + 16, box.Y(1) + 9, { size: 26, weight: 400, color: C.soft, alpha: refA });
+
+  // the line, drawn on its own layer so it can be clipped and faded at the top edge
+  lctx.setTransform(1, 0, 0, 1, 0, 0);
+  lctx.clearRect(0, 0, W, H);
+  lctx.save();
+  lctx.beginPath(); lctx.rect(box.x0 - 14, box.y0, box.x1 - box.x0 + 28, box.y1 - box.y0 + 14); lctx.clip();
+  const dashU = ease(ramp(t, 32.2, 33.0));
+  drawSeries(lctx, D.cpc, p, box, {
+    color: C.gold, width: 5, fill: 0.15 * ramp(yMax, 7, 20),
+    dash: run => (run[run.length - 1].w <= D.estTo ? dashU : 0),
+    runAlpha: run => (run[run.length - 1].w <= D.estTo ? 1 - 0.25 * dashU : 1),
+  });
+  if (p >= D.peak.w) dot(lctx, box.X(D.peak.w), box.Y(D.peak.v), 9, C.gold, easeOut(ramp(t, 17.3, 17.6)));
+  lctx.restore();
+  lctx.save();
+  lctx.globalCompositeOperation = 'destination-out';
+  const fg = lctx.createLinearGradient(0, box.y0, 0, box.y0 + 36);
+  fg.addColorStop(0, 'rgba(0,0,0,1)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+  lctx.fillStyle = fg; lctx.fillRect(0, box.y0 - 2, W, 38);
+  lctx.restore();
+  ctx.drawImage(layer, 0, 0);
+
+  // "no data" under the missing weeks
+  const gapA = Math.max(win(t, 17.0, 22.6, 0.4, 0.3), win(t, 32.2, 39.5, 0.5, 0.4));
+  const gx = (box.X(D.estTo) + box.X(D.actFrom)) / 2;
+  txt('no data', gx, box.y1 - 22, { size: 24, weight: 400, color: C.muted, align: 'center', alpha: gapA });
+
+  // peak label
+  const pkA = Math.max(win(t, 17.4, 22.8, 0.35, 0.3), win(t, 32.2, 39.5, 0.5, 0.4));
+  if (pkA > 0) {
+    const px = box.X(D.peak.w), py = box.Y(D.peak.v);
+    const w1 = measure(D.L.peak, 46, 500), w2 = measure(`  in week ${D.peak.w}`, 26, 400);
+    const sx = px - (w1 + w2) / 2;
+    txt(D.L.peak, sx, py - 26, { size: 46, color: C.text, alpha: pkA });
+    txt(`  in week ${D.peak.w}`, sx + w1, py - 26, { size: 26, weight: 400, color: C.muted, alpha: pkA });
+  }
+  // peak off the top while zoomed
+  const offA = win(t, 23.6, 31.0, 0.4, 0.3);
+  txt(`peak ${D.L.peak} ↑`, box.X(D.peak.w) - 10, box.y0 + 30, { size: 26, weight: 400, color: C.muted, align: 'center', alpha: offA });
+
+  // end label
+  const endA = win(t, 19.6, 39.5, 0.35, 0.4);
+  dot(ctx, box.X(42), box.Y(D.last.v), 9, C.gold, endA);
+  txt(D.L.vsW1, box.x1 + 18, box.Y(D.last.v) + 14, { size: 42, color: C.text, alpha: endA });
+
+  // the 90% fall: guide at peak level, arrow down to the end level
+  const arrA = Math.max(win(t, 19.9, 22.7, 0.3, 0.3), win(t, 34.6, 39.5, 0.5, 0.4));
+  const arrP = t < 30 ? ease(ramp(t, 20.1, 20.8)) : 1;
+  const ax = 1040, yTop = box.Y(D.peak.v), yBot = box.Y(D.last.v);
+  if (arrA > 0) {
+    ctx.save(); ctx.globalAlpha *= arrA;
+    hline(box.X(D.peak.w) + 14, ax, yTop, 'rgba(236,231,220,0.45)', ease(ramp(t, 19.9, 20.3)) || (t > 30 ? 1 : 0), 2, [5, 7]);
+    arrowDown(ax, yTop, yBot, arrP, C.text, 1);
+    txt(D.L.fall, ax - 18, (yTop + yBot) / 2 + 16, { size: 50, color: C.gold, align: 'right', alpha: ramp(t < 30 ? t : 99, 20.4, 20.8) });
+    ctx.restore();
+  }
+
+  // scene 4: the product, week 42
+  const cardA = win(t, 26.6, 30.9, 0.4, 0.35);
+  if (cardA > 0) {
+    const g = cardGeom(box);
+    ctx.save(); ctx.globalAlpha *= cardA;
+    ctx.fillStyle = 'rgba(11,19,28,0.86)';
+    roundRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0, 18); ctx.fill();
+    ctx.strokeStyle = 'rgba(236,231,220,0.10)'; ctx.lineWidth = 1.5; ctx.stroke();
+    txt(`week ${D.last.w}`, g.x0 + g.pad, g.y0 + 44, { size: 25, weight: 400, color: C.muted });
+    g.rows.forEach(([op, num, col, lab, at], i) => {
+      const ra = easeOut(ramp(t, at, at + 0.4));
+      const y = g.ys[i] + (1 - ra) * 10;
+      txt(op, g.xOp, y, { size: CARD.op, weight: 400, color: C.soft, align: 'center', alpha: ra });
+      txt(num, g.xNum, y, { size: CARD.num, weight: 500, color: col, alpha: ra });
+      txt(lab, g.xLab, y - 3, { size: CARD.lab, weight: 400, color: C.soft, alpha: ra });
+    });
+    hline(g.x0 + g.pad, g.x1 - g.pad, g.ruleY, 'rgba(236,231,220,0.30)', easeOut(ramp(t, 27.9, 28.2)), 2);
+    ctx.restore();
+  }
+
+  // scene 5: what each stretch of the line measures
+  const brA = win(t, 31.9, 39.5, 0.6, 0.4);
+  if (brA > 0) {
+    const hw = (box.X(2) - box.X(1)) / 2;
+    const yb = box.y1 + 66;
+    const bracket = (wa, wb, lab, sub, col) => {
+      const xa = box.X(wa) - hw + 3, xb = box.X(wb) + hw - 3;
+      ctx.save(); ctx.globalAlpha *= brA; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xa, yb - 9); ctx.lineTo(xa, yb); ctx.lineTo(xb, yb); ctx.lineTo(xb, yb - 9); ctx.stroke();
+      ctx.restore();
+      txt(lab, (xa + xb) / 2, yb + 36, { size: 28, weight: 500, color: col === C.gold ? C.gold : C.text, align: 'center', alpha: brA });
+      txt(sub, (xa + xb) / 2, yb + 68, { size: 24, weight: 400, color: C.muted, align: 'center', alpha: brA });
+    };
+    bracket(D.estFrom, D.estTo, 'estimated from API prices', `weeks ${D.estFrom}–${D.estTo}, dashed`, 'rgba(236,231,220,0.55)');
+    bracket(D.actFrom, D.actTo, 'actual GPU cost', `weeks ${D.actFrom}–${D.actTo}`, C.gold);
+  }
+  ctx.restore();
+}
+const CARD = { num: 40, lab: 24, op: 34 };
+// where the line leaves the top of the zoomed plot and comes back in
+function crossings(series, z) {
+  let up = null, down = null;
+  for (let i = 0; i + 1 < series.length; i++) {
+    const a = series[i], b = series[i + 1];
+    if (b.w - a.w !== 1) continue;
+    const u = (z - a.v) / (b.v - a.v);
+    if (up === null && a.v <= z && b.v > z) up = a.w + u;
+    if (a.v > z && b.v <= z) down = a.w + u;
+  }
+  return [up, down];
+}
+function cardGeom(box) {
+  const rows = [
+    ['', D.L.cppLast, C.rose, 'cost per PR', 26.6],
+    ['\u00d7', D.L.prsLast, C.teal, 'PRs per contributor', 27.3],
+    ['=', D.L.vsW1, C.gold, 'cost per contributor', 28.0],
+  ];
+  const pad = 20, opW = 26, g1 = 8, g2 = 14;
+  const numW = Math.max(...rows.map(r => measure(r[1], CARD.num, 500)));
+  const labW = Math.max(...rows.map(r => measure(r[3], CARD.lab, 400)));
+  const w = pad + opW + g1 + numW + g2 + labW + pad;
+  const [up, down] = crossings(D.cpc, 6);
+  const left = box.X(up), right = box.X(down);
+  const cx = (left + right) / 2;
+  const x0 = Math.round(cx - w / 2), x1 = Math.round(cx + w / 2);
+  const y0 = 528, y1 = 800;
+  return { rows, pad, x0, x1, y0, y1, left, right,
+    xOp: x0 + pad + opW / 2, xNum: x0 + pad + opW + g1, xLab: x0 + pad + opW + g1 + numW + g2,
+    ys: [612, 680, 766], ruleY: 710 };
+}
+window.debugCard = () => { const g = cardGeom(makeBox(P0.x0, P0.x1, P0.y0, P0.y1, 6)); return { x0: g.x0, x1: g.x1, lineLeft: g.left, lineRight: g.right }; };
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+
+function finePrint(alpha) {
+  para(`Source: Bending Spoons, Q3 2026 results release, page 4. Cost per contributor = AI coding cost per PR × PRs per contributor, both charted with week 1 = 1. Weeks ${D.estFrom}–${D.estTo}: cost estimated from API prices. Weeks ${D.actFrom}–${D.actTo}: actual GPU cost. Weeks ${D.missing.join('–')}: missing.`,
+    LEFT, 1052, { size: 25, weight: 400, lh: 36, color: C.muted, alpha });
+}
+
+// ---------- the timeline ----------
+window.renderFrame = (t) => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  background();
+  kicker();
+
+  // 1. the finding
+  titleCard(t, win(t, 0, 6.0, 0, 0.4), -10, false, true);
+
+  // 2. the two charts in the release
+  const s2 = win(t, 6.0, 13.5, 0.4, 0.45);
+  caption('Its Q3 2026 results show two charts. Both start at 1 in week 1.', t, 6.15, 10.0);
+  caption('Multiply them, and you get AI coding cost per contributor.', t, 10.0, 13.4);
+  inputsScene(t, s2);
+
+  // 3-5. the main chart
+  mainChart(t, win(t, 13.3, 39.5, 0.5, 0.4));
+  caption(`It rose until week ${D.L.peakWeek}, to g|${D.L.peak} its January level.`, t, 13.6, 18.5);
+  caption(`Then it fell g|${D.L.fall.replace('−', '')} in ${D.L.weeksFalling} weeks.`, t, 18.5, 22.6);
+  caption(`That still leaves it at g|${D.L.vsW1} January.`, t, 22.7, 26.4);
+  caption(`PRs cost less than in January, but each contributor makes t|${D.L.prsLast} as many.`, t, 26.4, 30.9);
+  caption('The way cost is measured changes at the peak.', t, 31.1, 34.6);
+  caption(`The g|${D.L.fall.replace('−', '')} fall is all actual cost. The g|${D.L.vsW1} compares actual cost with an estimate.`, t, 34.6, 39.4);
+
+  sourceLine(Math.min(1, 1 - win(t, 39.3, DUR + 1, 0.3, 0)));
+
+  // 6. the finding again, with the fine print
+  const s6 = win(t, 39.5, DUR + 1, 0.5, 0);
+  titleCard(t, s6, 39.7, true, false);
+  finePrint(s6);
+};
+window.DUR = DUR;
+</script>
+</body>
+</html>

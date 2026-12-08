@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// node video/render.mjs <page.html> [--size 1080x1350] [--fps 30] [--out video.mp4] [--stills 0,5.5,12] [--audit 0.5]
+//
+// Films a scene page to an MP4, one exact frame at a time: headless Chrome (WebGPU on Metal is switched on, so shader
+// pages work), the page advanced with window.__frame(i), each frame photographed and piped into ffmpeg. Nothing is
+// screen-recorded, so a busy machine only takes longer and the video is always the same.
+//
+// Adapted from open-concept-lab hpc/metal-gpu-bench/cinema/render.mjs (2026-10-04), the renderer behind the GPU page's
+// galaxy video, made general: any page that keeps the contract below.
+//
+// The page's contract:
+//   window.__info  = { frames, fps }      set before __ready
+//   window.__frame = async (i) => {...}   draw frame i (time i / fps) and resolve when it is on screen
+//   window.__ready = true                 when fonts, data and drawing are set up (wait for document.fonts.ready)
+//   window.__error = "message"            if it can't run
+// The page is opened with ?render&w=W&h=H&fps=F, so it can tell filming from a preview in a browser.
+// video/lib/timeline.js keeps the contract for you.
+//
+// --stills writes PNGs of the given seconds to <out dir>/stills/ and makes no video.
+// --audit S records the text on screen every S seconds (what it says, its size in pixels, how visible it is) to
+// <out>.audit.json; video/make.mjs turns that into the type-size and reading-time checks. 0 turns it off.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+const args = process.argv.slice(2);
+const flag = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+const page = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--")));
+if (!page) { console.log("usage: node video/render.mjs <page.html> [--size 1080x1350] [--fps 30] [--out video.mp4] [--stills 0,5] [--audit 0.5]"); process.exit(1); }
+const [W, H] = flag("size", "1080x1350").split("x").map(Number);
+const fps = +flag("fps", 30), auditEvery = +flag("audit", 0.5);
+const out = path.resolve(flag("out", path.join(path.dirname(page), "video.mp4")));
+const stills = flag("stills", null)?.split(",").map(Number);
+fs.mkdirSync(path.dirname(out), { recursive: true });
+
+const cache = path.join(os.homedir(), "Library/Caches/ms-playwright");
+const chrome = [process.env.CHROME, ...(fs.existsSync(cache) ? fs.readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).sort().reverse()
+  .flatMap((d) => ["chrome-headless-shell-mac-arm64", "chrome-headless-shell-mac-x64", "chrome-headless-shell-linux64"].map((p) => path.join(cache, d, p, "chrome-headless-shell"))) : []),
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter(Boolean).find((c) => fs.existsSync(c));
+if (!chrome) { console.log("no Chrome found (set CHROME=/path/to/chrome, or run `npx playwright install chromium-headless-shell`)"); process.exit(1); }
+
+const port = 9300 + Math.floor(Math.random() * 600), profile = fs.mkdtempSync(path.join(os.tmpdir(), "video-render-"));
+const proc = spawn(chrome, ["--headless", "--enable-unsafe-webgpu", "--use-angle=metal", "--hide-scrollbars", "--force-device-scale-factor=1",
+  "--allow-file-access-from-files", "--font-render-hinting=none", `--window-size=${W},${H}`, `--remote-debugging-port=${port}`,
+  `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const quit = async (code) => {
+  try { ws?.close(); } catch {}
+  proc.kill();
+  await Promise.race([new Promise((r) => proc.once("exit", r)), wait(3000)]);
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+  process.exit(code);
+};
+let tab, ws;
+for (let i = 0; i < 80 && !tab; i++) { await wait(150); tab = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === "page")).catch(() => null); }
+if (!tab) { console.log("Chrome didn't start"); await quit(1); }
+ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0; const pend = new Map(); const logs = [];
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data);
+  if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); }
+  if (d.method === "Runtime.exceptionThrown") logs.push(d.params.exceptionDetails?.exception?.description || "page exception");
+  if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") logs.push(d.params.args.map((a) => a.value ?? a.description).join(" "));
+};
+const send = (method, params = {}) => new Promise((r) => { pend.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+const evaluate = async (expression) => {
+  const d = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  if (d.result?.exceptionDetails) throw new Error(d.result.exceptionDetails.exception?.description || "page error");
+  return d.result?.result?.value;
+};
+
+await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+const url = pathToFileURL(path.resolve(page)).href + `?render&w=${W}&h=${H}&fps=${fps}`;
+await send("Page.navigate", { url });
+for (let i = 0; i < 300; i++) { if (await evaluate("window.__ready === true || !!window.__error").catch(() => false)) break; await wait(100); }
+const err = await evaluate("window.__error || (window.__ready === true ? null : 'the page never set window.__ready')").catch((e) => e.message);
+if (err) { console.log(`the page can't be filmed: ${err}${logs.length ? "\n  " + logs.join("\n  ") : ""}`); await quit(1); }
+const info = await evaluate("window.__info");
+if (!info?.frames) { console.log("the page set no window.__info.frames"); await quit(1); }
+if (info.fps && info.fps !== fps) console.log(`  note: the page says ${info.fps} fps, filming at ${fps}`);
+
+// What text is on screen, how big it is in the frame's own pixels, and how visible.
+const AUDIT = `(() => {
+  const items = new Map();
+  const blockOf = (el) => { for (let e = el; e; e = e.parentElement) { if (e instanceof SVGTextElement) return e; if (!(e instanceof SVGElement)) { const d = getComputedStyle(e).display; if (d !== "inline" && d !== "contents") return e; } } return el; };
+  const shown = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return 0; o *= +cs.opacity; } return o; };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const n = w.currentNode, el = n.parentElement;
+    if (!el || !n.textContent.trim() || el.closest("script,style,[data-audit-skip]")) continue;
+    const r = document.createRange(); r.selectNodeContents(n); const box = r.getBoundingClientRect();
+    if (box.width < 1 || box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) continue;
+    const o = shown(el); if (o < 0.05) continue;
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) px *= Math.hypot(m.a, m.b); }
+    else if (el.offsetWidth > 0) { const s = el.getBoundingClientRect().width / el.offsetWidth; if (s > 0) px *= s; }
+    const b = blockOf(el);
+    const it = items.get(b) || { text: b.textContent.replace(/\\s+/g, " ").trim(), px: [], opacity: 0, top: Math.round(box.top) };
+    it.px.push(Math.round(px)); it.opacity = Math.max(it.opacity, Math.round(o * 100) / 100); items.set(b, it);
+  }
+  return [...items.values()].map((it) => ({ text: it.text, px: Math.min(...it.px), opacity: it.opacity, top: it.top }));
+})()`;
+
+const audits = [];
+const t0 = Date.now();
+if (stills) {
+  const dir = path.join(path.dirname(out), "stills"); fs.mkdirSync(dir, { recursive: true });
+  for (const s of stills) {
+    const i = Math.min(info.frames - 1, Math.round(s * fps));
+    await evaluate(`window.__frame(${i})`);
+    const shot = await send("Page.captureScreenshot", { format: "png" });
+    const f = path.join(dir, `t${s.toFixed(1).padStart(5, "0")}.png`);
+    fs.writeFileSync(f, Buffer.from(shot.result.data, "base64"));
+    console.log(`  ${f}`);
+  }
+  await quit(0);
+}
+
+console.log(`${info.frames} frames · ${W}×${H} @ ${fps} fps (${(info.frames / fps).toFixed(1)} s) → ${path.relative(process.cwd(), out)}`);
+const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-i", "-", "-an",
+  "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+  "-color_trc", "bt709", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
+const auditStep = auditEvery > 0 ? Math.max(1, Math.round(auditEvery * fps)) : 0;
+for (let i = 0; i < info.frames; i++) {
+  await evaluate(`window.__frame(${i})`);
+  if (auditStep && i % auditStep === 0) audits.push({ t: +(i / fps).toFixed(3), items: await evaluate(AUDIT) });
+  const shot = await send("Page.captureScreenshot", { format: "png" });
+  if (!ff.stdin.write(Buffer.from(shot.result.data, "base64"))) await new Promise((r) => ff.stdin.once("drain", r));
+  if (i % 60 === 0 || i === info.frames - 1) {
+    const el = (Date.now() - t0) / 1000, left = (el / (i + 1)) * (info.frames - i - 1);
+    process.stdout.write(`\r  frame ${i + 1}/${info.frames} · ${el.toFixed(0)} s · ~${left.toFixed(0)} s left   `);
+  }
+}
+ff.stdin.end();
+await new Promise((r) => ff.on("close", r));
+if (auditStep) fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: auditStep / fps, size: [W, H], samples: audits }));
+if (logs.length) console.log(`\n  page errors:\n  ${logs.slice(0, 10).join("\n  ")}`);
+console.log(`\n  done in ${((Date.now() - t0) / 1000).toFixed(0)} s → ${out}`);
+await quit(0);

@@ -109,6 +109,7 @@ pieces/<piece>/                 one made thing (a jali): samples, measures, gram
                                 process for a piece in pieces/README.md
 NOTICE.md                       what came from other projects (Lumenary, by Mursal Furqan Kumbhar) and where it is
 tools/                          measuring and blind-test scripts
+video/                          scene pages to checked MP4s: renderer, checks, template, lessons (video/README.md)
 docs/images/                    pictures in this README
 sources/                        local copies of source documents (git-ignored)
 ```
@@ -180,6 +181,9 @@ Need poppler (`pdffonts`, `pdftoppm`) and ImageMagick (`magick`): `brew install 
 - `node engine/cli.mjs <style> <in.png> --out <out.png> [key=value ...]` — the engine as a service, for PNG files
   (`list` and `describe <style>` show what there is; see `engine/README.md`, "The service").
 - `python3 -I tools/words.py <pages>` — words outside drawings.
+- `node video/make.mjs <page.html> --secs 30-45` — film a scene page to an MP4 and check it (format, the video default
+  checklist, type size, reading time, thumbnail); `.venv/bin/python -I tools/video-profile.py <video.mp4>` measures any
+  video. See `video/README.md`.
 - `python3 -I tools/css-profile.py <pages>` — background, text, accent hues, fonts, radii, shadows, gradients.
 
 ## Related

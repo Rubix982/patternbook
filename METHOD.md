@@ -163,6 +163,25 @@ range, and a status light that really is amber trips trait 3 (both happened in C
 Check by eye before counting them. Re-measure when the model changes; this list went stale once already (C-001's
 Inter / purple / gradient list scored 0 on every page).
 
+## The video default checklist (measured in C-044, 2026-12-09)
+
+What this agent makes when asked for a short explainer video with no style, across 3 videos on 3 subjects. Like the
+page checklist, it measures the house style, not "looks AI-made"; nothing has been judged yet. Measure with
+`.venv/bin/python -I tools/video-profile.py <video.mp4> --out <dir>` (cuts, scenes, motion, holds, colours, a contact
+sheet), then read the source for fonts and easing.
+
+| # | Trait | Seen in | Check |
+|---|---|---|---|
+| 1 | Near-black blue-green ground with a soft gradient or glow | 3/3 | ground around `#0b131c`–`#112030`, radial glow near the top left |
+| 2 | Warm off-white text | 3/3 | text around `#ece5d8`–`#ece7dc` (C-005's ground colour, moved to the text) |
+| 3 | Amber or orange accent | 3/3 | hue 25–40°, around `#e8b45a`–`#f0bb62` |
+| 4 | Uppercase letter-spaced label at the top of every scene | 3/3 | `text-transform: uppercase` + `letter-spacing` |
+| 5 | Text that fades in while rising a few pixels, cubic easing | 3/3 | `translateY` of 18–26 px with `1 - (1 - x)^3` or cubic in-out |
+| 6 | No cuts and no large motion | 3/3 | profile: 0 cuts; large-motion share 0%; still 72–84% of frames |
+
+Score 0–6. Trait 3 fires falsely when the subject's own colour is amber; check by eye. `node video/make.mjs` scores it
+for every video it makes (the C-044 videos score 6/6), with the other checks in `video/README.md`.
+
 ## Known weaknesses of this method
 
 - One run per arm. Agents vary between runs, and one win could be luck.

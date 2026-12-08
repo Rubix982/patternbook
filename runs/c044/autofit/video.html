@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Autofit at Prudential: explainer frames</title>
+<!--
+  Every frame of video.mp4 is this page at one moment in time.
+  render.mjs calls window.setTime(seconds) and screenshots the page.
+  Numbers come from ../data/autofit.json.
+-->
+<style>
+  :root {
+    --bg: #10191b;
+    --text: #ece6da;
+    --muted: #93a3a5;
+    --plain: #a2aeb0;
+    --amber: #e8b45a;
+    --amber-soft: #e6cb98;
+    --winner: #a9c9da;
+    --line: rgba(236, 230, 218, 0.22);
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1350px; overflow: hidden; position: relative;
+    background:
+      radial-gradient(1300px 1000px at 15% -5%, #1a2c31 0%, rgba(26,44,49,0) 70%),
+      linear-gradient(180deg, #111c1e 0%, #0e1618 100%);
+    color: var(--text);
+    font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+  #grain { position: absolute; inset: 0; opacity: 0.05; pointer-events: none; }
+  #progress { position: absolute; left: 0; top: 0; height: 6px; width: 0; background: rgba(232, 180, 90, 0.55); }
+
+  .scene { position: absolute; inset: 0; visibility: hidden; }
+  .abs { position: absolute; left: 96px; width: 888px; }
+  .label {
+    top: 150px; font-size: 29px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .lead { font-size: 58px; line-height: 1.26; text-wrap: balance; }
+  .body { font-size: 46px; line-height: 1.32; color: #cfd6d4; text-wrap: balance; }
+  .small { font-size: 36px; line-height: 1.35; color: var(--muted); text-wrap: pretty; }
+  .amber { color: var(--amber); }
+  .nw { white-space: nowrap; }
+  .num { font-variant-numeric: lining-nums tabular-nums; }
+  svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  svg text { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 500; }
+
+  /* hook */
+  .hook-l { font-size: 42px; color: var(--muted); }
+  .hook-big1 { font-size: 172px; line-height: 1; font-weight: 600; color: var(--plain); letter-spacing: -0.01em; }
+    .hook-big2 { font-size: 290px; line-height: 1; font-weight: 600; color: var(--amber); letter-spacing: -0.02em; transform-origin: 0 60%; }
+
+  /* grade chips */
+  .chips { display: flex; gap: 14px; }
+  .chip {
+    width: 94px; height: 94px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    font-size: 44px; font-weight: 600; color: #0f1819;
+  }
+
+  /* boxes (tool stack, pipelines) */
+  .box {
+    position: absolute; box-sizing: border-box; border: 3px solid rgba(236,230,218,0.55); border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 38px; line-height: 1.2; color: var(--text); background: rgba(236,230,218,0.04);
+  }
+  .box.amberbox { border-color: var(--amber); color: var(--amber); background: rgba(232,180,90,0.08); }
+  .pipe .box { font-size: 33px; height: 136px; }
+  .rownum { position: absolute; left: 96px; font-size: 40px; font-weight: 600; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg id="grain" width="1080" height="1350">
+  <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="1080" height="1350" filter="url(#n)"/>
+</svg>
+<div id="progress"></div>
+
+<!-- A · Hook: the whole claim on the first frame -->
+<section class="scene" data-start="0" data-end="5.0">
+  <div class="abs label" data-in="0">Kaggle · Prudential Life Insurance</div>
+  <div class="abs hook-l" style="top:292px" data-in="0">Plain <span class="nw">TabPFN-4</span></div>
+  <div class="abs hook-big1 num" style="top:342px" data-in="0">1,360th</div>
+  <div class="abs hook-l" style="top:528px" data-in="0">of 2,610 teams</div>
+  <svg width="1080" height="1350" data-in="0">
+    <path id="hookArrow" d="M 128 606 L 128 680 M 104 656 L 128 682 L 152 656" fill="none" stroke="#93a3a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="abs hook-l" style="top:712px; color:var(--amber-soft)" data-in="0">Same predictions + one Autofit step</div>
+  <div class="abs hook-big2 num" id="hookFirst" style="top:766px" data-in="0">1st</div>
+  <div class="abs lead" style="top:1108px" data-in="0">No agent was run.</div>
+</section>
+
+<!-- B · The competition -->
+<section class="scene" data-start="5.0" data-end="12.0">
+  <div class="abs label" data-in="5.2">The competition</div>
+  <div class="abs lead" style="top:236px" data-in="5.3">In Kaggle’s Prudential Life Insurance competition, 2,610&nbsp;teams predicted each applicant’s risk grade, from 1&nbsp;to&nbsp;8.</div>
+  <div class="abs small" style="top:664px" data-in="6.4">Risk grade</div>
+  <div class="abs chips" style="top:720px" id="chips" data-in="6.5"></div>
+  <div class="abs body" style="top:900px" data-in="7.5">Entries are scored by quadratic weighted kappa: how closely the predicted grades agree with the real ones. Higher is better.</div>
+</section>
+
+<!-- C · The tool -->
+<section class="scene" data-start="12.0" data-end="17.8">
+  <div class="abs label" data-in="12.2">The tool</div>
+  <div class="abs lead" style="top:236px" data-in="12.3">Autofit, from Prior Labs, is a Claude Code plugin built around their <span class="nw">TabPFN-4</span>&nbsp;model.</div>
+  <div class="abs body" style="top:510px" data-in="13.3">Its notes name tricks that top Kaggle teams used.</div>
+  <div data-in="13.9"><div class="box" style="left:220px; top:700px; width:640px; height:104px">Claude Code agent</div></div>
+  <div data-in="14.4"><div class="box" style="left:220px; top:880px; width:640px; height:104px">Autofit: notes and built-in steps</div></div>
+  <div data-in="14.9"><div class="box" style="left:220px; top:1060px; width:640px; height:104px">TabPFN-4 model</div></div>
+  <svg width="1080" height="1350">
+    <g data-in="14.3">
+      <path d="M 540 810 L 540 870 M 526 856 L 540 872 L 554 856" fill="none" stroke="#93a3a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="566" y="852" font-size="30" fill="#93a3a5">runs</text>
+    </g>
+    <g data-in="14.8">
+      <path d="M 540 990 L 540 1050 M 526 1036 L 540 1052 L 554 1036" fill="none" stroke="#93a3a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="566" y="1032" font-size="30" fill="#93a3a5">uses</text>
+    </g>
+  </svg>
+</section>
+
+<!-- D · What cut points are (schematic) -->
+<section class="scene" data-start="17.8" data-end="25.6">
+  <div class="abs label" data-in="18.0">One step inside Autofit: cut points</div>
+  <div class="abs lead" style="top:236px" data-in="18.1">The model gives each applicant a score on a continuous scale. Cut points decide where that scale splits into grades 1&nbsp;to&nbsp;8.</div>
+  <div class="abs small" style="top:610px" data-in="19.2">Each dot is an applicant. Each white line is a cut point.</div>
+  <svg width="1080" height="1350" id="cutSvg" data-in="19.4"></svg>
+  <div class="abs small" style="top:1010px" data-in="21.0">Illustration, not Autofit’s real cut points. Shift a line and some applicants land in a different grade (ringed).</div>
+</section>
+
+<!-- E · The test -->
+<section class="scene pipe" data-start="25.6" data-end="30.6">
+  <div class="abs label" data-in="25.8">The test</div>
+  <div class="abs lead" style="top:236px" data-in="25.9">We submitted the same plain <span class="nw">TabPFN-4</span> predictions to Kaggle twice.</div>
+  <div data-in="26.6">
+    <div class="rownum" style="top:578px">1</div>
+    <div class="box" style="left:150px; top:540px; width:240px">TabPFN-4 predictions</div>
+    <div class="box" style="left:744px; top:540px; width:240px">Kaggle score</div>
+  </div>
+  <div data-in="27.3">
+    <div class="rownum" style="top:798px">2</div>
+    <div class="box" style="left:150px; top:760px; width:240px">TabPFN-4 predictions</div>
+    <div class="box amberbox" style="left:447px; top:760px; width:240px">Autofit’s cut points</div>
+    <div class="box" style="left:744px; top:760px; width:240px">Kaggle score</div>
+  </div>
+  <svg width="1080" height="1350">
+    <g data-in="26.6"><path d="M 394 608 L 736 608 M 722 594 L 738 608 L 722 622" fill="none" stroke="#93a3a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g data-in="27.3">
+      <path d="M 394 828 L 440 828 M 426 814 L 442 828 L 426 842" fill="none" stroke="#93a3a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 691 828 L 737 828 M 723 814 L 739 828 L 723 842" fill="none" stroke="#93a3a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <div class="abs lead" style="top:1000px" data-in="28.2">No agent was run.</div>
+</section>
+
+<!-- F · The result -->
+<section class="scene" data-start="30.6" data-end="38.6">
+  <div class="abs label" data-in="30.8">Kaggle private leaderboard</div>
+  <div class="abs small" style="top:204px" data-in="30.9">Quadratic weighted kappa. Higher is better.</div>
+  <svg width="1080" height="1350" id="chartSvg"></svg>
+</section>
+
+<!-- G · The finding -->
+<section class="scene" data-start="38.6" data-end="99">
+  <div class="abs label" data-in="38.8">The finding</div>
+  <div class="abs lead" style="top:236px; font-size:62px" data-in="38.9">One step built into Autofit, with no agent run, would place <span class="amber nw">1st of 2,610 teams</span> at Prudential.</div>
+  <div class="abs body num" style="top:640px" data-in="39.8">It scores <span class="amber">0.68075</span>. The competition winner scored 0.67939. Plain <span class="nw">TabPFN-4</span> scored 0.64623, in 1,360th place.</div>
+  <div class="abs small" style="top:1050px" data-in="40.6">One competition. Scores are quadratic weighted kappa on Kaggle’s private leaderboard.</div>
+</section>
+
+<script>
+const T = 43.5;
+const DATA = {            // ../data/autofit.json
+  plain:   { score: 0.64623, place: 1360 },
+  autofit: { score: 0.68075, place: 1 },
+  winner:  { score: 0.67939 },
+  teams: 2610,
+};
+const GRADE = ['#3d6a7a','#4c7f86','#5f938f','#77a697','#93b79f','#b1c6a8','#cdd3b3','#e6dfc2'];
+const NS = 'http://www.w3.org/2000/svg';
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+// ---- grade chips (scene B)
+const chips = document.getElementById('chips');
+GRADE.forEach((c, i) => {
+  const d = document.createElement('div');
+  d.className = 'chip'; d.style.background = c; d.textContent = i + 1;
+  chips.appendChild(d);
+});
+
+// ---- cut-point illustration (scene D): schematic, not real data
+const CP = { x0: 120, x1: 960, track: 880 };
+const cutSvg = document.getElementById('cutSvg');
+el('rect', { x: CP.x0, y: CP.track - 6, width: CP.x1 - CP.x0, height: 12, rx: 6, fill: 'rgba(236,230,218,0.16)' }, cutSvg);
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const DOTS = [];
+const NDOTS = 44;
+for (let i = 0; i < NDOTS; i++) {
+  const u = clamp((i + 0.5) / NDOTS + (rnd() - 0.5) * 0.018, 0.01, 0.99);
+  const row = [0, 2, 1, 3][i % 4];
+  const x = lerp(CP.x0, CP.x1, u), y = 836 - row * 36;
+  const ring = el('circle', { cx: x, cy: y, r: 18, fill: 'none', stroke: '#ece6da', 'stroke-width': 3, opacity: 0 }, cutSvg);
+  const dot = el('circle', { cx: x, cy: y, r: 12 }, cutSvg);
+  DOTS.push({ u, dot, ring });
+}
+const CUT_A = [1, 2, 3, 4, 5, 6, 7].map(k => k / 8);
+const CUT_B = [0.17, 0.26, 0.36, 0.49, 0.57, 0.70, 0.81];
+const TICKS = CUT_A.map(() => el('line', { y1: 680, y2: 900, stroke: '#ece6da', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.9 }, cutSvg));
+const GLAB = GRADE.map((_, i) => {
+  const t = el('text', { y: 950, 'font-size': 32, fill: '#93a3a5', 'text-anchor': 'middle' }, cutSvg);
+  t.textContent = i + 1; return t;
+});
+const gradeOf = (u, cuts) => { let g = 0; while (g < cuts.length && u >= cuts[g]) g++; return g; };
+
+function drawCuts(t) {
+  const k = ease(seg(t, 20.9, 23.3));
+  const cuts = CUT_A.map((a, i) => lerp(a, CUT_B[i], k));
+  cuts.forEach((c, i) => { const x = lerp(CP.x0, CP.x1, c); TICKS[i].setAttribute('x1', x); TICKS[i].setAttribute('x2', x); });
+  const edges = [0, ...cuts, 1];
+  GLAB.forEach((g, i) => g.setAttribute('x', lerp(CP.x0, CP.x1, (edges[i] + edges[i + 1]) / 2)));
+  for (const d of DOTS) {
+    const g = gradeOf(d.u, cuts), g0 = gradeOf(d.u, CUT_A);
+    d.dot.setAttribute('fill', GRADE[g]);
+    d.ring.setAttribute('opacity', g !== g0 ? 0.9 : 0);
+  }
+}
+
+// ---- result chart (scene F)
+const CH = { x0: 120, x1: 960, lo: 0.640, hi: 0.690, y: 900 };
+const sx = s => CH.x0 + (s - CH.lo) / (CH.hi - CH.lo) * (CH.x1 - CH.x0);
+const chart = document.getElementById('chartSvg');
+const axis = el('line', { x1: CH.x0, y1: CH.y, x2: CH.x0, y2: CH.y, stroke: 'rgba(236,230,218,0.45)', 'stroke-width': 3, 'stroke-linecap': 'round' }, chart);
+const minor = [];
+for (let s = 0.64; s <= 0.6901; s += 0.01) minor.push(el('line', { x1: sx(s), x2: sx(s), y1: CH.y - 10, y2: CH.y + 10, stroke: 'rgba(236,230,218,0.45)', 'stroke-width': 3, opacity: 0 }, chart));
+const endLabs = [
+  Object.assign(el('text', { x: CH.x0, y: CH.y + 52, 'font-size': 30, fill: '#93a3a5', 'text-anchor': 'middle', opacity: 0 }, chart), { textContent: '0.64' }),
+  Object.assign(el('text', { x: CH.x1, y: CH.y + 52, 'font-size': 30, fill: '#93a3a5', 'text-anchor': 'middle', opacity: 0 }, chart), { textContent: '0.69' }),
+];
+// plain
+const xp = sx(DATA.plain.score), xw = sx(DATA.winner.score), xa = sx(DATA.autofit.score);
+const gPlain = el('g', {}, chart);
+el('line', { x1: xp, x2: xp, y1: 800, y2: CH.y - 18, stroke: '#a2aeb0', 'stroke-width': 2 }, gPlain);
+el('circle', { cx: xp, cy: CH.y, r: 13, fill: '#a2aeb0' }, gPlain);
+Object.assign(el('text', { x: 96, y: 712, 'font-size': 36, fill: '#93a3a5' }, gPlain), { textContent: 'Plain TabPFN-4' });
+Object.assign(el('text', { x: 96, y: 772, 'font-size': 46, fill: '#a2aeb0', 'font-weight': 600 }, gPlain), { textContent: '0.64623 · 1,360th of 2,610' });
+// winner
+const gWin = el('g', {}, chart);
+el('line', { x1: xw, x2: xw, y1: CH.y - 22, y2: 1000, stroke: '#a9c9da', 'stroke-width': 3, 'stroke-linecap': 'round' }, gWin);
+Object.assign(el('text', { x: xw, y: 1050, 'font-size': 36, fill: '#93a3a5', 'text-anchor': 'middle' }, gWin), { textContent: 'Competition winner' });
+Object.assign(el('text', { x: xw, y: 1106, 'font-size': 46, fill: '#a9c9da', 'text-anchor': 'middle', 'font-weight': 600 }, gWin), { textContent: '0.67939' });
+// autofit: trail, moving dot, label
+const trail = el('line', { x1: xp, x2: xp, y1: CH.y, y2: CH.y, stroke: '#e8b45a', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: 0.55 }, chart);
+const aDot = el('circle', { cx: xp, cy: CH.y, r: 13, fill: '#e8b45a', opacity: 0 }, chart);
+const gAuto = el('g', {}, chart);
+el('line', { x1: xa, x2: xa, y1: 620, y2: CH.y - 18, stroke: '#e8b45a', 'stroke-width': 2 }, gAuto);
+Object.assign(el('text', { x: 984, y: 500, 'font-size': 36, fill: '#e6cb98', 'text-anchor': 'end' }, gAuto), { textContent: 'With Autofit’s cut points' });
+Object.assign(el('text', { x: 984, y: 584, 'font-size': 76, fill: '#e8b45a', 'text-anchor': 'end', 'font-weight': 600 }, gAuto), { textContent: '0.68075 · 1st' });
+
+function fadeRise(node, t, tin, rise = 26) {
+  const a = tin <= 0 ? 1 : eOut(seg(t, tin, tin + 0.7));
+  node.style.opacity = a;
+  node.style.transform = `translateY(${(1 - a) * rise}px)`;
+}
+
+function drawChart(t) {
+  const ax = ease(seg(t, 30.9, 31.7));
+  axis.setAttribute('x2', lerp(CH.x0, CH.x1, ax));
+  minor.forEach((m, i) => m.setAttribute('opacity', seg(t, 31.0 + i * 0.1, 31.3 + i * 0.1)));
+  endLabs.forEach(n => n.setAttribute('opacity', seg(t, 31.4, 31.9)));
+  fadeRise(gPlain, t, 31.6, 16);
+  fadeRise(gWin, t, 32.6, 16);
+  const move = ease(seg(t, 33.8, 35.6));
+  const x = lerp(xp, xa, move);
+  aDot.setAttribute('opacity', seg(t, 33.5, 33.8));
+  aDot.setAttribute('cx', x);
+  trail.setAttribute('x2', x);
+  fadeRise(gAuto, t, 35.4, 16);
+}
+
+window.setTime = function (t) {
+  document.getElementById('progress').style.width = (clamp(t / T) * 1080) + 'px';
+  for (const sc of document.querySelectorAll('.scene')) {
+    const s = +sc.dataset.start, e = +sc.dataset.end;
+    if (t < s || t >= e) { sc.style.visibility = 'hidden'; continue; }
+    sc.style.visibility = 'visible';
+    sc.style.opacity = 1 - ease(seg(t, e - 0.45, e));
+  }
+  for (const n of document.querySelectorAll('[data-in]')) fadeRise(n, t, +n.dataset.in);
+  // hook: a slow settle on "1st" so the opening frame is never static
+  document.getElementById('hookFirst').style.transform = `scale(${1 + 0.035 * ease(seg(t, 0, 4.6))})`;
+  drawCuts(t);
+  drawChart(t);
+};
+window.DURATION = T;
+setTime(0);
+</script>
+</body>
+</html>

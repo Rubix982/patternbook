@@ -1,0 +1,468 @@
+{
+ "runs/c044/bending-spoons/video.mp4": {
+  "format": {
+   "width": 1080,
+   "height": 1350,
+   "fps": 30.0,
+   "duration_s": 44.0,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "audio": false,
+   "size_mb": 4.81
+  },
+  "cuts_at_s": [],
+  "shots": 1,
+  "median_shot_s": 44.0,
+  "motion": {
+   "frames": 1320,
+   "scene_changes_at_s": [
+    5.83,
+    10.03,
+    13.3,
+    22.73,
+    26.43,
+    30.87,
+    35.13,
+    39.3
+   ],
+   "scenes": 9,
+   "median_scene_s": 4.26,
+   "still_share": 0.838,
+   "large_motion_share": 0.0,
+   "median_changed_share_when_moving": 0.015,
+   "holds_over_1s": 12,
+   "hold_seconds_total": 35.73,
+   "longest_hold_s": 5.83,
+   "per_second_changed_share": [
+    0.0004,
+    0.0001,
+    0.0004,
+    0.0004,
+    0.0004,
+    0.0061,
+    0.0073,
+    0.0007,
+    0.0009,
+    0.0019,
+    0.0056,
+    0.0,
+    0.0,
+    0.0073,
+    0.0005,
+    0.0007,
+    0.0004,
+    0.0002,
+    0.0044,
+    0.0003,
+    0.0004,
+    0.0,
+    0.0073,
+    0.02,
+    0.0,
+    0.0,
+    0.0072,
+    0.0003,
+    0.0004,
+    0.0,
+    0.003,
+    0.0225,
+    0.004,
+    0.0,
+    0.008,
+    0.0006,
+    0.0,
+    0.0,
+    0.0,
+    0.0117,
+    0.0003,
+    0.0007,
+    0.0001,
+    0.0
+   ]
+  },
+  "colours": {
+   "ground": "#111122",
+   "top": [
+    {
+     "hex": "#111122",
+     "share": 0.3916,
+     "hue": 240,
+     "light": 0.1,
+     "sat": 0.33
+    },
+    {
+     "hex": "#001122",
+     "share": 0.1703,
+     "hue": 210,
+     "light": 0.07,
+     "sat": 1.0
+    },
+    {
+     "hex": "#001111",
+     "share": 0.1646,
+     "hue": 180,
+     "light": 0.03,
+     "sat": 1.0
+    },
+    {
+     "hex": "#112222",
+     "share": 0.1444,
+     "hue": 180,
+     "light": 0.1,
+     "sat": 0.33
+    },
+    {
+     "hex": "#111111",
+     "share": 0.023,
+     "hue": 0,
+     "light": 0.07,
+     "sat": 0.0
+    },
+    {
+     "hex": "#222222",
+     "share": 0.0214,
+     "hue": 0,
+     "light": 0.13,
+     "sat": 0.0
+    },
+    {
+     "hex": "#112233",
+     "share": 0.0125,
+     "hue": 210,
+     "light": 0.13,
+     "sat": 0.5
+    },
+    {
+     "hex": "#222233",
+     "share": 0.0061,
+     "hue": 240,
+     "light": 0.17,
+     "sat": 0.2
+    }
+   ],
+   "accents": [
+    {
+     "hex": "#ffbb55",
+     "share": 0.0009,
+     "hue": 36
+    },
+    {
+     "hex": "#ffcc66",
+     "share": 0.0006,
+     "hue": 40
+    },
+    {
+     "hex": "#eebb66",
+     "share": 0.0006,
+     "hue": 37
+    }
+   ]
+  },
+  "contact_sheet": "runs/c044/profile/bending-spoons-video-sheet.png"
+ },
+ "runs/c044/subq/video.mp4": {
+  "format": {
+   "width": 1080,
+   "height": 1350,
+   "fps": 30.0,
+   "duration_s": 43.0,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "audio": false,
+   "size_mb": 1.85
+  },
+  "cuts_at_s": [],
+  "shots": 1,
+  "median_shot_s": 43.0,
+  "motion": {
+   "frames": 1290,
+   "scene_changes_at_s": [
+    5.3,
+    12.3,
+    25.3,
+    34.73
+   ],
+   "scenes": 5,
+   "median_scene_s": 8.27,
+   "still_share": 0.768,
+   "large_motion_share": 0.0,
+   "median_changed_share_when_moving": 0.0101,
+   "holds_over_1s": 9,
+   "hold_seconds_total": 27.03,
+   "longest_hold_s": 5.03,
+   "per_second_changed_share": [
+    0.0002,
+    0.0012,
+    0.0027,
+    0.0,
+    0.0,
+    0.0353,
+    0.0661,
+    0.0546,
+    0.0008,
+    0.004,
+    0.0011,
+    0.0,
+    0.013,
+    0.0033,
+    0.0005,
+    0.0001,
+    0.0011,
+    0.002,
+    0.0012,
+    0.0031,
+    0.0035,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0256,
+    0.0008,
+    0.0003,
+    0.0004,
+    0.0006,
+    0.0036,
+    0.0,
+    0.0,
+    0.0,
+    0.0046,
+    0.0077,
+    0.0074,
+    0.0043,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "colours": {
+   "ground": "#001111",
+   "top": [
+    {
+     "hex": "#001111",
+     "share": 0.7902,
+     "hue": 180,
+     "light": 0.03,
+     "sat": 1.0
+    },
+    {
+     "hex": "#111111",
+     "share": 0.051,
+     "hue": 0,
+     "light": 0.07,
+     "sat": 0.0
+    },
+    {
+     "hex": "#112222",
+     "share": 0.0349,
+     "hue": 180,
+     "light": 0.1,
+     "sat": 0.33
+    },
+    {
+     "hex": "#111122",
+     "share": 0.0311,
+     "hue": 240,
+     "light": 0.1,
+     "sat": 0.33
+    },
+    {
+     "hex": "#eeaa77",
+     "share": 0.009,
+     "hue": 26,
+     "light": 0.7,
+     "sat": 0.78
+    },
+    {
+     "hex": "#000000",
+     "share": 0.0088,
+     "hue": 0,
+     "light": 0.0,
+     "sat": 0.0
+    },
+    {
+     "hex": "#000011",
+     "share": 0.005,
+     "hue": 240,
+     "light": 0.03,
+     "sat": 1.0
+    },
+    {
+     "hex": "#223333",
+     "share": 0.0049,
+     "hue": 180,
+     "light": 0.17,
+     "sat": 0.2
+    }
+   ],
+   "accents": [
+    {
+     "hex": "#eeaa77",
+     "share": 0.009,
+     "hue": 26
+    },
+    {
+     "hex": "#ffaa77",
+     "share": 0.003,
+     "hue": 22
+    },
+    {
+     "hex": "#eeaa66",
+     "share": 0.0007,
+     "hue": 30
+    }
+   ]
+  },
+  "contact_sheet": "runs/c044/profile/subq-video-sheet.png"
+ },
+ "runs/c044/autofit/video.mp4": {
+  "format": {
+   "width": 1080,
+   "height": 1350,
+   "fps": 30.0,
+   "duration_s": 43.5,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "audio": false,
+   "size_mb": 4.64
+  },
+  "cuts_at_s": [],
+  "shots": 1,
+  "median_shot_s": 43.5,
+  "motion": {
+   "frames": 1305,
+   "scene_changes_at_s": [
+    4.7,
+    11.7,
+    17.53,
+    25.33,
+    30.33,
+    38.33
+   ],
+   "scenes": 7,
+   "median_scene_s": 5.83,
+   "still_share": 0.724,
+   "large_motion_share": 0.0,
+   "median_changed_share_when_moving": 0.0084,
+   "holds_over_1s": 9,
+   "hold_seconds_total": 22.8,
+   "longest_hold_s": 4.7,
+   "per_second_changed_share": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0082,
+    0.0139,
+    0.0077,
+    0.0089,
+    0.0007,
+    0.0,
+    0.0,
+    0.0136,
+    0.01,
+    0.0039,
+    0.006,
+    0.0025,
+    0.0,
+    0.0062,
+    0.0156,
+    0.0053,
+    0.0,
+    0.0046,
+    0.0038,
+    0.0,
+    0.0,
+    0.0095,
+    0.0102,
+    0.0047,
+    0.0021,
+    0.0,
+    0.0056,
+    0.0027,
+    0.0009,
+    0.0002,
+    0.0007,
+    0.0024,
+    0.0,
+    0.0,
+    0.0043,
+    0.0129,
+    0.0071,
+    0.0006,
+    0.0,
+    0.0
+   ]
+  },
+  "colours": {
+   "ground": "#111111",
+   "top": [
+    {
+     "hex": "#111111",
+     "share": 0.5433,
+     "hue": 0,
+     "light": 0.07,
+     "sat": 0.0
+    },
+    {
+     "hex": "#112222",
+     "share": 0.2379,
+     "hue": 180,
+     "light": 0.1,
+     "sat": 0.33
+    },
+    {
+     "hex": "#001111",
+     "share": 0.0933,
+     "hue": 180,
+     "light": 0.03,
+     "sat": 1.0
+    },
+    {
+     "hex": "#111122",
+     "share": 0.0425,
+     "hue": 240,
+     "light": 0.1,
+     "sat": 0.33
+    },
+    {
+     "hex": "#112233",
+     "share": 0.0062,
+     "hue": 210,
+     "light": 0.13,
+     "sat": 0.5
+    },
+    {
+     "hex": "#223333",
+     "share": 0.005,
+     "hue": 180,
+     "light": 0.17,
+     "sat": 0.2
+    },
+    {
+     "hex": "#222222",
+     "share": 0.0038,
+     "hue": 0,
+     "light": 0.13,
+     "sat": 0.0
+    },
+    {
+     "hex": "#334444",
+     "share": 0.0036,
+     "hue": 180,
+     "light": 0.23,
+     "sat": 0.14
+    }
+   ],
+   "accents": [
+    {
+     "hex": "#eebb55",
+     "share": 0.0016,
+     "hue": 40
+    }
+   ]
+  },
+  "contact_sheet": "runs/c044/profile/autofit-video-sheet.png"
+ }
+}

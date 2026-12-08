@@ -1,0 +1,16 @@
+{
+ "what": "Autofit (Prior Labs) is a Claude Code plugin around their TabPFN-4 model; its notes name tricks used by top Kaggle teams. On the Prudential Life Insurance Kaggle competition (2,610 teams), we submitted plain TabPFN-4 predictions, then the same predictions with Autofit's own cut points (how a continuous score is rounded to the 8 risk grades), with no agent run.",
+ "metric": "quadratic weighted kappa on Kaggle's private leaderboard (higher is better)",
+ "plain_tabpfn4": {
+  "private_score": 0.64623,
+  "place": 1360
+ },
+ "plain_plus_autofit_cut_points": {
+  "private_score": 0.68075,
+  "place": 1
+ },
+ "competition_winner": {
+  "private_score": 0.67939
+ },
+ "teams": 2610
+}

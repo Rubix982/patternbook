@@ -653,3 +653,23 @@ gets more right answers to the first without losing the second, the claim-check 
 change, show the mechanism in the first screen". If readers then accept the headline more often, the diagram is
 lending the claim credit, and it needs its measurement caveat drawn into it, as this page's pencil notes are.
 **Answer:** —
+
+### T-062 · How does each of the library's looks move, worked out from the process that made it?
+
+**Status:** active (C-045)
+**Parent:** C-044
+**Opened:** 2026-12-09
+**Question:** Video needs a time layer the library doesn't have. METHOD step 2c derives a look from its process; the same
+steps should give its motion: a red pencil writes at hand speed, a split-flap board flips through the letters before it
+lands, an oscilloscope trace fades like phosphor, hand-inked drawing boils on twos. Go through the art styles, the
+treatments (whose seeded noise could change every second frame, so grain moves like drawn animation instead of sitting
+still or flickering) and the field notes' page lessons, and write for each what it becomes in motion. Then make one
+video from it and blind-pick it against C-044's unguided videos. If it wins, the motion layer joins METHOD as a third
+layer; if not, the card says which part read as wrong.
+**Evidence so far (2026-12-09):** the GPU-vs-CPU page (open-concept-lab `hpc/metal-gpu-bench`, live at
+/demos/metal-gpu-bench/), whose hero is the gravity workload itself running on the reader's GPU (32,768 bodies, a new
+seeded encounter each visit, steps per second shown, a button to run the same on one CPU core), is the one readers
+praised for its creativity (the author's report; not blind-tested). There the motion is the computation being explained.
+Its `cinema/render.mjs` already films a WebGPU page frame by frame (window.__frame(i), headless Chrome on Metal, ffmpeg),
+with a 1080×1350 option for feeds: the render layer for this thread.
+**Answer:** —

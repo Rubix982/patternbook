@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SubQ Savant: found the line, miscounted the lines</title>
+<style>
+  :root {
+    --bg: #0f1719;
+    --ink: #ece5d8;
+    --muted: #9aa8a7;
+    --faint: #3c4b4e;
+    --cool: #8cc3d1;   /* true count, within 10% */
+    --warm: #eca673;   /* the model's answer, far off */
+    --good: #a9d39f;   /* found */
+    --dark: #1b1510;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  body {
+    font-family: "SF Pro Display", -apple-system, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  #stage {
+    position: absolute; inset: 0;
+    background: radial-gradient(1100px 900px at 15% 0%, #172629 0%, #0f1719 55%, #0b1214 100%);
+  }
+  .kicker {
+    position: absolute; left: 90px; top: 84px;
+    font-size: 28px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+  }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .a { position: absolute; left: 90px; width: 900px; will-change: transform, opacity; }
+  h1 { font-weight: 500; font-size: 64px; line-height: 1.16; letter-spacing: -.008em; text-wrap: balance; }
+  .lead { font-size: 44px; line-height: 1.3; font-weight: 400; color: var(--muted); text-wrap: pretty; }
+  .lead b { font-weight: 400; color: var(--ink); }
+  .big { font-size: 172px; line-height: 1; font-weight: 500; letter-spacing: -.02em; color: var(--warm); }
+  .good { color: var(--good); }
+  .warm { color: var(--warm); }
+  .cool { color: var(--cool); }
+  svg text { font-family: inherit; }
+
+  /* scene 2: the log stream */
+  #stream {
+    position: absolute; left: 90px; top: 560px; width: 900px; height: 420px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  }
+  #plantLabel { font-size: 32px; color: var(--good); width: auto; padding: 4px 16px 6px; margin-left: -16px; border-radius: 10px; background: #0e1618; box-shadow: 0 0 0 10px #0e1618; }
+  .dots { display: flex; gap: 22px; }
+  .dot {
+    width: 58px; height: 58px; border-radius: 50%;
+    border: 2.5px solid var(--good); display: flex; align-items: center; justify-content: center;
+  }
+  .dot svg { width: 30px; height: 30px; }
+
+  /* scene 5: scorecard */
+  .row { display: flex; align-items: flex-start; gap: 0; }
+  .row .n { width: 220px; flex: none; font-size: 84px; line-height: 1; font-weight: 500; }
+  .row .t { font-size: 40px; line-height: 1.25; padding-top: 10px; }
+  .row .t span { color: var(--muted); }
+  .foot { font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .legend { font-size: 30px; color: var(--muted); display: flex; gap: 42px; align-items: center; }
+  .legend i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; margin-right: 12px; vertical-align: -2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="kicker">SubQ Savant · long-log test</div>
+
+  <!-- 1 · what the model claims -->
+  <section class="scene" id="s1">
+    <div class="a lead" id="s1a" style="top:270px">SubQ Savant, a language model launched 2&nbsp;Dec&nbsp;2026, reads up to</div>
+    <div class="a big" id="s1b" style="top:420px">4 million</div>
+    <div class="a" id="s1c" style="top:608px"><h1>tokens in one request.</h1></div>
+    <div class="a lead" id="s1d" style="top:840px">A token is about 3 characters.</div>
+    <div class="a lead" id="s1e" style="top:960px"><b>We tested how well it reads that much text.</b></div>
+  </section>
+
+  <!-- 2 · find the planted line -->
+  <section class="scene" id="s2">
+    <div class="a" id="s2a" style="top:170px"><h1>We planted one badge code in each of 5&nbsp;logs, 3.9&nbsp;million tokens long, and asked the model to find it.</h1></div>
+    <canvas id="stream" width="900" height="420"></canvas>
+    <div class="a" id="plantLabel" style="top:0">the planted badge code</div>
+    <div class="a" id="s2b" style="top:1020px"><h1>Found it every time: <span class="good" id="s2found"></span></h1></div>
+    <div class="a dots" id="s2dots" style="top:1120px"></div>
+  </section>
+
+  <!-- 3 · count -->
+  <section class="scene" id="s3">
+    <div class="a" id="s3a" style="top:170px"><h1>Then we asked it to count.</h1></div>
+    <div class="a lead" id="s3b" style="top:262px">How many lines in the log have site <b>Tromsø</b> and status <b>quarantined</b>?</div>
+    <svg class="a" id="s3chart" style="top:420px" width="900" height="600" viewBox="0 0 900 600"></svg>
+    <div class="a" id="s3c" style="top:1030px"><h1 id="s3say"></h1></div>
+  </section>
+
+  <!-- 4 · across lengths -->
+  <section class="scene" id="s4">
+    <div class="a" id="s4a" style="top:170px"><h1>The longer the log, the further off the count.</h1></div>
+    <svg class="a" id="s4chart" style="top:350px" width="900" height="660" viewBox="0 0 900 660"></svg>
+    <div class="a legend" id="s4leg" style="top:1020px">
+      <span><i style="background:var(--cool)"></i>within 10%</span>
+      <span><i style="background:var(--warm)"></i>further off</span>
+      <span><i style="border:2.5px solid var(--muted)"></i>ran out of output</span>
+    </div>
+    <div class="a lead" id="s4c" style="top:1080px"></div>
+  </section>
+
+  <!-- 5 · scorecard -->
+  <section class="scene" id="s5">
+    <div class="a" id="s5a" style="top:170px"><h1 id="s5title"></h1></div>
+    <div class="a row" id="s5r0" style="top:350px"></div>
+    <div class="a row" id="s5r1" style="top:490px"></div>
+    <div class="a row" id="s5r2" style="top:630px"></div>
+    <div class="a row" id="s5r3" style="top:820px"></div>
+    <div class="a foot" id="s5f" style="top:1040px"></div>
+  </section>
+</div>
+
+<script>
+// ---------- data (injected by render.mjs from data/subq_savant.json) ----------
+const D = window.__DATA__;
+const L = D.by_length;
+const LAST = L[L.length - 1];                    // the 3.9M-token logs
+const NS = "http://www.w3.org/2000/svg";
+
+const fmtTok = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : Math.round(n / 1000) + "k";
+const fmtX = r => (Math.round(r * 10) / 10).toString();   // 12.7, 5.5, 28
+const lastPairs = LAST.count_expected_vs_answered;
+const lastRatios = lastPairs.map(([e, a]) => a / e);
+const rLo = Math.min(...lastRatios), rHi = Math.max(...lastRatios);
+const within10 = (e, a) => a !== null && Math.abs(a - e) / e <= 0.10;
+
+// ---------- timing helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const prog = (t, s, d) => clamp((t - s) / d);
+const $ = id => document.getElementById(id);
+function show(el, t, start, dur = 0.6, dy = 26) {
+  const p = eo(prog(t, start, dur));
+  el.style.opacity = p;
+  el.style.transform = `translateY(${(1 - p) * dy}px)`;
+}
+function svgEl(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// scene windows [start, end]; fades overlap a little
+const SC = { s1: [0, 5.6], s2: [5.4, 12.6], s3: [12.4, 25.6], s4: [25.4, 35.0], s5: [34.8, 43.0] };
+window.DURATION = 43.0;
+function sceneAlpha(id, t) {
+  const [a, b] = SC[id];
+  if (t < a || t > b) return 0;
+  let x = 1;
+  if (a > 0) x = Math.min(x, eo(prog(t, a, 0.45)));
+  if (b < window.DURATION) x = Math.min(x, 1 - eio(prog(t, b - 0.45, 0.45)));
+  return x;
+}
+
+// ---------- scene 2: the log stream ----------
+const ctx = $("stream").getContext("2d");
+const SW = 900, SH = 420, SP = 26, BAR = 9;
+const hash = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+function rr(x, y, w, h) { const r = h / 2; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+const PLANT = 120;                        // index of the planted line
+const V = 170, T1 = 7.3, T2 = 8.3;        // scroll speed, start of slow-down, stop
+// constant speed until T1, then even slow-down to a stop at T2
+const baseS = t => {
+  if (t < T1) return V * t;
+  const u = Math.min(t, T2) - T1;
+  return V * T1 + V * u - V / (2 * (T2 - T1)) * u * u;
+};
+const S_OFF = PLANT * SP - (SH / 2 - BAR / 2) - baseS(T2);
+const scrollAt = t => baseS(Math.min(t, T2)) + S_OFF;
+function drawStream(t, hl) {
+  ctx.clearRect(0, 0, SW, SH);
+  const s = scrollAt(t);
+  const i0 = Math.floor(s / SP) - 1, i1 = Math.ceil((s + SH) / SP) + 1;
+  for (let i = i0; i <= i1; i++) {
+    const y = i * SP - s;
+    const w2 = 44 + hash(i, 1) * 46;
+    const w3 = Math.min(150 + hash(i, 2) * 600, SW - (128 + w2));
+    if (i === PLANT && hl > 0) {
+      ctx.fillStyle = `rgba(169,211,159,${0.10 * hl})`;
+      ctx.beginPath(); ctx.roundRect(-4, y - 9, SW + 8, BAR + 18, 10); ctx.fill();
+    }
+    const a = 0.15 - 0.08 * hl;          // the rest of the log dims once the line is found
+    const mix = (i === PLANT) ? hl : 0;
+    ctx.fillStyle = `rgba(236,229,216,${a})`;
+    rr(0, y, 96, BAR);
+    rr(112, y, w2, BAR);
+    ctx.fillStyle = mix > 0 ? `rgba(169,211,159,${a + (0.95 - a) * mix})` : `rgba(236,229,216,${a})`;
+    rr(128 + w2, y, w3, BAR);
+  }
+}
+$("s2found").textContent = `${LAST.found_planted_badge_code} of ${LAST.runs}`;
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#11201a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+for (let i = 0; i < LAST.runs; i++) {
+  const d = document.createElement("div");
+  d.className = "dot"; d.innerHTML = CHECK; d.dataset.hit = i < LAST.found_planted_badge_code ? 1 : 0;
+  $("s2dots").appendChild(d);
+}
+
+// ---------- scene 3: true count vs its answer, 3.9M logs ----------
+const c3 = $("s3chart");
+const X0 = 110, MAXV = 440, SC3 = 680 / MAXV, ROW0 = 78, PITCH = 104;
+svgEl("rect", { x: 0, y: 6, width: 26, height: 26, rx: 5, fill: "var(--cool)" }, c3);
+svgEl("text", { x: 40, y: 30, "font-size": 32, fill: "var(--ink)" }, c3, "true count");
+svgEl("rect", { x: 280, y: 6, width: 26, height: 26, rx: 5, fill: "var(--warm)" }, c3);
+svgEl("text", { x: 320, y: 30, "font-size": 32, fill: "var(--ink)" }, c3, "its answer");
+const rows3 = lastPairs.map(([e, a], i) => {
+  const y = ROW0 + i * PITCH;
+  const g = svgEl("g", {}, c3);
+  svgEl("text", { x: 0, y: y + 58, "font-size": 32, fill: "var(--muted)" }, g, `log ${i + 1}`);
+  const tb = svgEl("rect", { x: X0, y: y + 4, width: 0, height: 24, rx: 4, fill: "var(--cool)" }, g);
+  const tv = svgEl("text", { x: X0 + e * SC3 + 12, y: y + 26, "font-size": 28, fill: "var(--cool)" }, g, String(e));
+  const ab = svgEl("rect", { x: X0, y: y + 36, width: 0, height: 46, rx: 5, fill: "var(--warm)" }, g);
+  const av = svgEl("text", { x: X0 + a * SC3 - 14, y: y + 70, "font-size": 30, "font-weight": 500, fill: "var(--dark)", "text-anchor": "end" }, g, String(a));
+  const mx = svgEl("text", { x: 900, y: y + 72, "font-size": 40, fill: "var(--warm)", "text-anchor": "end" }, g, fmtX(a / e) + "×");
+  return { e, a, tb, tv, ab, av, mx };
+});
+$("s3say").innerHTML = `Every answer was <span class="warm">${fmtX(rLo)} to ${fmtX(rHi)} times</span> the true count.`;
+
+// ---------- scene 4: answer ÷ true count at every length ----------
+const c4 = $("s4chart");
+const PT = 70, PB = 490, YMIN = 0.75, YMAX = 36;
+const yOf = v => PB - (Math.log(v) - Math.log(YMIN)) / (Math.log(YMAX) - Math.log(YMIN)) * (PB - PT);
+const colX = c => 160 + c * 166;
+svgEl("text", { x: 0, y: 24, "font-size": 30, fill: "var(--muted)" }, c4, "its answer, as a multiple of the true count");
+const band = svgEl("rect", { x: 96, y: yOf(1.1), width: 804, height: yOf(0.9) - yOf(1.1), fill: "rgba(140,195,209,0.16)", rx: 4 }, c4);
+for (const v of [1, 3, 10, 30]) {
+  svgEl("line", { x1: 96, x2: 900, y1: yOf(v), y2: yOf(v), stroke: "rgba(236,229,216,0.12)", "stroke-width": 2 }, c4);
+  svgEl("text", { x: 78, y: yOf(v) + 10, "font-size": 30, fill: "var(--muted)", "text-anchor": "end" }, c4, v + "×");
+}
+const RING_Y = 530;
+const cols4 = L.map((len, c) => {
+  const g = svgEl("g", {}, c4);
+  svgEl("text", { x: colX(c), y: 596, "font-size": 32, fill: "var(--ink)", "text-anchor": "middle" }, g, fmtTok(len.context_tokens));
+  const marks = len.count_expected_vs_answered.map(([e, a], j) => {
+    const cx = colX(c) + (j - 2) * 24;
+    if (a === null) return svgEl("circle", { cx, cy: RING_Y, r: 10, fill: "none", stroke: "var(--muted)", "stroke-width": 2.5 }, g);
+    const ok = within10(e, a);
+    return svgEl("circle", { cx, cy: yOf(a / e), r: 12, fill: ok ? "var(--cool)" : "var(--warm)", stroke: "#0f1719", "stroke-width": 2 }, g);
+  });
+  return { g, marks };
+});
+svgEl("text", { x: 492, y: 642, "font-size": 28, fill: "var(--muted)", "text-anchor": "middle" }, c4, "log length, in tokens");
+const FIRST = L[0];
+$("s4c").innerHTML = `Within 10% of the true count: <b>${FIRST.count_within_10pct} of ${FIRST.runs}</b> logs at ${fmtTok(FIRST.context_tokens)} tokens, <b>${LAST.count_within_10pct} of ${LAST.runs}</b> at ${fmtTok(LAST.context_tokens)}.`;
+
+// ---------- scene 5: scorecard at 3.9M ----------
+$("s5title").textContent = `At 3.9 million tokens, across ${LAST.runs} logs:`;
+const score = [
+  [LAST.found_planted_badge_code, "found the planted badge code", "good"],
+  [LAST.followed_ticket_merge_chain, "followed a chain of merged tickets", "good"],
+  [LAST.said_not_found_for_absent_contractor, "said NOT FOUND for a contractor who isn’t in the log", "good"],
+  [LAST.count_exactly_right, `counted the Tromsø lines right. <span>Its answers were ${fmtX(rLo)} to ${fmtX(rHi)} times the true count.</span>`, "warm"],
+];
+score.forEach(([n, txt, cls], i) => {
+  $("s5r" + i).innerHTML = `<div class="n ${cls}">${n}/${LAST.runs}</div><div class="t">${txt}</div>`;
+});
+$("s5f").textContent = `Synthetic logs we built: ${L[0].runs} logs at each of ${L.length} lengths, ${fmtTok(L[0].context_tokens)} to ${fmtTok(LAST.context_tokens)} tokens, four questions per log.`;
+
+// ---------- the frame function ----------
+window.renderAt = function (t) {
+  for (const id in SC) $(id).style.opacity = sceneAlpha(id, t);
+
+  // 1 — first frame already carries the hook
+  for (const id of ["s1a", "s1b", "s1c"]) { $(id).style.opacity = 1; $(id).style.transform = "none"; }
+  show($("s1d"), t, 0.9);
+  show($("s1e"), t, 2.2);
+
+  // 2
+  show($("s2a"), t, 5.6);
+  const hl = eo(prog(t, 8.25, 0.5));
+  drawStream(t, hl);
+  $("stream").style.opacity = eo(prog(t, 5.5, 0.6));
+  const pl = $("plantLabel");
+  pl.style.top = (560 + SH / 2 - 72) + "px";
+  pl.style.left = (90 + 128) + "px";
+  show(pl, t, 8.5, 0.5, 10);
+  show($("s2b"), t, 9.4);
+  [...$("s2dots").children].forEach((d, i) => {
+    const p = prog(t, 9.7 + i * 0.2, 0.35);
+    d.style.opacity = eo(prog(t, 9.4, 0.4));
+    const on = d.dataset.hit === "1" ? eo(p) : 0;
+    d.style.background = `rgba(169,211,159,${on})`;
+    d.firstChild.style.opacity = on;
+    d.style.transform = `scale(${0.85 + 0.15 * back(p)})`;
+  });
+
+  // 3
+  show($("s3a"), t, 12.6);
+  show($("s3b"), t, 13.2);
+  $("s3chart").style.opacity = eo(prog(t, 14.3, 0.5));
+  rows3.forEach((r, i) => {
+    const pt = eio(prog(t, 14.6, 0.7));
+    r.tb.setAttribute("width", Math.max(0.01, r.e * SC3 * pt));
+    r.tv.setAttribute("opacity", prog(t, 15.0, 0.4));
+    const s = 15.9 + i * 0.45;
+    const pa = eio(prog(t, s, 0.9));
+    r.ab.setAttribute("width", Math.max(0.01, r.a * SC3 * pa));
+    r.av.setAttribute("x", X0 + r.a * SC3 * pa - 14);
+    r.av.setAttribute("opacity", prog(t, s + 0.6, 0.3));
+    r.mx.setAttribute("opacity", eo(prog(t, s + 0.8, 0.4)));
+  });
+  show($("s3c"), t, 19.8);
+
+  // 4
+  show($("s4a"), t, 25.6);
+  $("s4chart").style.opacity = eo(prog(t, 26.2, 0.5));
+  cols4.forEach((col, c) => {
+    const s = 26.8 + c * 0.6;
+    col.marks.forEach((m, j) => {
+      const p = prog(t, s + j * 0.07, 0.45);
+      const k = Math.max(0, back(p));
+      m.setAttribute("opacity", p > 0 ? 1 : 0);
+      const cx = +m.getAttribute("cx"), cy = +m.getAttribute("cy");
+      m.setAttribute("transform", `translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`);
+    });
+  });
+  show($("s4leg"), t, 29.8);
+  show($("s4c"), t, 30.4);
+
+  // 5
+  show($("s5a"), t, 35.0);
+  for (let i = 0; i < 4; i++) show($("s5r" + i), t, 35.5 + i * 0.45);
+  show($("s5f"), t, 37.6);
+};
+window.renderAt(0);
+window.__READY__ = true;
+</script>
+</body>
+</html>
