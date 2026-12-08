@@ -64,7 +64,7 @@ claim about a change, the mechanism goes in the header with the measurement.
 ### 4. The claim, not the post
 
 The first version checked one post sentence by sentence: its text in the story section with the claims underlined,
-its author, and what his company sells. The judge asked for it not to mention the post, "just that some analysis was
+its author, and what the author's company sells. The judge asked for it not to mention the post, "just that some analysis was
 done". The page now opens with the figure going around and its source; the claims board lists the circulating claims
 in plain words rather than as quotes, and the section on who wrote the post is gone. The analysis lost nothing: every
 number came from the release.
