@@ -1,0 +1,192 @@
+<!doctype html>
+<!--
+  Bending Spoons' AI coding cost per contributor, told with a reading strip: the working-papers look
+  (video/looks/working-papers.md, .css, .js), with the multiplication done in front of the reader. The two published
+  charts are stacked on one sheet with an empty third chart under them, their labels reading as the equation
+  (pull requests per contributor × cost per pull request = cost per contributor). A strip of tracing paper is slid
+  across the weeks; where it stops (weeks 1, 32, 42) the pencil rings both readings and writes their product, and the
+  product curve is drawn behind the strip as it goes.
+  Data: ../bending-spoons/data.js. Film and check:  node ../../make.mjs index.html --secs 30-45
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bending Spoons: the two charts, multiplied week by week</title>
+<link rel="stylesheet" href="../../looks/working-papers.css">
+<style>
+  #strip { position: absolute; top: 330px; width: 46px; height: 790px; margin-left: -23px; display: none;
+           background: rgba(236, 228, 214, 0.10); border-left: 1.5px solid rgba(236, 228, 214, 0.35);
+           border-right: 1.5px solid rgba(236, 228, 214, 0.35); }
+  #strip::after { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 1.5px; background: rgba(236, 228, 214, 0.55); }
+</style>
+</head>
+<body>
+<svg id="ground" width="1080" height="1400"><g id="rules"></g></svg>
+
+<!-- A: the lead sheet, carrying the conclusion from frame 0; it comes back at the end for the verdicts -->
+<section class="sheet" id="A" style="left:56px;top:60px;width:968px;height:1140px">
+  <div class="layer">
+    <div class="ref" style="left:818px;top:44px">A</div>
+    <div class="t h" style="left:64px;top:44px">Bending Spoons’ AI coding<br>cost per contributor</div>
+    <div class="t q" style="left:64px;top:200px">By its own charts, weeks 1–42 of 2026</div>
+    <div class="rule" style="left:64px;top:284px;width:836px"></div>
+    <div class="t q" style="left:64px;top:306px">Contributor: anyone who submits code.</div>
+    <div class="t claim" style="left:150px;top:410px">Down <span id="a90">90%</span> from<br>its August peak.</div>
+    <div class="t pen" id="e1n" style="left:150px;top:584px"></div>
+    <div class="t claim" style="left:150px;top:676px">Still <span id="a25">2.5 times</span><br>its January level.</div>
+    <div class="t pen" id="e2n" style="left:150px;top:850px"></div>
+    <div class="t pen" id="aWhy" style="left:150px;top:1004px"></div>
+    <div class="t pen tealE c" id="eE" style="left:94px;top:688px"></div>
+    <svg class="marks" data-ink="pencil red" width="968" height="1140"><path id="aR90" class="pencil"/><path id="aR25" class="pencil"/></svg>
+    <svg class="marks" data-ink="pencil teal" width="968" height="1140"><path id="eTick" class="tick"/><path id="eRing" class="tick"/></svg>
+  </div>
+</section>
+
+<!-- B: the two charts as printed, stacked, with an empty third chart for our working; the strip is slid across -->
+<section class="sheet" id="B" style="left:40px;top:46px;width:1000px;height:1170px">
+  <div class="layer">
+    <div class="ref" style="left:852px;top:44px">B</div>
+    <div class="t h" style="left:64px;top:44px">Multiplying the two charts</div>
+    <div class="t q" style="left:64px;top:128px">All three start at 1 in week 1.</div>
+    <div class="rule" style="left:64px;top:206px;width:872px"></div>
+    <div class="t lbl blue" style="left:64px;top:222px">Pull requests per contributor</div>
+    <div class="t q" style="left:64px;top:276px">Pull request: a proposed code change.</div>
+    <div class="t lbl" style="left:64px;top:470px">× cost per pull request</div>
+    <div class="t pen" style="left:64px;top:690px;font-size:68px">= cost per contributor</div>
+    <div class="t lab" style="left:64px;top:1104px">Jan</div>
+    <div class="t lab c" id="mAug" style="top:1104px">Aug</div>
+    <div class="t lab r" style="left:836px;top:1104px">Oct</div>
+    <svg class="print" data-ink="press blue" width="1000" height="1170"><path id="p1" stroke="#8fb0ff" stroke-width="5"/></svg>
+    <svg class="print" data-ink="press quiet" width="1000" height="1170">
+      <path id="b1" stroke="#b9b0a1" stroke-width="3.5" stroke-dasharray="2 10"/><path id="b2" stroke="#b9b0a1" stroke-width="3.5" stroke-dasharray="2 10"/>
+      <path id="b3" stroke="#b9b0a1" stroke-width="3.5" stroke-dasharray="2 10"/>
+    </svg>
+    <svg class="print" data-ink="press cream" width="1000" height="1170">
+      <path id="p2e" stroke="#ece4d6" stroke-width="5" stroke-dasharray="14 10"/><path id="p2a" stroke="#ece4d6" stroke-width="5"/>
+    </svg>
+    <div id="strip"></div>
+    <svg class="marks" data-ink="pencil red" width="1000" height="1170">
+      <defs><mask id="mE" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1170"><path id="pEmask" stroke="#fff" stroke-width="18"/></mask></defs>
+      <path id="pE" class="pencil" stroke-dasharray="16 11" mask="url(#mE)"/><path id="pA" class="pencil"/>
+      <path id="r1a" class="pencil"/><path id="r1b" class="pencil"/><path id="r1c" class="pencil"/>
+      <path id="r32a" class="pencil"/><path id="r32b" class="pencil"/><path id="r32c" class="pencil"/>
+      <path id="r42a" class="pencil"/><path id="r42b" class="pencil"/><path id="r42c" class="pencil"/>
+      <path id="arrS" class="pencil"/><path id="arrH" class="pencil"/>
+    </svg>
+    <div class="t pen" id="n1" style="font-size:64px"></div>
+    <div class="t pen" id="n32a" style="font-size:64px"></div><div class="t pen" id="n32b" style="font-size:64px"></div><div class="t pen r" id="n32c" style="font-size:66px"></div>
+    <div class="t pen" id="n42a" style="font-size:64px"></div><div class="t pen" id="n42b" style="font-size:64px"></div><div class="t pen r" id="n42c" style="font-size:66px"></div>
+    <div class="t pen r" id="n90" style="font-size:66px"></div>
+  </div>
+</section>
+
+<script src="../bending-spoons/data.js"></script>
+<script src="../../lib/timeline.js"></script>
+<script src="../../../treatments/treatments.js"></script>
+<script src="../../lib/ink.js"></script>
+<script src="../../looks/working-papers.js"></script>
+<script>
+const { film, ramp, $ } = Timeline;
+const { dOf, wobble, ringPts, tickPts, arrowPts, hand: makeHand, sheets: makeSheets } = WP;
+const BS = window.BS, N = BS.numbers, cpc = BS.cost_per_contributor, cpp = BS.cost_per_pr, prs = BS.prs_per_contributor;
+const PEAK = N.cost_peak_week, LAST = Math.max(...BS.weeks);
+const fallPct = Math.floor(-N.per_contrib_change_since_peak_pct), timesJan = N.per_contrib_change_since_w1_x.toFixed(1);
+const riseFold = Math.round(N.per_contrib_peak / cpc["1"]);
+const f2 = (v) => v.toFixed(2), f1 = (v) => v.toFixed(1);
+const weeksBy = (k) => BS.weeks.filter((w) => BS.cost_measure[w] === k), EST = weeksBy("estimated"), ACT = weeksBy("actual");
+
+// ---- the three charts on sheet B: week across, value up -----------------------------------------------------------
+const X = (w) => 64 + (w - 1) / 41 * 760;
+const Y1 = (v) => 440 - v / 4.6 * 90, Y2 = (v) => 660 - v / 8.2 * 120, Y3 = (v) => 1080 - v / 28 * 310;
+const ptsOf = (obj, ws, Y) => ws.map((w) => [X(w), Y(obj[w])]);
+const prodE = wobble(ptsOf(cpc, EST, Y3), 41, 1.3), prodA = wobble(ptsOf(cpc, ACT, Y3), 42, 1.3);
+// how much of a pencil path is drawn once the strip has reached week position wp
+function drawnTo(pts, wp) { let L = 0; for (let i = 1; i < pts.length; i++) { const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (pts[i][0] <= X(wp)) L += seg; else { const u = Math.max(0, (X(wp) - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); L += seg * Math.min(1, u); break; } } return L; }
+
+// ---- the schedule ------------------------------------------------------------------------------------------------
+const hand = makeHand();
+hand.t = 1.2; hand.stroke("aR90", 0.5).pause().stroke("aR25", 0.5).pause().write("aWhy", `because it first rose ${riseFold}-fold`).wait(1.6);
+const tB = hand.t;                                 // sheet B slides on
+const tLay = tB + WP.SLIDE + 3.2;                  // time to read the sheet's labels, then the strip is laid at week 1
+const MOVES = [];                                  // [t0, dur, from week, to week]
+let tw = tLay + 0.6;
+hand.t = tw + 0.2;
+hand.stroke("r1a", 0.4).stroke("r1b", 0.4).pause().stroke("r1c", 0.3).write("n1", "1×").pause();
+MOVES.push([hand.t, 4.0, 1, PEAK]); hand.t += 4.0 + 0.2;
+hand.stroke("r32a", 0.45).write("n32a", f2(prs[PEAK])).pause().stroke("r32b", 0.45).write("n32b", f2(cpp[PEAK])).pause();
+hand.stroke("r32c", 0.3).write("n32c", `= ${f1(cpc[PEAK])}×`).pause();
+MOVES.push([hand.t, 1.6, PEAK, LAST]); hand.t += 1.6 + 0.2;
+hand.stroke("r42a", 0.45).write("n42a", f2(prs[LAST])).pause().stroke("r42b", 0.45).write("n42b", f2(cpp[LAST])).pause();
+hand.stroke("r42c", 0.3).write("n42c", `= ${f1(cpc[LAST])}×`).pause();
+const tOff = hand.t + 0.3;                         // the strip is lifted away
+hand.t = tOff + 0.7;
+hand.stroke("arrS", 0.55).stroke("arrH", 0.25).pause().write("n90", `−${fallPct}%`).wait(2.4);
+const tE = hand.t;                                 // A again, on top, for the verdicts
+hand.t = tE + WP.SLIDE + 0.5;
+hand.stroke("eTick", 0.18).pause().write("e1n", "actual vs actual").pause().stroke("eRing", 0.5).write("eE", "E").pause().write("e2n", "actual vs estimate").wait(2.2);
+const SECS = Math.ceil(hand.t * 10) / 10;
+
+// where the strip is (as a week), or null when it isn't on the sheet
+function stripAt(t) {
+  if (t < tLay || t >= tOff + 0.6) return null;
+  if (t < tLay + 0.6) return { w: 1, x: -60 + (X(1) + 60) * Ink.minJerk((t - tLay) / 0.6) };
+  if (t >= tOff) return { w: LAST, x: X(LAST) + (1120 - X(LAST)) * Ink.minJerk((t - tOff) / 0.6) };
+  let w = 1;
+  for (const [t0, d, a, b] of MOVES) { if (t >= t0) w = t < t0 + d ? a + (b - a) * Ink.minJerk((t - t0) / d) : b; }
+  return { w, x: X(w) };
+}
+const sheets = makeSheets([{ el: $("#A"), in: -1, out: tB + WP.SLIDE, rot: 0.5 }, { el: $("#B"), in: tB, out: tE + WP.SLIDE, rot: -0.4, z: 2 },
+  { el: $("#A"), in: tE, rot: 0.75, z: 5 }]);
+
+function check(label, shown, want) { if (shown !== want) throw new Error(`${label}: sheet shows "${shown}", data gives "${want}"`); }
+
+async function setup() {
+  check("A fall", $("#a90").textContent, `${fallPct}%`); check("A times", $("#a25").textContent, `${timesJan} times`);
+  if (PEAK !== 32 || EST[EST.length - 1] !== 29 || ACT[0] !== 32 || LAST !== 42) throw new Error("week ranges differ from the sheets");
+  WP.ruleGround($("#rules"));
+  // the printed charts and their baselines (1× = week 1)
+  $("#p1").setAttribute("d", dOf(ptsOf(prs, BS.weeks, Y1)));
+  $("#p2e").setAttribute("d", dOf(ptsOf(cpp, EST, Y2))); $("#p2a").setAttribute("d", dOf(ptsOf(cpp, ACT, Y2)));
+  [["b1", Y1], ["b2", Y2], ["b3", Y3]].forEach(([id, Y]) => $("#" + id).setAttribute("d", `M${X(1)} ${Y(1)} L${X(42)} ${Y(1)}`));
+  $("#mAug").style.left = X(PEAK) + "px";
+  // our working: the product curve, revealed behind the strip
+  $("#pEmask").setAttribute("d", dOf(prodE)); $("#pE").setAttribute("d", dOf(prodE)); $("#pA").setAttribute("d", dOf(prodA));
+  // the readings where the strip stops: rings on the two printed lines, a ring at the product, and the figures
+  const ring = (id, x, y, s) => $("#" + id).setAttribute("d", dOf(ringPts(x, y, 20, 20, s)));
+  const at = (id, x, y) => { const e = $("#" + id); e.style.left = x + "px"; e.style.top = y + "px"; };
+  ring("r1a", X(1), Y1(prs[1]), 61); ring("r1b", X(1), Y2(cpp[1]), 62); ring("r1c", X(1), Y3(cpc[1]), 63); at("n1", X(1) + 26, Y3(cpc[1]) - 86);
+  ring("r32a", X(PEAK), Y1(prs[PEAK]), 64); ring("r32b", X(PEAK), Y2(cpp[PEAK]), 65); ring("r32c", X(PEAK), Y3(cpc[PEAK]), 66);
+  at("n32a", X(PEAK) + 30, Y1(prs[PEAK]) + 6); at("n32b", X(PEAK) + 30, Y2(cpp[PEAK]) - 30); at("n32c", X(PEAK) - 30, Y3(cpc[PEAK]) - 34);
+  ring("r42a", X(LAST), Y1(prs[LAST]), 67); ring("r42b", X(LAST), Y2(cpp[LAST]), 68); ring("r42c", X(LAST), Y3(cpc[LAST]), 69);
+  at("n42a", X(LAST) + 30, Y1(prs[LAST]) + 10); at("n42b", X(LAST) + 30, Y2(cpp[LAST]) - 66); at("n42c", X(LAST) - 30, Y3(cpc[LAST]) - 100);
+  const [sh, hd] = arrowPts(960, Y3(cpc[PEAK]) + 10, 960, Y3(cpc[LAST]) - 6, 70);
+  $("#arrS").setAttribute("d", dOf(sh)); $("#arrH").setAttribute("d", dOf(hd)); at("n90", 944, (Y3(cpc[PEAK]) + Y3(cpc[LAST])) / 2 - 40);
+  // sheet A's rings and verdict marks, measured once the fonts are in
+  await document.fonts.load("500 74px 'Public Sans'");
+  const mA = WP.measure($("#A"), ["a90", "a25"], [10, 4]);
+  $("#aR90").setAttribute("d", dOf(ringPts(mA.a90.cx, mA.a90.cy, mA.a90.rx, mA.a90.ry, 51)));
+  $("#aR25").setAttribute("d", dOf(ringPts(mA.a25.cx, mA.a25.cy, mA.a25.rx, mA.a25.ry, 52)));
+  $("#eTick").setAttribute("d", dOf(tickPts(94, 456, 56))); $("#eRing").setAttribute("d", dOf(ringPts(94, 724, 34, 36, 57)));
+  await WP.inkUp();
+  hand.bind();
+}
+
+async function draw(t) {
+  sheets.draw(t);
+  hand.draw(t);
+  const s = stripAt(t), strip = $("#strip");
+  strip.style.display = s ? "block" : "none";
+  if (s) strip.style.left = s.x + "px";
+  // the product curve follows the strip; once the strip has gone, it stays as drawn
+  const wp = t >= tOff ? LAST : s ? s.w : (t < tLay ? 0 : LAST);
+  for (const [id, pts, mask] of [["pEmask", prodE, true], ["pA", prodA, false]]) {
+    const el = $("#" + id), L = el.__L || (el.__L = el.getTotalLength()), d = wp > 0 ? drawnTo(pts, wp) : 0;
+    el.style.strokeDasharray = `${L} ${L}`; el.style.strokeDashoffset = String(L - Math.min(L, d)); el.style.visibility = d > 0 ? "visible" : "hidden";
+  }
+  await Ink.renderAll();
+}
+
+film({ secs: SECS, setup, draw });
+</script>
+</body>
+</html>

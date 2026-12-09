@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+  Bending Spoons' AI coding cost per contributor, told with an adding-machine tape: the working-papers look
+  (video/looks/working-papers.md, .css, .js). After the source's two charts, the sums are done on the machine that
+  sits below the frame: it prints one line a week (the two readings as keyed, three decimals, and their product),
+  each line feed jerking the tape up one line, the newest line just above the head, as an adding machine's tape comes
+  out. The totals are printed in red, as a two-colour ribbon prints them. Then the pencil marks the tape: a line
+  where the measure changes (weeks 30–31 missing), and rings round the peak, the last week and the totals.
+  Data: ../bending-spoons/data.js. Film and check:  node ../../make.mjs index.html --secs 30-45
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bending Spoons: the sums on an adding-machine tape</title>
+<link rel="stylesheet" href="../../looks/working-papers.css">
+<style>
+  #tape { position: absolute; left: 190px; width: 700px; box-sizing: border-box; background: #2a2b30;
+          border-left: 2px solid #3a3d44; border-right: 2px solid #3a3d44; display: none; z-index: 4; }
+  #tape .ln { position: absolute; left: 26px; font-size: 40px; line-height: 46px; white-space: pre; visibility: hidden; }
+  #tape .tot { color: #ff6b6b; }
+  #head { position: absolute; left: 150px; width: 780px; top: 1196px; height: 140px; background: #141518;
+          border-top: 3px solid #3a3d44; display: none; z-index: 5; }
+</style>
+</head>
+<body>
+<svg id="ground" width="1080" height="1400"><g id="rules"></g></svg>
+
+<section class="sheet" id="A" style="left:56px;top:60px;width:968px;height:1140px">
+  <div class="layer">
+    <div class="ref" style="left:818px;top:44px">A</div>
+    <div class="t h" style="left:64px;top:44px">Bending Spoons’ AI coding<br>cost per contributor</div>
+    <div class="t q" style="left:64px;top:200px">By its own charts, weeks 1–42 of 2026</div>
+    <div class="rule" style="left:64px;top:284px;width:836px"></div>
+    <div class="t q" style="left:64px;top:306px">Contributor: anyone who submits code.</div>
+    <div class="t claim" style="left:150px;top:410px">Down <span id="a90">90%</span> from<br>its August peak.</div>
+    <div class="t pen" id="e1n" style="left:150px;top:584px"></div>
+    <div class="t claim" style="left:150px;top:676px">Still <span id="a25">2.5 times</span><br>its January level.</div>
+    <div class="t pen" id="e2n" style="left:150px;top:850px"></div>
+    <div class="t pen" id="aWhy" style="left:150px;top:1004px"></div>
+    <div class="t pen tealE c" id="eE" style="left:94px;top:688px"></div>
+    <svg class="marks" data-ink="pencil red" width="968" height="1140"><path id="aR90" class="pencil"/><path id="aR25" class="pencil"/></svg>
+    <svg class="marks" data-ink="pencil teal" width="968" height="1140"><path id="eTick" class="tick"/><path id="eRing" class="tick"/></svg>
+  </div>
+</section>
+
+<!-- B: the source's two charts, as printed -->
+<section class="sheet" id="B" style="left:40px;top:46px;width:1000px;height:1170px">
+  <div class="layer">
+    <div class="ref" style="left:852px;top:44px">B</div>
+    <div class="t h" style="left:64px;top:44px">The company’s two charts</div>
+    <div class="t q" style="left:64px;top:130px">Q3 2026 results release, page 4</div>
+    <div class="rule" style="left:64px;top:206px;width:872px"></div>
+    <div class="t lbl blue" style="left:64px;top:226px">Pull requests per contributor</div>
+    <div class="t q" style="left:64px;top:286px">Pull request: a proposed code change.</div>
+    <div class="t lab r" style="left:824px;top:504px">1× = week 1</div>
+    <div class="t val blue" id="b44" style="left:846px">4.4×</div>
+    <div class="t lbl" style="left:64px;top:566px">Cost per pull request</div>
+    <div class="t val" id="b78">7.8×</div>
+    <div class="t val" id="b057" style="left:846px">0.57×</div>
+    <div class="t q" style="left:64px;top:912px">weeks 1–29:<br>estimated from AI<br>providers’ prices</div>
+    <div class="t q" id="bAct" style="top:912px">weeks 32–42:<br>actual GPU<br>(chip) cost</div>
+    <svg class="print" data-ink="press blue" width="1000" height="1170"><path id="b1line" stroke="#8fb0ff" stroke-width="5"/></svg>
+    <svg class="print" data-ink="press quiet" width="1000" height="1170"><path id="b1base" stroke="#b9b0a1" stroke-width="3.5" stroke-dasharray="2 10"/><path id="bBrk" stroke="#b9b0a1" stroke-width="3"/></svg>
+    <svg class="print" data-ink="press cream" width="1000" height="1170"><path id="b2est" stroke="#ece4d6" stroke-width="5" stroke-dasharray="14 10"/><path id="b2act" stroke="#ece4d6" stroke-width="5"/></svg>
+  </div>
+</section>
+
+<!-- C: the sheet the tape is worked on -->
+<section class="sheet" id="C" style="left:30px;top:40px;width:1020px;height:1300px">
+  <div class="layer">
+    <div class="ref" style="left:872px;top:44px">C</div>
+    <div class="t h" style="left:64px;top:44px">The sums, week by week</div>
+    <div class="t q" style="left:64px;top:132px">cost per pull request ×<br>pull requests per contributor</div>
+  </div>
+</section>
+
+<div id="tape">
+  <div id="lines"></div>
+  <svg class="marks" data-ink="pencil red" id="tapeMarks" width="700" height="2200">
+    <path id="t32" class="pencil"/><path id="t42" class="pencil"/><path id="tT1" class="pencil"/><path id="tT2" class="pencil"/>
+  </svg>
+  <div class="t pen" id="nGap1" style="font-size:62px"></div>
+</div>
+<div id="head"></div>
+
+<script src="../bending-spoons/data.js"></script>
+<script src="../../lib/timeline.js"></script>
+<script src="../../../treatments/treatments.js"></script>
+<script src="../../lib/ink.js"></script>
+<script src="../../looks/working-papers.js"></script>
+<script>
+const { film, $, $$ } = Timeline;
+const { dOf, wobble, ringPts, tickPts, hand: makeHand, sheets: makeSheets } = WP;
+const BS = window.BS, N = BS.numbers, cpc = BS.cost_per_contributor, cpp = BS.cost_per_pr, prs = BS.prs_per_contributor;
+const PEAK = N.cost_peak_week, LAST = Math.max(...BS.weeks);
+const fallPct = Math.floor(-N.per_contrib_change_since_peak_pct), timesJan = N.per_contrib_change_since_w1_x.toFixed(1);
+const riseFold = Math.round(N.per_contrib_peak / cpc["1"]);
+const weeksBy = (k) => BS.weeks.filter((w) => BS.cost_measure[w] === k), EST = weeksBy("estimated"), ACT = weeksBy("actual");
+const WEEKS = BS.weeks.filter((w) => cpc[w] != null);
+
+// ---- the tape's lines: the readings as keyed (three decimals) and the machine's product -------------------------
+const k3 = (v) => Math.round(v * 1000) / 1000;
+const LINES = [];
+for (const w of WEEKS) {
+  const a = k3(cpp[w]), b = k3(prs[w]), p = a * b;
+  LINES.push({ w, text: `w${String(w).padStart(2, "0")}  ${a.toFixed(3).padStart(5)} × ${b.toFixed(3)} = ${p.toFixed(3).padStart(6)}`, p });
+  // before the first week on GPU cost the operator feeds two blank lines: room for the pencil to say what changed
+  if (w === 29) LINES.push({ blank: true, text: "" }, { blank: true, text: "" });
+}
+const P = Object.fromEntries(LINES.map((l) => [l.w, l.p]));
+const fall = (P[LAST] / P[PEAK] - 1) * 100, vsJan = P[LAST] / P[1];
+LINES.push({ tot: true, text: `w32→w42  ${(fall < 0 ? "−" : "") + Math.abs(fall).toFixed(1)} %      *` });
+LINES.push({ tot: true, text: `w01→w42  × ${vsJan.toFixed(2)}       *` });
+const LH = 46, HEAD = 1150;                         // line height; where the newest line sits, just above the head
+const RATE = 0.2, FEED = 0.07;                      // a line every 0.2 s; each line feed a 70 ms jump
+
+// ---- the schedule ------------------------------------------------------------------------------------------------
+const hand = makeHand();
+hand.t = 1.2; hand.stroke("aR90", 0.5).pause().stroke("aR25", 0.5).pause().write("aWhy", `because it first rose ${riseFold}-fold`).wait(1.6);
+const tB = hand.t, tC = tB + WP.SLIDE + 5.0;          // B to read the inputs; then the working sheet
+const tPrint = tC + WP.SLIDE + 2.6;                   // the machine starts once the sheet's heading has been read
+const nWeekLines = LINES.filter((l) => !l.tot).length;
+const printAt = LINES.map((l, i) => tPrint + i * RATE + (l.tot ? 0.6 + (i - nWeekLines) * 0.3 : 0));
+const tDone = printAt[printAt.length - 1] + 0.6;
+hand.t = tDone;
+hand.write("nGap1", "↑ estimates · ↓ GPU cost").pause();
+hand.stroke("t32", 0.5).pause().stroke("t42", 0.5).pause().stroke("tT1", 0.5).pause().stroke("tT2", 0.5).wait(2.0);
+const tE = hand.t;
+hand.t = tE + WP.SLIDE + 0.5;
+hand.stroke("eTick", 0.18).pause().write("e1n", "actual vs actual").pause().stroke("eRing", 0.5).write("eE", "E").pause().write("e2n", "actual vs estimate").wait(2.2);
+const SECS = Math.ceil(hand.t * 10) / 10;
+
+const sheets = makeSheets([{ el: $("#A"), in: -1, out: tB + WP.SLIDE, rot: 0.5 }, { el: $("#B"), in: tB, out: tC + WP.SLIDE, rot: -0.4, z: 2 },
+  { el: $("#C"), in: tC, out: tE + WP.SLIDE, rot: 0.3, z: 3 }, { el: $("#A"), in: tE, rot: 0.75, z: 6 }]);
+
+// how many lines are printed by time t, and the tape's top, eased through each 70 ms feed
+function tapeTop(t) {
+  let n = 0; while (n < printAt.length && printAt[n] <= t) n++;
+  if (n === 0) return { n, top: HEAD + LH };
+  const into = t - printAt[n - 1], u = Ink.minJerk(into / FEED);
+  return { n, top: HEAD - (n - 1) * LH + (1 - u) * LH };
+}
+
+function check(label, shown, want) { if (shown !== want) throw new Error(`${label}: sheet shows "${shown}", data gives "${want}"`); }
+
+async function setup() {
+  check("A fall", $("#a90").textContent, `${fallPct}%`); check("A times", $("#a25").textContent, `${timesJan} times`);
+  if (Math.abs(fall - N.per_contrib_change_since_peak_pct) > 0.15 || Math.abs(vsJan - N.per_contrib_change_since_w1_x) > 0.02) throw new Error("the tape's totals differ from the data");
+  if (PEAK !== 32 || EST[EST.length - 1] !== 29 || ACT[0] !== 32 || LAST !== 42) throw new Error("week ranges differ from the sheets");
+  WP.ruleGround($("#rules"));
+  // B, as printed
+  const X = (w) => 64 + (w - 1) / 41 * 760, B1 = (v) => 532 - v / 4.6 * 160, B2 = (v) => 880 - v / 9 * 230;
+  const pts = (o, ws, Y) => ws.map((w) => [X(w), Y(o[w])]);
+  $("#b1line").setAttribute("d", dOf(pts(prs, BS.weeks, B1))); $("#b1base").setAttribute("d", `M${X(1)} ${B1(1)} L${X(42)} ${B1(1)}`);
+  $("#b2est").setAttribute("d", dOf(pts(cpp, EST, B2))); $("#b2act").setAttribute("d", dOf(pts(cpp, ACT, B2)));
+  const by = 900;
+  $("#bBrk").setAttribute("d", `M${X(1)} ${by - 12} L${X(1)} ${by} L${X(29)} ${by} L${X(29)} ${by - 12} M${X(32)} ${by - 12} L${X(32)} ${by} L${X(42)} ${by} L${X(42)} ${by - 12}`);
+  $("#b44").style.top = (B1(prs[LAST]) - 27) + "px"; $("#b78").style.left = (X(PEAK) + 22) + "px"; $("#b78").style.top = (B2(cpp[PEAK]) - 52) + "px";
+  $("#b057").style.top = (B2(cpp[LAST]) - 27) + "px"; $("#bAct").style.left = X(32) + "px";
+  // the tape: every line laid out, each shown once printed
+  $("#lines").innerHTML = LINES.map((l, i) => `<div class="ln mono${l.tot ? " tot" : ""}" id="ln${i}" style="top:${i * LH}px">${l.text}</div>`).join("");
+  $("#tape").style.height = (LINES.length * LH + 60) + "px";
+  $("#tapeMarks").setAttribute("height", LINES.length * LH + 60);
+  // pencil on the tape: a line between week 29 and week 32 where the measure changes, and rings
+  const iOf = (w) => LINES.findIndex((l) => l.w === w);
+  const ringLine = (id, i, x0, x1, s) => $("#" + id).setAttribute("d", dOf(ringPts((x0 + x1) / 2, i * LH + LH / 2, (x1 - x0) / 2, 26, s)));
+  ringLine("t32", iOf(PEAK), 505, 692, 82); ringLine("t42", iOf(LAST), 505, 692, 83);
+  ringLine("tT1", LINES.length - 2, 210, 440, 84); ringLine("tT2", LINES.length - 1, 210, 440, 85);
+  const g = iOf(29) + 1;                              // the two blank lines
+  $("#nGap1").style.cssText += `;left:34px;top:${g * LH + 10}px`;   // centred in the two-line gap
+  // A's rings and verdict marks
+  await document.fonts.load("500 74px 'Public Sans'");
+  const mA = WP.measure($("#A"), ["a90", "a25"], [10, 4]);
+  $("#aR90").setAttribute("d", dOf(ringPts(mA.a90.cx, mA.a90.cy, mA.a90.rx, mA.a90.ry, 51)));
+  $("#aR25").setAttribute("d", dOf(ringPts(mA.a25.cx, mA.a25.cy, mA.a25.rx, mA.a25.ry, 52)));
+  $("#eTick").setAttribute("d", dOf(tickPts(94, 456, 56))); $("#eRing").setAttribute("d", dOf(ringPts(94, 724, 34, 36, 57)));
+  // the tape is a sheet of paper too
+  $("#tape").style.display = "block"; Ink.paper($("#tape"), { ground: "#2a2b30", seed: 77 }); $("#tape").style.display = "none";
+  await WP.inkUp();
+  $("#tape").style.display = "block"; Ink.textureText($("#tape"), { process: "press", seed: 233 }); $("#tape").style.display = "none";
+  hand.bind();
+}
+
+async function draw(t) {
+  sheets.draw(t);
+  hand.draw(t);
+  const onTape = t >= tPrint - 0.4 && t < tE + WP.SLIDE;
+  $("#tape").style.display = onTape ? "block" : "none"; $("#head").style.display = onTape ? "block" : "none";
+  if (onTape) {
+    const { n, top } = tapeTop(t);
+    $("#tape").style.top = top + "px";
+    LINES.forEach((_, i) => { $("#ln" + i).style.visibility = i < n ? "visible" : "hidden"; });
+  }
+  await Ink.renderAll();
+}
+
+film({ secs: SECS, setup, draw });
+</script>
+</body>
+</html>

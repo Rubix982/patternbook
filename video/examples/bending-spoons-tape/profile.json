@@ -1,0 +1,147 @@
+{
+ "/Users/saifulislam/code/style/video/examples/bending-spoons-tape/video.mp4": {
+  "format": {
+   "width": 1080,
+   "height": 1350,
+   "fps": 30.0,
+   "duration_s": 44.0,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "audio": false,
+   "size_mb": 4.09
+  },
+  "cuts_at_s": [],
+  "shots": 1,
+  "median_shot_s": 44.0,
+  "motion": {
+   "frames": 1320,
+   "scene_changes_at_s": [
+    8.03,
+    13.83,
+    16.47,
+    35.77
+   ],
+   "scenes": 5,
+   "median_scene_s": 8.03,
+   "still_share": 0.892,
+   "large_motion_share": 0.034,
+   "moving_share": 0.087,
+   "median_changed_share_when_moving": 0.1538,
+   "holds_over_1s": 5,
+   "hold_seconds_total": 32.27,
+   "longest_hold_s": 9.2,
+   "per_second_changed_share": [
+    0.0,
+    0.0001,
+    0.0002,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0036,
+    0.0597,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0102,
+    0.0106,
+    0.0,
+    0.0029,
+    0.0132,
+    0.0317,
+    0.0505,
+    0.0697,
+    0.0898,
+    0.0982,
+    0.0935,
+    0.0936,
+    0.0375,
+    0.0184,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0431,
+    0.0257,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0
+   ]
+  },
+  "colours": {
+   "ground": "#222428",
+   "ground_hue": 220,
+   "ground_light": 0.145,
+   "ground_sat": 0.08,
+   "top": [
+    {
+     "hex": "#222428",
+     "share": 0.5104,
+     "hue": 220,
+     "light": 0.145,
+     "sat": 0.08
+    },
+    {
+     "hex": "#17191d",
+     "share": 0.1552,
+     "hue": 220,
+     "light": 0.102,
+     "sat": 0.12
+    },
+    {
+     "hex": "#1f2124",
+     "share": 0.1537,
+     "hue": 216,
+     "light": 0.131,
+     "sat": 0.07
+    },
+    {
+     "hex": "#1b1e21",
+     "share": 0.0399,
+     "hue": 210,
+     "light": 0.118,
+     "sat": 0.1
+    },
+    {
+     "hex": "#2b2d31",
+     "share": 0.0108,
+     "hue": 220,
+     "light": 0.18,
+     "sat": 0.07
+    },
+    {
+     "hex": "#373637",
+     "share": 0.0103,
+     "hue": 300,
+     "light": 0.214,
+     "sat": 0.01
+    },
+    {
+     "hex": "#484747",
+     "share": 0.0065,
+     "hue": 0,
+     "light": 0.28,
+     "sat": 0.01
+    },
+    {
+     "hex": "#595756",
+     "share": 0.0064,
+     "hue": 20,
+     "light": 0.343,
+     "sat": 0.02
+    }
+   ],
+   "accents": []
+  },
+  "contact_sheet": "/Users/saifulislam/code/style/video/examples/bending-spoons-tape/bending-spoons-tape-video-sheet.png"
+ }
+}

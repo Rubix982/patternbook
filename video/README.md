@@ -51,6 +51,21 @@ stroke changed.
 `video/examples/bending-spoons/` uses all of it: C-045's guided page with treated pictures and minimum-jerk sheet
 moves. Filming it takes about 7–8 minutes for 43 s, against about 2 without the treatments.
 
+## Ways of telling the same story (`video/looks/working-papers.css`, `.js`)
+
+The working-papers look is a kit: `working-papers.css` (fonts, colours, sheet classes) and `working-papers.js` (`WP`:
+pencil geometry, the hand's one-mark-at-a-time schedule, sheets slid on by a hand, `WP.inkUp()` for every treatment).
+A new video in this look needs only its sheets and its schedule. Three tellings of the Bending Spoons finding use it,
+each with the same lead sheet at the start and the same verdicts at the end:
+
+| Video | How the multiplication is shown |
+|---|---|
+| `video/examples/bending-spoons-strip/` | a tracing-paper strip slid across the weeks over the two charts; at weeks 1, 32 and 42 the pencil rings both readings and writes the product, and the product curve is drawn behind the strip |
+| `video/examples/bending-spoons-loupe/` | page 4 redrawn as a white printed page; a magnifier reads where the cost chart turns from estimated to actual, then slides down the footnote as it reads it; then the working sheet multiplies three weeks |
+| `video/examples/bending-spoons-tape/` | an adding-machine tape prints every week's sum, a line feed at a time, totals in red; the pencil marks where the measure changes and rings the peak, the last week and the totals |
+
+The judge liked the strip first and the loupe second (2026-12-09).
+
 ## The page's contract
 
 `video/lib/timeline.js` keeps it; a page that doesn't use it has to set these itself.
@@ -128,6 +143,20 @@ Dated, with the run each came from.
   the padding's share of the shift. `mask-clip: no-clip` isn't honoured by this Chrome.
 - **Texture finer than about 3 frame pixels disappears in the feed.** A phone shows the frame about 390 px wide and the
   encoder smooths fine grain, so grain sizes in `ink.js` are set in frame pixels with that in mind.
+
+
+
+
+- **2026-12-09, an effects gallery didn't land.** 64 clips of one static poster through the engine's styles, each
+  moving the way its kind of process works (prints peeled off a block, drawings built in passes, photographs
+  developing, screens switching on, crafts built row by row, live simulations). The judge: "kuch bhi samajh mei nahi
+  araha hai ... the effects are cool in their own light ... much better pursuing our own direction in different
+  ways." The clips had a look and no story: no question, no source, no working, no verdict. Kept local, not in the
+  repository; `studio.live()` (for filming a live style frame by frame) stayed in the engine.
+- **2026-12-09, ways of telling.** In the loupe, a seven-line footnote is taller than the lens, so the loupe slides
+  down it as a reader's would; the page under it is marked `data-audit-skip`, since it is meant to be seen whole, and
+  the lens's copy is what the text audit reads. The tape first ran 47.6 s; a line every 0.2 s and shorter holds
+  brought it to 44 s.
 
 ## Motion from the process
 

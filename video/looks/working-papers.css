@@ -1,0 +1,40 @@
+/* The working-papers look for scene pages (video/looks/working-papers.md). Load after the page's own <head> setup:
+   <link rel="stylesheet" href=".../video/looks/working-papers.css"> */
+@font-face { font-family: "Spectral"; src: url("../fonts/Spectral-SemiBold.ttf") format("truetype"); font-weight: 600; }
+@font-face { font-family: "Spectral"; src: url("../fonts/Spectral-Medium.ttf") format("truetype"); font-weight: 500; }
+@font-face { font-family: "Public Sans"; src: url("../fonts/PublicSans.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "Caveat"; src: url("../fonts/Caveat.ttf") format("truetype"); font-weight: 400 700; }
+@font-face { font-family: "Plex Mono"; src: url("../fonts/IBMPlexMono-Medium.ttf") format("truetype"); font-weight: 500; }
+:root {
+  --ground: #1c1d21; --rule: #25272d; --sheet: #222429; --edge: #33363d;
+  --ink: #ece4d6; --quiet: #b9b0a1;
+  --red: #ff7a7a; --note: #ff8f8f; --blue: #8fb0ff; --teal: #4fd1c5;
+}
+html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--ground); }
+body { font-family: "Public Sans", sans-serif; font-weight: 400; color: var(--ink); }
+#ground { position: absolute; left: 0; top: 0; }
+.sheet { position: absolute; box-sizing: border-box; background: var(--sheet); border: 2px solid var(--edge);
+         transform-origin: 50% 600px; display: none; }
+.layer { position: absolute; inset: 0; }
+.t { position: absolute; white-space: nowrap; }
+.h { font-family: "Spectral", serif; font-weight: 600; font-size: 60px; line-height: 1.1; color: var(--ink); }
+.h2 { font-family: "Spectral", serif; font-weight: 600; font-size: 56px; line-height: 1.1; color: var(--ink); }
+.ref { position: absolute; width: 84px; height: 84px; box-sizing: border-box; border: 2px solid var(--edge);
+       font-family: "Spectral", serif; font-weight: 600; font-size: 52px; line-height: 78px; text-align: center; }
+.q { color: var(--quiet); font-size: 48px; line-height: 1.2; }
+.lbl { font-size: 48px; font-weight: 500; line-height: 1.2; }
+.lab { color: var(--quiet); font-size: 40px; line-height: 1.2; }
+.val { font-size: 44px; font-weight: 500; line-height: 1.2; }
+.claim { font-size: 74px; font-weight: 500; line-height: 1.08; }
+.num { font-size: 64px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.mono { font-family: "Plex Mono", ui-monospace, monospace; font-weight: 500; }
+.blue { color: var(--blue); }
+.pen { font-family: "Caveat", cursive; font-weight: 600; color: var(--note); font-size: 72px; line-height: 1; }
+.tealE { color: var(--teal); font-size: 58px; }
+.rule { position: absolute; height: 2px; background: var(--edge); }
+.r { transform: translateX(-100%); }
+.c { transform: translateX(-50%); }
+svg.marks, svg.print { position: absolute; left: 0; top: 0; overflow: visible; }
+svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pencil { stroke: var(--red); stroke-width: 6; }
+.tick { stroke: var(--teal); stroke-width: 6.5; }

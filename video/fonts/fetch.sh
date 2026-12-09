@@ -8,7 +8,9 @@ get Spectral-Medium.ttf spectral/Spectral-Medium.ttf
 get Spectral-SemiBold.ttf spectral/Spectral-SemiBold.ttf
 get PublicSans.ttf "publicsans/PublicSans%5Bwght%5D.ttf"
 get Caveat.ttf "caveat/Caveat%5Bwght%5D.ttf"
+get IBMPlexMono-Medium.ttf ibmplexmono/IBMPlexMono-Medium.ttf
 get OFL-Spectral.txt spectral/OFL.txt
 get OFL-PublicSans.txt publicsans/OFL.txt
 get OFL-Caveat.txt caveat/OFL.txt
+get OFL-IBMPlexMono.txt ibmplexmono/OFL.txt
 ls -l

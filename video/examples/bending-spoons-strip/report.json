@@ -1,0 +1,185 @@
+{
+ "format": [
+  [
+   "size",
+   "1080×1350",
+   true
+  ],
+  [
+   "frame rate",
+   "30 fps",
+   true
+  ],
+  [
+   "codec",
+   "h264 yuv420p",
+   true
+  ],
+  [
+   "audio",
+   "none",
+   true
+  ],
+  [
+   "length",
+   "42.4 s (allowed 30–45)",
+   true
+  ]
+ ],
+ "default": {
+  "score": 1,
+  "traits": [
+   [
+    "near-black blue-green ground",
+    "#212327 (hue 220°, light 0.141)",
+    false
+   ],
+   [
+    "warm off-white text",
+    "#ece4d6",
+    true
+   ],
+   [
+    "amber or orange accent",
+    "none on screen",
+    false
+   ],
+   [
+    "uppercase letter-spaced label",
+    "—",
+    false
+   ],
+   [
+    "fade-and-rise with cubic easing",
+    "—",
+    false
+   ],
+   [
+    "no cuts and nothing sliding",
+    "0 cuts, large motion 0%, sliding 1.8% of frames",
+    false
+   ]
+  ]
+ },
+ "type": {
+  "sentences_under_48": [],
+  "labels_under_39": []
+ },
+ "reading_time": [],
+ "thumbnail": [
+  "A",
+  "Bending Spoons’ AI codingcost per contributor",
+  "By its own charts, weeks 1–42 of 2026",
+  "Contributor: anyone who submits code.",
+  "Down 90% fromits August peak.",
+  "Still 2.5 timesits January level."
+ ],
+ "bottom": [],
+ "scenes": [
+  {
+   "at": 0,
+   "text": [
+    "Bending Spoons’ AI codingcost per contributor",
+    "By its own charts, weeks 1–42 of 2026",
+    "Contributor: anyone who submits code.",
+    "Down 90% fromits August peak.",
+    "Still 2.5 timesits January level."
+   ]
+  },
+  {
+   "at": 8.03,
+   "text": [
+    "All three start at 1 in week 1.",
+    "Pull request: a proposed code change."
+   ]
+  },
+  {
+   "at": 12.37,
+   "text": [
+    "All three start at 1 in week 1.",
+    "Pull request: a proposed code change."
+   ]
+  },
+  {
+   "at": 15.6,
+   "text": [
+    "All three start at 1 in week 1.",
+    "Pull request: a proposed code change."
+   ]
+  },
+  {
+   "at": 34.03,
+   "text": [
+    "Bending Spoons’ AI codingcost per contributor",
+    "By its own charts, weeks 1–42 of 2026",
+    "Contributor: anyone who submits code.",
+    "Down 90% fromits August peak.",
+    "Still 2.5 timesits January level.",
+    "because it first rose 26-fold"
+   ]
+  }
+ ],
+ "motion": {
+  "frames": 1272,
+  "scene_changes_at_s": [
+   8.03,
+   12.37,
+   15.6,
+   34.03
+  ],
+  "scenes": 5,
+  "median_scene_s": 8.03,
+  "still_share": 0.833,
+  "large_motion_share": 0,
+  "moving_share": 0.018,
+  "median_changed_share_when_moving": 0.0115,
+  "holds_over_1s": 8,
+  "hold_seconds_total": 33.3,
+  "longest_hold_s": 7.9,
+  "per_second_changed_share": [
+   0,
+   0.0001,
+   0.0002,
+   0.0001,
+   0.0001,
+   0.0001,
+   0,
+   0.003,
+   0.0477,
+   0,
+   0,
+   0.0032,
+   0.003,
+   0.0001,
+   0.0004,
+   0.0083,
+   0.0141,
+   0.0106,
+   0.0009,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0005,
+   0.01,
+   0.0018,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.008,
+   0.0001,
+   0.0002,
+   0,
+   0.0021,
+   0.0632,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0,
+   0,
+   0
+  ]
+ }
+}

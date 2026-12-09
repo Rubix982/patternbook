@@ -1,0 +1,152 @@
+{
+ "/Users/saifulislam/code/style/video/examples/bending-spoons-strip/video.mp4": {
+  "format": {
+   "width": 1080,
+   "height": 1350,
+   "fps": 30.0,
+   "duration_s": 42.4,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "audio": false,
+   "size_mb": 3.43
+  },
+  "cuts_at_s": [],
+  "shots": 1,
+  "median_shot_s": 42.4,
+  "motion": {
+   "frames": 1272,
+   "scene_changes_at_s": [
+    8.03,
+    12.37,
+    15.6,
+    34.03
+   ],
+   "scenes": 5,
+   "median_scene_s": 8.03,
+   "still_share": 0.833,
+   "large_motion_share": 0.0,
+   "moving_share": 0.018,
+   "median_changed_share_when_moving": 0.0115,
+   "holds_over_1s": 8,
+   "hold_seconds_total": 33.3,
+   "longest_hold_s": 7.9,
+   "per_second_changed_share": [
+    0.0,
+    0.0001,
+    0.0002,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.003,
+    0.0477,
+    0.0,
+    0.0,
+    0.0032,
+    0.003,
+    0.0001,
+    0.0004,
+    0.0083,
+    0.0141,
+    0.0106,
+    0.0009,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0005,
+    0.01,
+    0.0018,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.008,
+    0.0001,
+    0.0002,
+    0.0,
+    0.0021,
+    0.0632,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "colours": {
+   "ground": "#212327",
+   "ground_hue": 220,
+   "ground_light": 0.141,
+   "ground_sat": 0.08,
+   "top": [
+    {
+     "hex": "#212327",
+     "share": 0.4689,
+     "hue": 220,
+     "light": 0.141,
+     "sat": 0.08
+    },
+    {
+     "hex": "#1e2124",
+     "share": 0.1839,
+     "hue": 210,
+     "light": 0.129,
+     "sat": 0.09
+    },
+    {
+     "hex": "#191b1f",
+     "share": 0.1736,
+     "hue": 220,
+     "light": 0.11,
+     "sat": 0.11
+    },
+    {
+     "hex": "#1b1d21",
+     "share": 0.0541,
+     "hue": 220,
+     "light": 0.118,
+     "sat": 0.1
+    },
+    {
+     "hex": "#363638",
+     "share": 0.0143,
+     "hue": 240,
+     "light": 0.216,
+     "sat": 0.02
+    },
+    {
+     "hex": "#484747",
+     "share": 0.0054,
+     "hue": 0,
+     "light": 0.28,
+     "sat": 0.01
+    },
+    {
+     "hex": "#585756",
+     "share": 0.0044,
+     "hue": 30,
+     "light": 0.341,
+     "sat": 0.01
+    },
+    {
+     "hex": "#2a2c31",
+     "share": 0.0041,
+     "hue": 223,
+     "light": 0.178,
+     "sat": 0.08
+    }
+   ],
+   "accents": [
+    {
+     "hex": "#fa7878",
+     "share": 0.0006,
+     "hue": 0
+    }
+   ]
+  },
+  "contact_sheet": "/Users/saifulislam/code/style/video/examples/bending-spoons-strip/bending-spoons-strip-video-sheet.png"
+ }
+}

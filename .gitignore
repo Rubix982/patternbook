@@ -35,3 +35,5 @@ video/fonts/OFL-*.txt
 # video renders made while testing the tools
 video/template/video.mp4
 video/template/video.audit.json
+# the effects gallery of 2026-12-09: local only (see video/README.md, lessons)
+video/examples/treatments/

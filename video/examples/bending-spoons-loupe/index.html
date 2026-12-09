@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+  Bending Spoons' AI coding cost per contributor, told with a loupe: the working-papers look
+  (video/looks/working-papers.md, .css, .js). The source document is shown as what it is, a printed white page on the
+  dark desk: page 4 of the Q3 release, redrawn from our readings of its two charts (its prose stands in as bars, not
+  copied). A hand-held magnifier moves over it on minimum-jerk paths with a slight tremor: to where the cost chart
+  changes from estimated to actual, then to the footnote, which is too small to read until the lens is over it. Then
+  the working sheet multiplies the two charts at weeks 1, 32 and 42, and the lead sheet comes back for the verdicts.
+
+  The page is meant to be seen whole, not read: it is marked data-audit-skip, and the lens's copy of it (scaled 2.45×)
+  is what the text audit reads. The footnote quoted is the release's own (page 4).
+  Data: ../bending-spoons/data.js. Film and check:  node ../../make.mjs index.html --secs 30-45
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bending Spoons: page 4 under a loupe</title>
+<link rel="stylesheet" href="../../looks/working-papers.css">
+<style>
+  #P { background: #efeae0; border-color: #d8d1c3; }
+  #P .doc { color: #24262b; font-family: "Public Sans", sans-serif; }
+  .bar { position: absolute; height: 11px; background: #cfc8ba; border-radius: 2px; }
+  .ctitle { position: absolute; font-size: 22px; font-weight: 600; color: #24262b; white-space: nowrap; }
+  .cnote { position: absolute; font-size: 17px; color: #5b5e66; white-space: nowrap; }
+  .foot { position: absolute; font-size: 20px; line-height: 25px; color: #3a3d44; width: 215px; }
+  #loupe { position: absolute; width: 540px; height: 540px; border-radius: 50%; overflow: hidden; display: none; z-index: 8;
+           box-shadow: 0 0 0 12px #3b3d43, 0 0 0 15px #6a6c72, 0 18px 40px rgba(0, 0, 0, 0.55); background: #efeae0; }
+  #loupe .lens { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #glint { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+           background: radial-gradient(120px 80px at 30% 22%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 70%); }
+</style>
+</head>
+<body>
+<svg id="ground" width="1080" height="1400"><g id="rules"></g></svg>
+
+<section class="sheet" id="A" style="left:56px;top:60px;width:968px;height:1140px">
+  <div class="layer">
+    <div class="ref" style="left:818px;top:44px">A</div>
+    <div class="t h" style="left:64px;top:44px">Bending Spoons’ AI coding<br>cost per contributor</div>
+    <div class="t q" style="left:64px;top:200px">By its own charts, weeks 1–42 of 2026</div>
+    <div class="rule" style="left:64px;top:284px;width:836px"></div>
+    <div class="t q" style="left:64px;top:306px">Contributor: anyone who submits code.</div>
+    <div class="t claim" style="left:150px;top:410px">Down <span id="a90">90%</span> from<br>its August peak.</div>
+    <div class="t pen" id="e1n" style="left:150px;top:584px"></div>
+    <div class="t claim" style="left:150px;top:676px">Still <span id="a25">2.5 times</span><br>its January level.</div>
+    <div class="t pen" id="e2n" style="left:150px;top:850px"></div>
+    <div class="t pen" id="aWhy" style="left:150px;top:1004px"></div>
+    <div class="t pen tealE c" id="eE" style="left:94px;top:688px"></div>
+    <svg class="marks" data-ink="pencil red" width="968" height="1140"><path id="aR90" class="pencil"/><path id="aR25" class="pencil"/></svg>
+    <svg class="marks" data-ink="pencil teal" width="968" height="1140"><path id="eTick" class="tick"/><path id="eRing" class="tick"/></svg>
+  </div>
+</section>
+
+<!-- P: page 4 of the release, redrawn: a white printed page, with our pencil note on it -->
+<section class="sheet" id="P" style="left:50px;top:70px;width:980px;height:1200px">
+  <div class="layer" id="P-l">
+    <div class="doc" id="doc" data-audit-skip>
+      <div class="ctitle" style="left:60px;top:56px;font-size:26px">Q3 2026 results release</div>
+      <div class="cnote" style="left:60px;top:94px">page 4</div>
+      <div id="bars"></div>
+      <div class="ctitle" style="left:60px;top:430px">Pull requests per contributor</div>
+      <div class="ctitle" style="left:470px;top:430px">Inference cost per PR</div>
+      <div class="cnote" style="left:60px;top:462px">indexed to week 1</div>
+      <div class="cnote" style="left:470px;top:462px">indexed to week 1</div>
+      <div class="cnote" id="lgE" style="left:640px;top:588px">Estimated</div>
+      <div class="cnote" id="lgA" style="left:756px;top:614px">Actual</div>
+      <div class="foot" id="foot" style="left:532px;top:880px;width:190px">Estimated cost based on average API per token pricing from third-party vendors. Actual cost based on GPU costs.</div>
+      <svg class="print" width="980" height="1200" id="docArt">
+        <g id="dots"></g><path id="trend" stroke="#2f8f5b" stroke-width="3" fill="none"/>
+        <path id="ce" stroke="#24262b" stroke-width="3" stroke-dasharray="9 6" fill="none"/><path id="ca" stroke="#24262b" stroke-width="3" fill="none"/>
+        <path id="axes" stroke="#9a958a" stroke-width="1.5" fill="none"/>
+      </svg>
+    </div>
+    <div class="t pen" id="pNote" style="left:600px;top:40px;font-size:62px"></div>
+  </div>
+</section>
+
+<!-- C: our working: the two charts multiplied at three weeks -->
+<section class="sheet" id="C" style="left:26px;top:38px;width:1028px;height:1140px">
+  <div class="layer">
+    <div class="ref" style="left:880px;top:44px">C</div>
+    <div class="t h" style="left:64px;top:44px">Multiplying the two charts</div>
+    <div class="rule" style="left:64px;top:142px;width:900px"></div>
+    <div class="t lbl" style="left:64px;top:166px;line-height:66px;font-size:52px">Cost per pull request<br><span class="blue">× pull requests per contributor</span><br>= cost per contributor</div>
+    <div class="t q" style="left:64px;top:372px">Pull request: a proposed code change.</div>
+    <div class="rule" style="left:64px;top:450px;width:900px"></div>
+    <div id="rows"></div>
+    <svg class="marks" data-ink="pencil red" width="1028" height="1140"><path id="cu1" class="pencil"/><path id="cu2" class="pencil"/></svg>
+  </div>
+</section>
+
+<div id="loupe"><div class="lens" id="lens"></div><div id="glint"></div></div>
+
+<script src="../bending-spoons/data.js"></script>
+<script src="../../lib/timeline.js"></script>
+<script src="../../../treatments/treatments.js"></script>
+<script src="../../lib/ink.js"></script>
+<script src="../../looks/working-papers.js"></script>
+<script>
+const { film, seeded, $, $$ } = Timeline;
+const { dOf, wobble, ringPts, tickPts, hand: makeHand, sheets: makeSheets } = WP;
+const BS = window.BS, N = BS.numbers, cpc = BS.cost_per_contributor, cpp = BS.cost_per_pr, prs = BS.prs_per_contributor;
+const PEAK = N.cost_peak_week, LAST = Math.max(...BS.weeks);
+const fallPct = Math.floor(-N.per_contrib_change_since_peak_pct), timesJan = N.per_contrib_change_since_w1_x.toFixed(1);
+const riseFold = Math.round(N.per_contrib_peak / cpc["1"]);
+const f2 = (v) => v.toFixed(2), f1 = (v) => v.toFixed(1);
+const weeksBy = (k) => BS.weeks.filter((w) => BS.cost_measure[w] === k), EST = weeksBy("estimated"), ACT = weeksBy("actual");
+const ROWS = [[1, "Week 1 (Jan)"], [PEAK, `Week ${PEAK} (Aug)`], [LAST, `Week ${LAST} (Oct)`]].map(([w, label]) => ({ w, label, a: f2(cpp[w]), b: f2(prs[w]), p: f1(cpc[w]) }));
+
+// ---- the page, redrawn: two charts side by side, as the release prints them --------------------------------------
+const PX = (w, x0) => x0 + (w - 1) / 41 * 380;
+const L = { x0: 60, y: (v) => 760 - v / 4.8 * 250 }, R = { x0: 470, y: (v) => 760 - v / 8.4 * 250 };
+const MAG = 2.45, LR = 270;                          // the loupe: magnification, radius (frame px)
+
+// ---- the schedule ------------------------------------------------------------------------------------------------
+const hand = makeHand();
+hand.t = 1.2; hand.stroke("aR90", 0.5).pause().stroke("aR25", 0.5).pause().write("aWhy", `because it first rose ${riseFold}-fold`).wait(1.6);
+const tP = hand.t;
+hand.t = tP + WP.SLIDE + 0.4; hand.write("pNote", "page 4, redrawn").wait(1.8);
+// the loupe's path: from off the page, to the chart's change of measure, to the footnote, then away
+const tL0 = hand.t;
+const tC = tL0 + 12.6;
+hand.t = tC + WP.SLIDE + 3.4;
+ROWS.forEach((r, i) => { hand.write("c" + i + "p", r.p).pause(); });
+hand.stroke("cu1", 0.2).stroke("cu2", 0.2).wait(1.6);
+const tE = hand.t;
+hand.t = tE + WP.SLIDE + 0.5;
+hand.stroke("eTick", 0.18).pause().write("e1n", "actual vs actual").pause().stroke("eRing", 0.5).write("eE", "E").pause().write("e2n", "actual vs estimate").wait(2.2);
+const SECS = Math.ceil(hand.t * 10) / 10;
+
+const sheets = makeSheets([{ el: $("#A"), in: -1, out: tP + WP.SLIDE, rot: 0.5 }, { el: $("#P"), in: tP, out: tC + WP.SLIDE, rot: -0.6, z: 2 },
+  { el: $("#C"), in: tC, out: tE + WP.SLIDE, rot: 0.35, z: 3 }, { el: $("#A"), in: tE, rot: 0.75, z: 6 }]);
+
+// where the loupe's centre is over the page (page coordinates), with a hand's tremor
+let TARGET = {};
+function loupeAt(t) {
+  if (t < tL0 || t >= tL0 + 12.8) return null;
+  const seq = [[1250, 1000], TARGET.chart, TARGET.chart, TARGET.foot0, TARGET.foot0, TARGET.foot1, TARGET.foot1, [1250, 1300]];
+  const legs = [[tL0, 0.9, 0, 1], [tL0 + 4.5, 0.9, 2, 3], [tL0 + 5.9, 5.4, 4, 5], [tL0 + 12.0, 0.8, 6, 7]];
+  let p = seq[0];
+  for (const [t0, d, a, b] of legs) if (t >= t0) { const u = Ink.minJerk((t - t0) / d); p = [seq[a][0] + (seq[b][0] - seq[a][0]) * u, seq[a][1] + (seq[b][1] - seq[a][1]) * u]; }
+  const tr = [2.2 * Math.sin(t * 2.1) + 1.1 * Math.sin(t * 5.3 + 1), 2.0 * Math.sin(t * 1.7 + 2) + 1.0 * Math.sin(t * 4.9)];
+  return [p[0] + tr[0], p[1] + tr[1]];
+}
+
+function check(label, shown, want) { if (shown !== want) throw new Error(`${label}: sheet shows "${shown}", data gives "${want}"`); }
+
+async function setup() {
+  check("A fall", $("#a90").textContent, `${fallPct}%`); check("A times", $("#a25").textContent, `${timesJan} times`);
+  if (PEAK !== 32 || EST[EST.length - 1] !== 29 || ACT[0] !== 32 || LAST !== 42) throw new Error("week ranges differ from the sheets");
+  WP.ruleGround($("#rules"));
+  // the page's prose, as bars (not copied), and its two charts from our readings
+  const r = seeded(9); let bars = "";
+  for (let i = 0; i < 9; i++) bars += `<div class="bar" style="left:60px;top:${150 + i * 26}px;width:${i === 8 ? 380 : 820 + Math.round(r() * 40)}px"></div>`;
+  for (let i = 0; i < 4; i++) bars += `<div class="bar" style="left:60px;top:${900 + i * 26}px;width:${i === 3 ? 240 : 400 + Math.round(r() * 30)}px"></div>`;
+  $("#bars").innerHTML = bars;
+  $("#dots").innerHTML = BS.weeks.map((w) => `<circle cx="${PX(w, L.x0)}" cy="${L.y(prs[w])}" r="4.5" fill="#2f8f5b"/>`).join("");
+  const trend = BS.weeks.map((w, i, a) => { const k = a.slice(Math.max(0, i - 2), i + 3); return [PX(w, L.x0), L.y(k.reduce((s, x) => s + prs[x], 0) / k.length)]; });
+  $("#trend").setAttribute("d", dOf(trend));
+  $("#ce").setAttribute("d", dOf(EST.map((w) => [PX(w, R.x0), R.y(cpp[w])]))); $("#ca").setAttribute("d", dOf(ACT.map((w) => [PX(w, R.x0), R.y(cpp[w])])));
+  $("#axes").setAttribute("d", `M${L.x0} 500 L${L.x0} 760 L${L.x0 + 380} 760 M${R.x0} 500 L${R.x0} 760 L${R.x0 + 380} 760`);
+  // where the loupe stops: the break between estimated and actual, then the footnote (page coordinates)
+  TARGET.chart = [PX(30.5, R.x0), R.y((cpp[29] + cpp[32]) / 2) + 28]; TARGET.foot0 = [532 + 100, 880 + 48]; TARGET.foot1 = [532 + 100, 880 + 122];
+  // the lens holds a copy of the page, scaled about the loupe's centre; the copy is what the audit reads
+  const copy = $("#doc").cloneNode(true); copy.removeAttribute("data-audit-skip"); copy.id = "docLens";
+  copy.querySelectorAll("[id]").forEach((e) => (e.id = e.id + "-lens"));
+  $("#lens").appendChild(copy); $("#lens").style.width = "980px"; $("#lens").style.height = "1200px";
+  // C's rows: the readings printed, the products left for the pencil
+  $("#rows").innerHTML = ROWS.map((r, i) => {
+    const y = 478 + 120 * i;
+    return `<div class="t q" style="left:64px;top:${y + 12}px;font-size:44px">${r.label}</div>
+      <div class="t num r" style="left:548px;top:${y}px">${r.a}</div><div class="t num c" style="left:600px;top:${y}px;color:var(--quiet)">×</div>
+      <div class="t num blue r" style="left:790px;top:${y}px">${r.b}</div><div class="t num c" style="left:832px;top:${y}px;color:var(--quiet)">=</div>
+      <div class="t pen" id="c${i}p" style="left:866px;top:${y - 2}px;font-size:80px"></div>`;
+  }).join("");
+  const u3 = 718 + 92;
+  $("#cu1").setAttribute("d", dOf(wobble([[862, u3], [972, u3 - 3]], 43, 0.9))); $("#cu2").setAttribute("d", dOf(wobble([[868, u3 + 11], [978, u3 + 8]], 44, 0.9)));
+  // A's rings and verdict marks
+  await document.fonts.load("500 74px 'Public Sans'");
+  const mA = WP.measure($("#A"), ["a90", "a25"], [10, 4]);
+  $("#aR90").setAttribute("d", dOf(ringPts(mA.a90.cx, mA.a90.cy, mA.a90.rx, mA.a90.ry, 51)));
+  $("#aR25").setAttribute("d", dOf(ringPts(mA.a25.cx, mA.a25.cy, mA.a25.rx, mA.a25.ry, 52)));
+  $("#eTick").setAttribute("d", dOf(tickPts(94, 456, 56))); $("#eRing").setAttribute("d", dOf(ringPts(94, 724, 34, 36, 57)));
+  // the page is a client's printed sheet: its own paper, white; our sheets get theirs from WP.inkUp
+  await WP.inkUp();
+  $("#P").style.display = "block"; Ink.paper($("#P"), { ground: "#efeae0", seed: 90, tone: 0.025, fibre: 0.02, tooth: 0.015 }); $("#P").style.display = "none";
+  hand.bind();
+}
+
+async function draw(t) {
+  sheets.draw(t);
+  hand.draw(t);
+  const at = loupeAt(t), lp = $("#loupe");
+  lp.style.display = at ? "block" : "none";
+  if (at) {
+    // page coordinates to frame: the page sheet sits at (50, 70), turned a little; close enough to treat as square here
+    const fx = 50 + at[0], fy = 70 + at[1];
+    lp.style.left = (fx - LR) + "px"; lp.style.top = (fy - LR) + "px";
+    $("#lens").style.transform = `translate(${LR - at[0] * MAG}px, ${LR - at[1] * MAG}px) scale(${MAG})`;
+  }
+  await Ink.renderAll();
+}
+
+film({ secs: SECS, setup, draw });
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 //   studio.renderAsync(id, source, params)   the same, waiting for styles that load a model first
 //   studio.animate(id, source, params, cv)   runs a live style into a canvas; returns { stop, setParams }
 //   studio.applyImageData(imageData, id, p)  ImageData in, ImageData of the same size out
+//   studio.live(id, source, params)          one renderer the caller steps: draw(t) for frame-exact video
 //   studio.sample(w, h)                      the built-in test still life, as a canvas
 //
 // `source` is any canvas, image or ImageBitmap.
@@ -121,6 +122,26 @@ export function bridge({ ALL, SECTIONS, slugify, fitSize, scaleCanvas, makeSampl
     };
   }
 
+  // One renderer that the caller steps, for frame-exact video (video/render.mjs films a page one frame at a time).
+  // draw(t) draws the style at t seconds, stepping a live style by the time since the last call; ask for frames in
+  // order, since a live style may carry state from one frame to the next. A still style is drawn on every call, so a
+  // caller can change its source or dials between frames.
+  function live(id, source, params) {
+    const { s, r, out, ctx, W, H } = makeRenderer(id, source, params);
+    let last = 0;
+    return {
+      W, H, canvas: out, isLive: isLive(s),
+      draw(t) {
+        if (isLive(s)) r.draw(ctx, t, Math.max(0, t - last), POINTER); else r.draw(ctx);
+        last = t;
+        return out;
+      },
+      setSource(src) { const p = prepare(s, src); r.setSource(p.work, p.W, p.H); },
+      setParams(p) { r.setParams(Object.assign(defaults(id), p || {})); },
+      dispose() { if (r.dispose) r.dispose(); },
+    };
+  }
+
   // ImageData in, ImageData of the same size out (the treatment runs at its own working size and is scaled back).
   function applyImageData(img, id, params, opts) {
     const src = env.makeCanvas(img.width, img.height);
@@ -133,7 +154,7 @@ export function bridge({ ALL, SECTIONS, slugify, fitSize, scaleCanvas, makeSampl
   }
 
   return {
-    list, defaults, render, renderAsync, animate, applyImageData,
+    list, defaults, render, renderAsync, animate, applyImageData, live,
     sample: (w, h) => makeSample(env, w || 800, h || 1000),
     count: () => list().length,
     credit: 'Sections A to N: Lumenary by Mursal Furqan Kumbhar, https://github.com/mursalfk/lumenary (see engine/NOTICE.md); P: patternbook',

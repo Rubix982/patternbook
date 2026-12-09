@@ -1,0 +1,145 @@
+{
+ "/Users/saifulislam/code/style/video/examples/bending-spoons-loupe/video.mp4": {
+  "format": {
+   "width": 1080,
+   "height": 1350,
+   "fps": 30.0,
+   "duration_s": 42.5,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "audio": false,
+   "size_mb": 4.59
+  },
+  "cuts_at_s": [],
+  "shots": 1,
+  "median_shot_s": 42.5,
+  "motion": {
+   "frames": 1275,
+   "scene_changes_at_s": [
+    7.9,
+    25.23,
+    33.83
+   ],
+   "scenes": 4,
+   "median_scene_s": 8.635,
+   "still_share": 0.692,
+   "large_motion_share": 0.0,
+   "moving_share": 0.016,
+   "median_changed_share_when_moving": 0.0212,
+   "holds_over_1s": 4,
+   "hold_seconds_total": 27.83,
+   "longest_hold_s": 8.2,
+   "per_second_changed_share": [
+    0.0,
+    0.0001,
+    0.0002,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0106,
+    0.0461,
+    0.0001,
+    0.0,
+    0.0,
+    0.0214,
+    0.0081,
+    0.0034,
+    0.0075,
+    0.014,
+    0.046,
+    0.0085,
+    0.0213,
+    0.0322,
+    0.0326,
+    0.0153,
+    0.014,
+    0.0242,
+    0.0789,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0222,
+    0.042,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "colours": {
+   "ground": "#212327",
+   "ground_hue": 220,
+   "ground_light": 0.141,
+   "ground_sat": 0.08,
+   "top": [
+    {
+     "hex": "#212327",
+     "share": 0.2744,
+     "hue": 220,
+     "light": 0.141,
+     "sat": 0.08
+    },
+    {
+     "hex": "#ece7dd",
+     "share": 0.1711,
+     "hue": 40,
+     "light": 0.896,
+     "sat": 0.28
+    },
+    {
+     "hex": "#191b1f",
+     "share": 0.1655,
+     "hue": 220,
+     "light": 0.11,
+     "sat": 0.11
+    },
+    {
+     "hex": "#1e2124",
+     "share": 0.1215,
+     "hue": 210,
+     "light": 0.129,
+     "sat": 0.09
+    },
+    {
+     "hex": "#f2ede2",
+     "share": 0.0626,
+     "hue": 41,
+     "light": 0.918,
+     "sat": 0.38
+    },
+    {
+     "hex": "#1b1d21",
+     "share": 0.0423,
+     "hue": 220,
+     "light": 0.118,
+     "sat": 0.1
+    },
+    {
+     "hex": "#efebe0",
+     "share": 0.0304,
+     "hue": 44,
+     "light": 0.908,
+     "sat": 0.32
+    },
+    {
+     "hex": "#cbc4b7",
+     "share": 0.0178,
+     "hue": 39,
+     "light": 0.757,
+     "sat": 0.16
+    }
+   ],
+   "accents": []
+  },
+  "contact_sheet": "/Users/saifulislam/code/style/video/examples/bending-spoons-loupe/bending-spoons-loupe-video-sheet.png"
+ }
+}

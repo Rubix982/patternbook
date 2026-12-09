@@ -110,3 +110,11 @@ Candidate pacing rules, as they were written after C-045:
   stopping. The marks stay as they are.
 - **No long holds.** Something is written, ticked or ringed at least every 4–5 s (the default changes something every
   4.3 s; this video held up to 9.3 s).
+
+## The kit, and three ways of telling (2026-12-09)
+
+`working-papers.css` and `working-papers.js` hold the look and its motion for any scene page (see `video/README.md`).
+Three tellings of the Bending Spoons finding use them: a reading strip slid across the two charts
+(`video/examples/bending-spoons-strip/`), a loupe over page 4 redrawn as a printed page (`-loupe/`), and an
+adding-machine tape (`-tape/`). The judge liked the strip first, then the loupe.
+
