@@ -1,0 +1,398 @@
+<!doctype html>
+<!--
+  Bending Spoons' AI coding cost per contributor: a 4:5 feed video, no sound, in the working-papers look
+  (video/looks/working-papers.md), with the treatments on its pictures (video/lib/ink.js). The source's charts are
+  printed by the press treatment once, before the sheet is seen; our working is red pencil on the paper's tooth,
+  written at a hand's pace; the sheets have their own fibre; a hand moves each sheet on a minimum-jerk path.
+
+  Made from C-045's guided page (runs/c045/guided/), which a fresh agent built; this copy is the direction the judge
+  chose after C-045 ("we know what we like"): smoother moves, and treated pictures.
+
+  Data: data.js, made by make_data.mjs from runs/c044/data/bending_spoons.json. setup() checks every figure printed
+  on the sheets against it and stops the render if one disagrees.
+  Film and check:  node ../../make.mjs index.html --secs 30-45
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bending Spoons: AI coding cost per contributor</title>
+<style>
+  @font-face { font-family: "Spectral"; src: url("../../fonts/Spectral-SemiBold.ttf") format("truetype"); font-weight: 600; }
+  @font-face { font-family: "Spectral"; src: url("../../fonts/Spectral-Medium.ttf") format("truetype"); font-weight: 500; }
+  @font-face { font-family: "Public Sans"; src: url("../../fonts/PublicSans.ttf") format("truetype"); font-weight: 100 900; }
+  @font-face { font-family: "Caveat"; src: url("../../fonts/Caveat.ttf") format("truetype"); font-weight: 400 700; }
+  :root {
+    --ground: #1c1d21; --rule: #25272d; --sheet: #222429; --edge: #33363d;
+    --ink: #ece4d6; --quiet: #b9b0a1;
+    --red: #ff7a7a; --note: #ff8f8f; --blue: #8fb0ff; --teal: #4fd1c5;
+  }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--ground); }
+  body { font-family: "Public Sans", sans-serif; font-weight: 400; color: var(--ink); }
+  #ground { position: absolute; left: 0; top: 0; }
+  .sheet { position: absolute; box-sizing: border-box; background: var(--sheet); border: 2px solid var(--edge);
+           transform-origin: 50% 600px; display: none; }
+  .layer { position: absolute; inset: 0; }
+  .t { position: absolute; white-space: nowrap; }
+  .h { font-family: "Spectral", serif; font-weight: 600; font-size: 60px; line-height: 1.1; color: var(--ink); }
+  .h2 { font-family: "Spectral", serif; font-weight: 600; font-size: 56px; line-height: 1.1; color: var(--ink); }
+  .ref { position: absolute; width: 84px; height: 84px; box-sizing: border-box; border: 2px solid var(--edge);
+         font-family: "Spectral", serif; font-weight: 600; font-size: 52px; line-height: 78px; text-align: center; }
+  .q { color: var(--quiet); font-size: 48px; line-height: 1.2; }
+  .lbl { font-size: 48px; font-weight: 500; line-height: 1.2; }
+  .lab { color: var(--quiet); font-size: 40px; line-height: 1.2; }
+  .val { font-size: 44px; font-weight: 500; line-height: 1.2; }
+  .claim { font-size: 74px; font-weight: 500; line-height: 1.08; }
+  .num { font-size: 64px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .blue { color: var(--blue); }
+  .pen { font-family: "Caveat", cursive; font-weight: 600; color: var(--note); font-size: 72px; line-height: 1; }
+  .tealE { color: var(--teal); font-size: 58px; }
+  .rule { position: absolute; height: 2px; background: var(--edge); }
+  .r { transform: translateX(-100%); }
+  .c { transform: translateX(-50%); }
+  svg.marks, svg.print { position: absolute; left: 0; top: 0; overflow: visible; }
+  svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .pencil { stroke: var(--red); stroke-width: 6; }
+  .tick { stroke: var(--teal); stroke-width: 6.5; }
+</style>
+</head>
+<body>
+<svg id="ground" width="1080" height="1400"><g id="rules"></g></svg>
+
+<!-- A: the lead sheet. It carries the conclusion from frame 0, and comes back on top at the end for the verdicts. -->
+<section class="sheet" id="A" style="left:56px;top:60px;width:968px;height:1140px">
+  <div class="layer" id="A-l">
+    <div class="ref" style="left:818px;top:44px">A</div>
+    <div class="t h" style="left:64px;top:44px">Bending Spoons’ AI coding<br>cost per contributor</div>
+    <div class="t q" style="left:64px;top:200px">By its own charts, weeks 1–42 of 2026</div>
+    <div class="rule" style="left:64px;top:284px;width:836px"></div>
+    <div class="t q" style="left:64px;top:306px">Contributor: anyone who submits code.</div>
+    <div class="t claim" style="left:150px;top:410px">Down <span id="a90">90%</span> from<br>its August peak.</div>
+    <div class="t pen" id="e1n" style="left:150px;top:584px"></div>
+    <div class="t claim" style="left:150px;top:676px">Still <span id="a25">2.5 times</span><br>its January level.</div>
+    <div class="t pen" id="e2n" style="left:150px;top:850px"></div>
+    <div class="t pen" id="aWhy" style="left:150px;top:1004px"></div>
+    <div class="t pen tealE c" id="eE" style="left:94px;top:688px"></div>
+    <svg class="marks" data-ink="pencil red" width="968" height="1140">
+      <path id="aR90" class="pencil"/><path id="aR25" class="pencil"/>
+    </svg>
+    <svg class="marks" data-ink="pencil teal" width="968" height="1140">
+      <path id="eTick" class="tick"/><path id="eRing" class="tick"/>
+    </svg>
+  </div>
+</section>
+
+<!-- B: the source's two charts, as printed (both are multiples of week 1). -->
+<section class="sheet" id="B" style="left:40px;top:46px;width:1000px;height:1170px">
+  <div class="layer" id="B-l">
+    <div class="ref" style="left:852px;top:44px">B</div>
+    <div class="t h" style="left:64px;top:44px">The company’s two charts</div>
+    <div class="t q" style="left:64px;top:130px">Q3 2026 results release, page 4</div>
+    <div class="rule" style="left:64px;top:206px;width:872px"></div>
+    <div class="t lbl blue" style="left:64px;top:226px">Pull requests per contributor</div>
+    <div class="t q" style="left:64px;top:286px">Pull request: a proposed code change.</div>
+    <div class="t lab r" id="b1x" style="left:824px;top:504px">1× = week 1</div>
+    <div class="t val blue" id="b44" style="left:846px">4.4×</div>
+    <div class="t lbl" style="left:64px;top:566px">Cost per pull request</div>
+    <div class="t val" id="b78">7.8×</div>
+    <div class="t val" id="b057" style="left:846px">0.57×</div>
+    <div class="t q" id="bEst" style="left:64px;top:912px">weeks 1–29:<br>estimated from AI<br>providers’ prices</div>
+    <div class="t q" id="bAct" style="top:912px">weeks 32–42:<br>actual GPU<br>(chip) cost</div>
+    <svg class="print" data-ink="press blue" width="1000" height="1170">
+      <path id="b1line" stroke="#8fb0ff" stroke-width="5"/>
+    </svg>
+    <svg class="print" data-ink="press quiet" width="1000" height="1170">
+      <path id="b1base" stroke="#b9b0a1" stroke-width="3.5" stroke-dasharray="2 10"/>
+      <path id="bBrk" stroke="#b9b0a1" stroke-width="3"/>
+    </svg>
+    <svg class="print" data-ink="press cream" width="1000" height="1170">
+      <path id="b2est" stroke="#ece4d6" stroke-width="5" stroke-dasharray="14 10"/>
+      <path id="b2act" stroke="#ece4d6" stroke-width="5"/>
+    </svg>
+    <svg class="marks" data-ink="pencil red" width="1000" height="1170">
+      <path id="bR44" class="pencil"/><path id="bR78" class="pencil"/><path id="bR057" class="pencil"/>
+    </svg>
+  </div>
+</section>
+
+<!-- C: our working. A long sheet: the multiplication at the top, the weekly result further down. -->
+<section class="sheet" id="C" style="left:26px;top:38px;width:1028px;height:2240px">
+  <div class="layer" id="C-l">
+    <!-- the top of the sheet: off the top of the frame once the eye has moved down -->
+    <div id="C-up">
+      <div class="ref" style="left:880px;top:44px">C</div>
+      <div class="t h" style="left:64px;top:44px">Multiplying the two charts</div>
+      <div class="rule" style="left:64px;top:142px;width:900px"></div>
+      <div class="t lbl" style="left:64px;top:166px;line-height:66px;font-size:52px">Cost per pull request<br><span class="blue">× pull requests per contributor</span><br>= cost per contributor</div>
+      <div class="rule" style="left:64px;top:390px;width:900px"></div>
+      <div id="rows"></div>
+      <svg class="marks" data-ink="pencil red" width="1028" height="1000"><path id="cu1" class="pencil"/><path id="cu2" class="pencil"/></svg>
+    </div>
+    <!-- in view on both sides of the move down -->
+    <div class="rule" style="left:64px;top:836px;width:900px"></div>
+    <div class="t h2" style="left:64px;top:862px">Cost per contributor, every week</div>
+    <!-- the bottom of the sheet: below the frame until the eye moves down -->
+    <div id="C-lo">
+      <div class="t lab r" style="left:804px;top:1710px">1× = week 1</div>
+      <div class="t lab" style="left:64px;top:1766px">Jan</div>
+      <div class="t lab c" id="dAug" style="top:1766px">Aug</div>
+      <div class="t lab r" style="left:804px;top:1766px">Oct</div>
+      <div class="t lab" style="left:64px;top:1838px">estimated</div>
+      <div class="t lab" id="dActLab" style="top:1838px">actual</div>
+      <div class="t pen r" id="d263" style="top:978px"></div>
+      <div class="t pen" id="d90" style="left:830px;top:1302px"></div>
+      <div class="t pen" id="d25" style="left:830px"></div>
+      <svg class="print" data-ink="press quiet" width="1028" height="2240">
+        <path id="dBase" stroke="#b9b0a1" stroke-width="3" stroke-dasharray="2 10"/>
+        <path id="dBrk" stroke="#b9b0a1" stroke-width="2.5"/>
+      </svg>
+      <svg class="marks" data-ink="pencil red" width="1028" height="2240">
+        <defs><mask id="mEst" maskUnits="userSpaceOnUse" x="0" y="0" width="1028" height="2240">
+          <path id="dEstMask" stroke="#fff" stroke-width="18"/></mask></defs>
+        <path id="dEst" class="pencil" stroke-dasharray="16 11" mask="url(#mEst)"/>
+        <path id="dAct" class="pencil"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script src="../../lib/timeline.js"></script>
+<script src="../../../treatments/treatments.js"></script>
+<script src="../../lib/ink.js"></script>
+<script>
+const { film, clamp, seeded, held, pen, typedCount, $, $$ } = Timeline;
+const BS = window.BS;
+const FPS = 30;
+const CPS = 9;      // pencil writing, characters a second (the look's table)
+const PEN = 700;    // a pencil line of our working, px a second
+const SLIDE = 0.8, SCROLL_T = 0.9, SCROLL = 818;   // a hand's move, minimum-jerk (ink.js)
+
+// ---- the figures, from the data --------------------------------------------------------------------------------
+const N = BS.numbers, cpc = BS.cost_per_contributor, cpp = BS.cost_per_pr, prs = BS.prs_per_contributor;
+const fallPct = Math.floor(-N.per_contrib_change_since_peak_pct);               // 90.5 -> 90 (at least 90%)
+const timesJan = N.per_contrib_change_since_w1_x.toFixed(1);                     // 2.49 -> 2.5
+const riseFold = Math.round(N.per_contrib_peak / cpc["1"]);                      // 26.286 / 1.002 -> 26
+const PEAK = N.cost_peak_week, LAST = Math.max(...BS.weeks);                     // 32, 42
+const weeksBy = (kind) => BS.weeks.filter((w) => BS.cost_measure[w] === kind);
+const EST = weeksBy("estimated"), ACT = weeksBy("actual");                       // 1-29, 32-42
+const ALL = BS.weeks;
+const f2 = (v) => v.toFixed(2), f1 = (v) => v.toFixed(1);
+const ROWS = [[1, "Week 1 (Jan)"], [PEAK, `Week ${PEAK} (Aug)`], [LAST, `Week ${LAST} (Oct)`]]
+  .map(([w, label]) => ({ w, label, a: f2(cpp[w]), b: f2(prs[w]), p: f1(cpc[w]) }));
+
+// ---- pencil geometry: a hand's line wobbles 1-2 px, slowly along its length ------------------------------------
+const dOf = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+const lenOf = (pts) => pts.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+function wobble(pts, seed, amp = 1.4) {
+  const r = seeded(seed), p1 = r() * 6.283, p2 = r() * 6.283, out = [];
+  let s = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L, n = Math.max(1, Math.ceil(L / 8));
+    for (let k = i ? 1 : 0; k <= n; k++) {
+      const u = k / n, w = amp * (0.7 * Math.sin((s + u * L) / 45 + p1) + 0.3 * Math.sin((s + u * L) / 13 + p2));
+      out.push([x0 + dx * u + nx * w, y0 + dy * u + ny * w]);
+    }
+    s += L;
+  }
+  return out;
+}
+// A ring: one stroke, starting and ending at about two o'clock, going round once and overshooting by 10-20 degrees.
+function ringPts(cx, cy, rx, ry, seed) {
+  const r = seeded(seed), over = (10 + 10 * r()) * Math.PI / 180, start = (30 + (r() - 0.5) * 10) * Math.PI / 180;
+  const p1 = r() * 6.283, p2 = r() * 6.283, tilt = (r() - 0.5) * 0.12, pts = [];
+  for (let i = 0; i <= 140; i++) {
+    const u = i / 140, th = start + (2 * Math.PI + over) * u, g = 1 + 0.07 * u;
+    const w = 1.2 * Math.sin(2 * th + p1) + 0.6 * Math.sin(5 * th + p2);
+    const x = (rx * g + w) * Math.cos(th), y = -(ry * g + w) * Math.sin(th);
+    pts.push([cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)]);
+  }
+  return pts;
+}
+// A tick: one stroke, the long arm overshooting its end.
+const tickPts = (x, y, seed) => wobble([[x - 26, y + 2], [x - 9, y + 26], [x + 34, y - 36]], seed, 0.8);
+
+// ---- charts: week w across, value up ---------------------------------------------------------------------------
+const X = (w, X0, W) => X0 + (w - 1) / 41 * W;
+const pts = (obj, ws, X0, W, y) => ws.map((w) => [X(w, X0, W), y(obj[w])]);
+const B1 = { X0: 64, W: 760, y: (v) => 532 - v / 4.6 * 160 };
+const B2 = { X0: 64, W: 760, y: (v) => 880 - v / 9 * 230 };
+const DC = { X0: 64, W: 740, y: (v) => 1730 - v / 28 * 750 };
+const dEstPts = wobble(pts(cpc, EST, DC.X0, DC.W, DC.y), 41, 1.3);
+const dActPts = wobble(pts(cpc, ACT, DC.X0, DC.W, DC.y), 42, 1.3);
+const u3y = 658 + 92;   // under the last row's product
+const cu1Pts = wobble([[862, u3y], [972, u3y - 3]], 43, 0.9), cu2Pts = wobble([[868, u3y + 11], [978, u3y + 8]], 44, 0.9);
+
+// ---- the hand's schedule: one mark at a time, uneven pauses between ---------------------------------------------
+const rp = seeded(20261209), pause = () => 0.25 + 0.45 * rp();
+const marks = [];
+let T = 0, seedN = 11;
+function writeDur(text, seed) { const r = seeded(seed); let at = 0; for (const ch of text) at += (0.55 + 0.9 * r()) / CPS * (ch === " " ? 0.6 : 1); return at; }
+function write(id, text) { const seed = seedN++, dur = writeDur(text, seed); marks.push({ kind: "write", id, text, seed, t0: T }); T += dur; }
+function stroke(id, dur) { marks.push({ kind: "stroke", id, t0: T, dur }); T += dur; }
+
+// A: the lead sheet, already carrying the conclusion
+T = 1.8;
+stroke("aR90", 0.5); T += pause();
+stroke("aR25", 0.5); T += pause();
+write("aWhy", `because it first rose ${riseFold}-fold`); T += 2.6;
+// B: the source's charts
+const tB = T; T = tB + SLIDE + 2.0;
+stroke("bR44", 0.5); T += pause() + 1.3;
+stroke("bR78", 0.5); T += pause();
+stroke("bR057", 0.5); T += 3.0;
+// C: our working
+const tC = T; T = tC + SLIDE + 2.2;
+ROWS.forEach((row, i) => { write("c" + i + "p", row.p); T += pause(); });
+stroke("cu1", lenOf(cu1Pts) / PEN); T += 0.12;
+stroke("cu2", lenOf(cu2Pts) / PEN); T += 1.4;
+// down the same sheet to the weekly result
+const tS = T; T = tS + SCROLL_T + 0.5;
+stroke("dEstMask", lenOf(dEstPts) / PEN); T += 0.2;           // the hand lifts over the missing weeks
+stroke("dAct", lenOf(dActPts) / PEN); T += pause();
+write("d263", `${f1(cpc[PEAK])}×`); T += pause();
+write("d90", `−${fallPct}%`); T += pause();
+write("d25", `${timesJan}×`); T += 1.8;
+// A again, on top: the verdicts
+const tE = T; T = tE + SLIDE + 0.5;
+stroke("eTick", 0.18); T += pause();
+write("e1n", "actual vs actual"); T += pause();
+stroke("eRing", 0.5);
+write("eE", "E"); T += pause();
+write("e2n", "actual vs estimate"); T += 2.2;
+const SECS = Math.ceil(T * 10) / 10;
+
+// ---- sheets ------------------------------------------------------------------------------------------------------
+// A hand slides each sheet on: it speeds up and slows down smoothly, with no jolt at either end (minimum jerk).
+const friction = (u) => Ink.minJerk(u);
+const slideX = (t, t0) => (1 - friction((t - t0) / SLIDE)) * 1120;
+const place = (el, x, y, rot) => { el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot}deg)`; };
+const disp = (el, on) => { el.style.display = on ? "block" : "none"; };
+
+function measure(sheet, ids, pad) {
+  const out = {}, base = $(sheet + "-l").getBoundingClientRect();
+  for (const id of ids) {
+    const r = $("#" + id).getBoundingClientRect();
+    out[id] = { cx: r.left - base.left + r.width / 2, cy: r.top - base.top + r.height / 2, rx: r.width / 2 + pad[0], ry: r.height / 2 + pad[1] };
+  }
+  return out;
+}
+
+function check(label, shown, want) { if (shown !== want) throw new Error(`${label}: sheet shows "${shown}", data gives "${want}"`); }
+
+async function setup() {
+  // the printed figures must agree with the data
+  check("A fall", $("#a90").textContent, `${fallPct}%`);
+  check("A times", $("#a25").textContent, `${timesJan} times`);
+  check("B PRs", $("#b44").textContent, `${f1(prs[LAST])}×`);
+  check("B peak", $("#b78").textContent, `${f1(cpp[PEAK])}×`);
+  check("B last", $("#b057").textContent, `${f2(cpp[LAST])}×`);
+  if (PEAK !== 32 || EST[EST.length - 1] !== 29 || ACT[0] !== 32) throw new Error("week ranges differ from the sheets");
+
+  // ruled ground, every 34 px
+  $("#rules").innerHTML = Array.from({ length: 42 }, (_, i) => `<line x1="0" x2="1080" y1="${17 + 34 * i}" y2="${17 + 34 * i}" stroke="#25272d" stroke-width="2"/>`).join("");
+
+  // B: the printed charts
+  $("#b1line").setAttribute("d", dOf(pts(prs, ALL, B1.X0, B1.W, B1.y)));
+  $("#b1base").setAttribute("d", `M${B1.X0} ${B1.y(1)} L${B1.X0 + B1.W} ${B1.y(1)}`);
+  $("#b2est").setAttribute("d", dOf(pts(cpp, EST, B2.X0, B2.W, B2.y)));
+  $("#b2act").setAttribute("d", dOf(pts(cpp, ACT, B2.X0, B2.W, B2.y)));
+  const bx = (w) => X(w, B2.X0, B2.W), by = 900;
+  $("#bBrk").setAttribute("d", `M${bx(1)} ${by - 12} L${bx(1)} ${by} L${bx(29)} ${by} L${bx(29)} ${by - 12} M${bx(32)} ${by - 12} L${bx(32)} ${by} L${bx(42)} ${by} L${bx(42)} ${by - 12}`);
+  $("#b44").style.top = (B1.y(prs[LAST]) - 27) + "px";
+  $("#b78").style.left = (bx(PEAK) + 22) + "px"; $("#b78").style.top = (B2.y(cpp[PEAK]) - 52) + "px";
+  $("#b057").style.top = (B2.y(cpp[LAST]) - 27) + "px";
+  $("#bAct").style.left = bx(32) + "px";
+
+  // C: the rows. The source's figures are printed; the products are left for the pencil.
+  $("#rows").innerHTML = ROWS.map((r, i) => {
+    const y = 418 + 120 * i;
+    return `<div class="t q" style="left:64px;top:${y + 12}px;font-size:44px">${r.label}</div>
+      <div class="t num r" style="left:548px;top:${y}px">${r.a}</div>
+      <div class="t num c" style="left:600px;top:${y}px;color:var(--quiet)">×</div>
+      <div class="t num blue r" style="left:790px;top:${y}px">${r.b}</div>
+      <div class="t num c" style="left:832px;top:${y}px;color:var(--quiet)">=</div>
+      <div class="t pen" id="c${i}p" style="left:866px;top:${y - 2}px;font-size:80px"></div>`;
+  }).join("");
+  $("#cu1").setAttribute("d", dOf(cu1Pts)); $("#cu2").setAttribute("d", dOf(cu2Pts));
+
+  // D: the weekly result, drawn in pencil
+  const dx = (w) => X(w, DC.X0, DC.W);
+  $("#dBase").setAttribute("d", `M${DC.X0} ${DC.y(1)} L${DC.X0 + DC.W} ${DC.y(1)}`);
+  $("#dBrk").setAttribute("d", `M${dx(1)} 1814 L${dx(1)} 1826 L${dx(29)} 1826 L${dx(29)} 1814 M${dx(32)} 1814 L${dx(32)} 1826 L${dx(42)} 1826 L${dx(42)} 1814`);
+  $("#dAug").style.left = dx(PEAK) + "px"; $("#dActLab").style.left = dx(32) + "px";
+  $("#d263").style.left = (dx(PEAK) - 22) + "px";
+  $("#d25").style.top = (DC.y(cpc[LAST]) - 86) + "px";
+  $("#dEstMask").setAttribute("d", dOf(dEstPts)); $("#dEst").setAttribute("d", dOf(dEstPts));
+  $("#dAct").setAttribute("d", dOf(dActPts));
+
+  // rings round printed figures: measured once the fonts are in, with the sheets square
+  await Promise.all(["600 60px Spectral", "500 74px 'Public Sans'", "400 48px 'Public Sans'", "600 72px Caveat"].map((f) => document.fonts.load(f)));
+  for (const s of ["#A", "#B", "#C"]) { disp($(s), true); $(s).style.transform = "none"; }
+  // each sheet's own paper, made once
+  Ink.paper($("#A"), { ground: "#222429", seed: 61 }); Ink.paper($("#B"), { ground: "#222429", seed: 62 });
+  Ink.paper($("#C"), { ground: "#222429", seed: 63 });
+  // every picture becomes layers of ink: printed by the press, or drawn in pencil on the paper's tooth
+  const INK = { red: "#ff7a7a", teal: "#4fd1c5", blue: "#8fb0ff", quiet: "#b9b0a1", cream: "#ece4d6" };
+  $$("svg[data-ink]").forEach((svg, i) => {
+    const [proc, col] = svg.dataset.ink.split(" ");
+    Ink.layer(svg, { process: proc, colour: INK[col], seed: 101 + i * 17 });
+  });
+  // text written in pencil carries the same tooth
+  const penStyle = Ink.textStyle({ process: "pencil", colour: "#ff8f8f", seed: 7 });
+  const tealStyle = Ink.textStyle({ process: "pencil", colour: "#4fd1c5", seed: 8 });
+  $$(".pen").forEach((el) => { Ink.room(el); el.style.cssText += el.classList.contains("tealE") ? tealStyle : penStyle; el.dataset.inked = "pencil"; });
+  // and the source's own words and figures are printed, as its charts are
+  $$(".sheet").forEach((sh, i) => Ink.textureText(sh, { process: "press", seed: 201 + i }));
+  const mA = measure("#A", ["a90", "a25"], [10, 4]), mB = measure("#B", ["b44", "b78", "b057"], [12, 5]);
+  for (const s of ["#A", "#B", "#C"]) disp($(s), false);
+  const ring = (id, m, seed) => $("#" + id).setAttribute("d", dOf(ringPts(m.cx, m.cy, m.rx, m.ry, seed)));
+  ring("aR90", mA.a90, 51); ring("aR25", mA.a25, 52);
+  ring("bR44", mB.b44, 53); ring("bR78", mB.b78, 54); ring("bR057", mB.b057, 55);
+  $("#eTick").setAttribute("d", dOf(tickPts(94, 456, 56)));
+  $("#eRing").setAttribute("d", dOf(ringPts(94, 724, 34, 36, 57)));
+
+  // each stroke's length and speed, so pen() draws it in its scheduled time
+  for (const m of marks) {
+    m.el = $("#" + m.id);
+    if (m.kind === "stroke") {
+      const L = lenOf(m.el.getAttribute("d").slice(1).split(" L").map((p) => p.split(" ").map(Number)));
+      m.el.__len = L; m.speed = L / m.dur;
+    }
+  }
+}
+
+async function draw(t) {
+  const ht = held(t, FPS, 2);   // the pencil works on twos, as drawn animation does
+  const S = SCROLL * friction((t - tS) / SCROLL_T);
+  $("#rules").setAttribute("transform", `translate(0 ${-(S % 34)})`);
+
+  const A = $("#A"), B = $("#B"), C = $("#C");
+  const aBack = t >= tE;
+  disp(A, t < tB + SLIDE || aBack);
+  A.style.zIndex = aBack ? 5 : 1;
+  place(A, aBack ? slideX(t, tE) : 0, 0, aBack ? 0.75 : 0.5);
+
+  disp(B, t >= tB && t < tC + SLIDE);
+  B.style.zIndex = 2;
+  place(B, slideX(t, tB), 0, -0.4);
+
+  disp(C, t >= tC);
+  C.style.zIndex = 3;
+  place(C, slideX(t, tC), -S, 0.35);
+  disp($("#C-l"), t < tE + SLIDE);            // covered by A once it lands
+  disp($("#C-up"), t < tS + SCROLL_T);        // the top of the sheet has gone off the top of the frame
+  disp($("#C-lo"), t >= tS);                  // the bottom of the sheet was below the frame until now
+
+  for (const m of marks) {
+    if (m.kind === "write") m.el.textContent = m.text.slice(0, typedCount(m.text, ht, m.t0, CPS, m.seed));
+    else pen(m.el, ht, m.t0, m.speed);
+  }
+  await Ink.renderAll();
+}
+
+window.__sched = { tB, tC, tS, tE, SECS, marks: marks.map((m) => [m.id, +m.t0.toFixed(2)]) };
+film({ secs: SECS, setup, draw });
+</script>
+</body>
+</html>

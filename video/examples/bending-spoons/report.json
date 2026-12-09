@@ -1,0 +1,187 @@
+{
+ "format": [
+  [
+   "size",
+   "1080×1350",
+   true
+  ],
+  [
+   "frame rate",
+   "30 fps",
+   true
+  ],
+  [
+   "codec",
+   "h264 yuv420p",
+   true
+  ],
+  [
+   "audio",
+   "none",
+   true
+  ],
+  [
+   "length",
+   "44.3 s (allowed 30–45)",
+   true
+  ]
+ ],
+ "default": {
+  "score": 1,
+  "traits": [
+   [
+    "near-black blue-green ground",
+    "#212327 (hue 220°, light 0.141)",
+    false
+   ],
+   [
+    "warm off-white text",
+    "#ece4d6",
+    true
+   ],
+   [
+    "amber or orange accent",
+    "none on screen",
+    false
+   ],
+   [
+    "uppercase letter-spaced label",
+    "—",
+    false
+   ],
+   [
+    "fade-and-rise with cubic easing",
+    "—",
+    false
+   ],
+   [
+    "no cuts and nothing sliding",
+    "0 cuts, large motion 0%, sliding 4.5% of frames",
+    false
+   ]
+  ]
+ },
+ "type": {
+  "sentences_under_48": [],
+  "labels_under_39": []
+ },
+ "reading_time": [],
+ "thumbnail": [
+  "A",
+  "Bending Spoons’ AI codingcost per contributor",
+  "By its own charts, weeks 1–42 of 2026",
+  "Contributor: anyone who submits code.",
+  "Down 90% fromits August peak.",
+  "Still 2.5 timesits January level."
+ ],
+ "bottom": [],
+ "scenes": [
+  {
+   "at": 0,
+   "text": [
+    "Bending Spoons’ AI codingcost per contributor",
+    "By its own charts, weeks 1–42 of 2026",
+    "Contributor: anyone who submits code.",
+    "Down 90% fromits August peak.",
+    "Still 2.5 timesits January level."
+   ]
+  },
+  {
+   "at": 9.63,
+   "text": [
+    "Q3 2026 results release, page 4",
+    "Pull request: a proposed code change.",
+    "weeks 1–29:estimated from AIproviders’ prices"
+   ]
+  },
+  {
+   "at": 19.07,
+   "text": [
+    "Cost per pull request× pull requests per contributor= cost per contributor",
+    "Cost per contributor, every week"
+   ]
+  },
+  {
+   "at": 25.93,
+   "text": [
+    "Cost per contributor, every week"
+   ]
+  },
+  {
+   "at": 35.87,
+   "text": [
+    "Bending Spoons’ AI codingcost per contributor",
+    "By its own charts, weeks 1–42 of 2026",
+    "Contributor: anyone who submits code.",
+    "Down 90% fromits August peak.",
+    "Still 2.5 timesits January level.",
+    "because it first rose 26-fold"
+   ]
+  }
+ ],
+ "motion": {
+  "frames": 1329,
+  "scene_changes_at_s": [
+   9.63,
+   19.07,
+   25.93,
+   35.87
+  ],
+  "scenes": 5,
+  "median_scene_s": 9.44,
+  "still_share": 0.939,
+  "large_motion_share": 0,
+  "moving_share": 0.045,
+  "median_changed_share_when_moving": 0.1116,
+  "holds_over_1s": 6,
+  "hold_seconds_total": 41.58,
+  "longest_hold_s": 9.47,
+  "per_second_changed_share": [
+   0,
+   0,
+   0.0002,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0,
+   0,
+   0.0568,
+   0.0065,
+   0,
+   0.0001,
+   0,
+   0.0001,
+   0.0001,
+   0,
+   0,
+   0.0008,
+   0.0541,
+   0,
+   0,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0086,
+   0.0848,
+   0.0001,
+   0.0002,
+   0.0001,
+   0.0002,
+   0.0003,
+   0.0001,
+   0.0001,
+   0,
+   0.0138,
+   0.0493,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0.0001,
+   0,
+   0,
+   0
+  ]
+ }
+}

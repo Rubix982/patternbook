@@ -23,6 +23,34 @@ node video/blind.mjs runs/<card> <a.mp4> <b.mp4>                    # two videos
 `tools/video-profile.py`), and `report.md` / `report.json`. A 40-second page films in under two minutes on the M2 Pro
 (about 12 frames a second); several renders at once slow each other down.
 
+## Treated pictures (`video/lib/ink.js`)
+
+The library's treatments, on the pictures in a video, with the motion that goes with each process. Load
+`treatments/treatments.js` and `video/lib/ink.js` after `timeline.js`, then:
+
+```js
+Ink.paper(sheetEl, { ground: "#222429", seed: 5 });                 // the sheet's own fibre and tooth, made once
+Ink.layer(svgEl, { process: "press", colour: "#ece4d6", seed: 9 });  // a printed picture: inked once, before it is seen
+Ink.layer(svgEl, { process: "pencil", colour: "#ff7a7a", seed: 3 }); // our working: pigment on the paper's tooth
+Ink.textureText(sheetEl, { process: "press" });                     // printed words carry the press's mottle
+el.style.cssText += Ink.textStyle({ process: "pencil", colour: "#ff8f8f" });   // written words carry the tooth
+// and make draw(t) async, ending with:  await Ink.renderAll();
+```
+
+One SVG per ink colour (`data-ink="pencil red"` on each is a convenient way to set them up). The SVG stays in the page,
+hidden, as the source of truth: set its strokes as usual (`Timeline.pen`), and the layer re-inks only on the frames a
+stroke changed.
+
+| Process | What it does to the picture | How it moves |
+|---|---|---|
+| `press` | letterpress from `treatments.js`: ink spread, wobbly plate edges, grain, starved solids | printed once, before the sheet is seen; never re-inked |
+| `pencil` | pigment catches on the paper's tooth, more where the hand pressed harder; thin lines break up | the tooth belongs to the paper, so its seed never changes and a line being drawn keeps its grain |
+| `paper()` | broad uneven tone, fibre streaks, fine tooth | none: paper doesn't move |
+| `minJerk(u)` | — | a hand moving a sheet: speeds up and slows down smoothly, with no jolt at either end |
+
+`video/examples/bending-spoons/` uses all of it: C-045's guided page with treated pictures and minimum-jerk sheet
+moves. Filming it takes about 7–8 minutes for 43 s, against about 2 without the treatments.
+
 ## The page's contract
 
 `video/lib/timeline.js` keeps it; a page that doesn't use it has to set these itself.
@@ -76,10 +104,35 @@ Dated, with the run each came from.
   bin's mean colour. The template failed its own first report (an empty first frame, a note on screen 2.5 s that needs
   5.8 s, a label too small for its length), which is what the report is for.
 
+- **2026-12-09, C-045.** The working-papers look, with motion from an auditor's process, read as less AI-made than the
+  unguided default in a blind pick, and lost "which would you rather watch" to it: "less smoother", "more cleaner".
+  The judge's tell for the default: "too neat". So the process motion fixes the tell and costs smoothness; pacing is
+  the next question (the look's notes list two candidate rules).
+- **C-045.** A sheet sliding over a sheet of the ground's colour changes about 10% of the frame, so "large motion"
+  missed it and the checklist called a sliding video still. The profile now also counts what is drawn that jumps by
+  more than 60/255 in one frame (sliding, not fading): 3.1% of the guided video's frames, 0.0% of every C-044 video's.
+
+- **2026-12-09, after C-045: the direction.** The judge chose without another blind test: keep the look and motion
+  from the process (less AI-made), make the moves smooth, and put the treatments on the pictures. The sheets now move
+  on a minimum-jerk path over 0.8 s (how a hand moves something, Flash and Hogan 1985), in place of the 0.35 s stop
+  that read as "less smoother". Recorded as the judge's choice, not as a tested result.
+- **Treatments on a dark ground.** The treatments model ink on white paper and sit on a page by multiplying, which
+  vanishes on a dark ground. `ink.js` reads a picture back as coverage and colours it onto the ground with that as its
+  alpha, so light ink on dark stock works the same way.
+- **The press needs two inks that differ in hue.** It separates a picture into key and spot inks by least squares;
+  black with a grey spot is collinear and the solve divides by zero (the whole sheet came out solid).
+- **Text texture: a mask, with room.** `background-clip: text` dropped some text inside a transformed sheet once it
+  stopped moving. A mask works, but only inside the element's own box, and Caveat's d leans out of its box (the mask
+  turned "26-fold" into "26-fola"). `Ink.room()` pads the box on the sides glyphs lean out and cancels it with a
+  negative margin; for an element that shifts by its own width (right-aligned, centred) the margin also takes back
+  the padding's share of the shift. `mask-clip: no-clip` isn't honoured by this Chrome.
+- **Texture finer than about 3 frame pixels disappears in the feed.** A phone shows the frame about 390 px wide and the
+  encoder smooths fine grain, so grain sizes in `ink.js` are set in frame pixels with that in mind.
+
 ## Motion from the process
 
 The unguided default moves everything the same way. Here, as METHOD step 2c does for a look, the motion comes from the
 process that made the look: a pencil writes at hand speed, a stamp comes down in one step, a split-flap board flips
 through the letters before it lands, hand-made texture changes every second frame. `timeline.js` has the first
 helpers: `pen` and `penTime` (a path drawn at a pen's speed), `typedCount` (text at an uneven, seeded rate), `held`
-(time held for n frames, as drawn animation is "on twos"), `steps`. Each look's motion notes are worked out in T-062.
+(time held for n frames, as drawn animation is "on twos"), `steps`; and `Ink.minJerk` for anything a hand moves. Each look's motion notes are worked out in T-062.

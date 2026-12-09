@@ -85,8 +85,8 @@ const def = [
     c.accents.some((a) => a.hue >= 20 && a.hue <= 45)],
   ["uppercase letter-spaced label", upper ? (upper === true ? "text-transform: uppercase in the source" : `“${upper}” in the source`) : "—", !!upper],
   ["fade-and-rise with cubic easing", [rises && "text rises as it fades in", cubic && "cubic easing"].filter(Boolean).join(" + ") || "—", rises && cubic],
-  ["no cuts and no large motion", `${profile.cuts_at_s.length} cuts, large motion ${(m.large_motion_share * 100).toFixed(0)}%`,
-    profile.cuts_at_s.length === 0 && m.large_motion_share === 0],
+  ["no cuts and nothing sliding", `${profile.cuts_at_s.length} cuts, large motion ${(m.large_motion_share * 100).toFixed(0)}%, sliding ${((m.moving_share ?? 0) * 100).toFixed(1)}% of frames`,
+    profile.cuts_at_s.length === 0 && m.large_motion_share === 0 && (m.moving_share ?? 0) < 0.005],
 ];
 const defScore = def.filter((d) => d[2]).length;
 

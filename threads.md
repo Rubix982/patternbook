@@ -672,4 +672,8 @@ seeded encounter each visit, steps per second shown, a button to run the same on
 praised for its creativity (the author's report; not blind-tested). There the motion is the computation being explained.
 Its `cinema/render.mjs` already films a WebGPU page frame by frame (window.__frame(i), headless Chrome on Metal, ffmpeg),
 with a 1080×1350 option for feeds: the render layer for this thread.
-**Answer:** —
+**Answer (partial, 2026-12-09):** working papers, in C-045: the motion from the auditor's process read as less
+AI-made than the default in a blind pick, and lost "which would you rather watch" on smoothness. Then the judge chose
+the direction without another blind test (2026-12-09): smooth minimum-jerk moves, and the treatments on the pictures
+(`video/lib/ink.js`, example in `video/examples/bending-spoons/`). The other looks (split-flap, oscilloscope, chess
+board, X-ray) are still to do.

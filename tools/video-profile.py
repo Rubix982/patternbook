@@ -7,7 +7,8 @@ Built for C-044 (what an unguided agent's explainer video defaults to). Reads th
                 away from the ground colour) differs from half a second before, merged within 1 s; and the median
                 scene length between them
   motion        per frame, the share of pixels that changed since the frame before (grey, 1/5 size, change > 12/255):
-                still = under 0.2% changed; large = over 25% changed
+                still = under 0.2% changed; large = over 25% changed; moving = frames where over 30% of what is
+                drawn jumps by more than 60/255 (things sliding, not fading)
   holds         stretches of at least 1 s with every frame still: a reader's chance to read
   colours       the most common colours over one frame a second (4 bits a channel), the ground first, and
                 saturated mid-lightness colours as accents with their hue
@@ -30,6 +31,7 @@ from PIL import Image, ImageDraw
 SCALE = 5            # motion is measured at 1/5 size
 CHANGE = 12          # a pixel has changed if its grey value moved more than this (of 255)
 STILL, LARGE = 0.002, 0.25
+MOVE = 60             # a drawn pixel has moved if it jumps by more than this (of 255) in one frame
 SCENE = 0.5           # a scene changes when half the drawn content differs from half a second before
 SHEET_EVERY_S, SHEET_COLS, THUMB_W = 2.0, 6, 270
 
@@ -70,11 +72,20 @@ def frames(path, w, h, scale=1, gray=False):
 
 
 def motion(path, info):
-    changed, prev, ring, half = [], None, [], []
+    changed, moved, prev, ring, half = [], [], None, [], []
     lag = max(1, round(info["fps"] / 2))
     for f in frames(path, info["width"], info["height"], SCALE, gray=True):
         f = f.astype(np.int16)
         changed.append(0.0 if prev is None else float((np.abs(f - prev) > CHANGE).mean()))
+        # moved: the share of what is drawn that jumps by more than MOVE between two frames. A fade changes every drawn
+        # pixel a little each frame and stays under it; a sheet or text sliding takes pixels from ground to ink at once,
+        # even when the sheet is the ground's colour and so changes few pixels of the whole frame (C-045).
+        if prev is None:
+            moved.append(0.0)
+        else:
+            gr = np.bincount(f.ravel().clip(0, 255)).argmax()
+            drawn = (np.abs(f - gr) > 20) | (np.abs(prev - gr) > 20)
+            moved.append(float((np.abs(f - prev) > MOVE).sum() / drawn.sum()) if drawn.mean() > 0.005 else 0.0)
         if len(ring) == lag:
             g = ring[0]
             ground = np.bincount(f.ravel().clip(0, 255)).argmax()
@@ -107,6 +118,7 @@ def motion(path, info):
             "median_scene_s": float(np.median(lengths)),
             "still_share": round(sum(still) / n, 3),
             "large_motion_share": round(sum(c > LARGE for c in changed) / n, 3),
+            "moving_share": round(sum(x > 0.3 for x in moved) / n, 3),
             "median_changed_share_when_moving": round(float(np.median([c for c in changed if c >= STILL] or [0])), 4),
             "holds_over_1s": len(holds), "hold_seconds_total": round(sum(holds), 2),
             "longest_hold_s": max(holds, default=0),

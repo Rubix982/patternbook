@@ -76,12 +76,12 @@
     let ready = false;
     const paint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.__info = { frames, fps };
-    window.__frame = async (i) => { draw(i / fps, i); await paint(); return true; };
+    window.__frame = async (i) => { await draw(i / fps, i); await paint(); return true; };   // draw may be async (ink.js)
     (async () => {
       try {
         await setup();
         if (document.fonts) await document.fonts.ready;
-        draw(0, 0);
+        await draw(0, 0);
         await paint();
         ready = true;
         window.__ready = true;

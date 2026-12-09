@@ -1,0 +1,145 @@
+{
+ "/Users/saifulislam/code/style/runs/c045/guided/video.mp4": {
+  "format": {
+   "width": 1080,
+   "height": 1350,
+   "fps": 30.0,
+   "duration_s": 42.5,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "audio": false,
+   "size_mb": 1.81
+  },
+  "cuts_at_s": [],
+  "shots": 1,
+  "median_shot_s": 42.5,
+  "motion": {
+   "frames": 1275,
+   "scene_changes_at_s": [
+    9.33,
+    18.33,
+    24.97,
+    34.23
+   ],
+   "scenes": 5,
+   "median_scene_s": 9.0,
+   "still_share": 0.962,
+   "large_motion_share": 0.0,
+   "median_changed_share_when_moving": 0.1176,
+   "holds_over_1s": 6,
+   "hold_seconds_total": 40.83,
+   "longest_hold_s": 9.27,
+   "per_second_changed_share": [
+    0.0,
+    0.0,
+    0.0002,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0,
+    0.0423,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0372,
+    0.0,
+    0.0,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0064,
+    0.0414,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0003,
+    0.0001,
+    0.0001,
+    0.0,
+    0.043,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "colours": {
+   "ground": "#202226",
+   "ground_hue": 220,
+   "ground_light": 0.137,
+   "ground_sat": 0.09,
+   "top": [
+    {
+     "hex": "#202226",
+     "share": 0.7216,
+     "hue": 220,
+     "light": 0.137,
+     "sat": 0.09
+    },
+    {
+     "hex": "#191b1e",
+     "share": 0.1098,
+     "hue": 216,
+     "light": 0.108,
+     "sat": 0.09
+    },
+    {
+     "hex": "#1e2124",
+     "share": 0.0377,
+     "hue": 210,
+     "light": 0.129,
+     "sat": 0.09
+    },
+    {
+     "hex": "#1b1d21",
+     "share": 0.036,
+     "hue": 220,
+     "light": 0.118,
+     "sat": 0.1
+    },
+    {
+     "hex": "#383738",
+     "share": 0.006,
+     "hue": 300,
+     "light": 0.218,
+     "sat": 0.01
+    },
+    {
+     "hex": "#484747",
+     "share": 0.0044,
+     "hue": 0,
+     "light": 0.28,
+     "sat": 0.01
+    },
+    {
+     "hex": "#585756",
+     "share": 0.004,
+     "hue": 30,
+     "light": 0.341,
+     "sat": 0.01
+    },
+    {
+     "hex": "#696866",
+     "share": 0.0034,
+     "hue": 40,
+     "light": 0.406,
+     "sat": 0.01
+    }
+   ],
+   "accents": []
+  },
+  "contact_sheet": "/Users/saifulislam/code/style/runs/c045/guided/guided-video-sheet.png"
+ }
+}

@@ -3,7 +3,7 @@ look: an auditor's working papers, on a dark ground
 first_used: Bending Spoons AI cost check page, 2026-12-08 (open-concept-lab ai/bending-spoons-check; docs/field-notes.md)
 for: checking a figure against the document it came from
 motion_from: T-062
-tested_in: []
+tested_in: [C-045]
 ---
 
 # Working papers, in motion
@@ -64,11 +64,23 @@ These are first guesses to be checked against footage of real hands; each is a d
 | drawing a line or arrow of our working | `pen` at 700 px/s |
 | a pause between marks | 0.25–0.7 s, seeded |
 | line wobble | 1–2 px across the line, changing slowly along it |
-| a new sheet | slides in from the right in 0.35 s and stops (decelerating, no bounce), turned 0.3–0.8° off square |
-| moving down a long sheet | 0.45 s, decelerating, the whole frame moving together |
+| a new sheet | slides in from the right over 0.8 s on a minimum-jerk path (`Ink.minJerk`), turned 0.3–0.8° off square; was 0.35 s and a friction stop until C-045 |
+| moving down a long sheet | 0.9 s, minimum-jerk, the whole frame moving together |
 | the tape | one printed line every 0.35 s; each line feed a 70 ms jump of one line |
 
 **5. The dials a person would turn.** Hand speed, pause range, wobble, sheet angle. Leave the rest fixed.
+
+## The treatments that go with it (`video/lib/ink.js`)
+
+| What | Process |
+|---|---|
+| the source's charts and their rules | `press`, inked once before the sheet is seen |
+| the source's words and figures | `Ink.textureText(sheet, { process: "press" })` |
+| our working: rings, sums, the weekly line | `pencil`, red; ticks in teal |
+| our written notes | `Ink.textStyle({ process: "pencil" })`, after `Ink.room(el)` |
+| each sheet | `Ink.paper()`, its own seed |
+
+The pencil strokes are 6 px (ticks 6.5) so the tooth can break them up and they still read at phone size.
 
 ## What this replaces in the unguided default (METHOD.md, the video default checklist)
 
@@ -83,3 +95,18 @@ These are first guesses to be checked against footage of real hands; each is a d
 The ground is close to the default's (dark, slightly blue) and the cream ink is close to its warm off-white text, so
 this look scores 2 of 6 on the default checklist by its colours alone. The motion, the type and the accent are where
 it differs.
+
+## Tested (C-045, 2026-12-09)
+
+Blind, at phone size, against C-044's unguided video of the same finding: this look read as **less AI-made**, and the
+unguided video was the one the judge would **rather watch** ("1 looks less AI made ... but it is less smoother than
+2"; "2 honestly, looks more cleaner"). Its default score was 2/6 against 6/6.
+
+After C-045 the judge chose a direction without another blind test: the smoother moves below are now the look's
+(see "How it moves"), and the treatments are on its pictures. `video/examples/bending-spoons/` is the reference.
+
+Candidate pacing rules, as they were written after C-045:
+- **Smoother moves.** A new sheet slides in over about 0.8 s, easing at both ends, instead of arriving in 0.35 s and
+  stopping. The marks stay as they are.
+- **No long holds.** Something is written, ticked or ringed at least every 4–5 s (the default changes something every
+  4.3 s; this video held up to 9.3 s).

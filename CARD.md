@@ -16,7 +16,7 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ## C-045 · Does a video whose look and motion come from its subject's process beat the unguided one?
 
-**Status:** open
+**Status:** closed
 **Opened:** 2026-12-09
 **From:** T-062
 
@@ -64,8 +64,53 @@ judge's liking; one run per arm; the guided arm gets the look, the motion notes 
 be split among them; the data file has no cause (as in C-044), so "the cause in the first scene" isn't tested here; the
 motion numbers in the look file are guesses, not measured from footage.
 
-**How it ran.** The first run was stopped on 2026-12-09, at the judge's request, before it made a video. To run it,
-give a fresh agent `runs/c045/prompts/guided.md` unchanged.
+**How it ran.** The first run was stopped on 2026-12-09, at the judge's request, before it made a video. The second run, the same evening, gave a fresh agent `runs/c045/prompts/guided.md` unchanged. It took about 23 minutes
+with three test renders, built one scene page on `video/lib/timeline.js`, and left `make.mjs`'s report clean (format,
+type size, reading time, first frame, bottom strip). It wrote its own glosses for the terms the data file doesn't
+define ("contributor: anyone who submits code", "pull request: a proposed code change", "AI providers' prices",
+"GPU (chip) cost") and month names from the week numbers. It reported that the checklist marked "no large motion" on a
+video whose sheets slide in: a sheet sliding over a sheet of the ground's colour changes about 10% of the frame. The
+profile now also counts drawn pixels that jump by more than 60/255 in one frame (things sliding, not fading); that puts
+this video at 3.1% of frames sliding and all three C-044 videos at 0.0%, and its default score at 2/6, as the look's
+notes predicted. Blind page from `video/blind.mjs` (phone size, muted, looping); key: video 1 the guided video, video 2
+C-044's unguided one.
+
+**Result (2026-12-09): the middle branch. The guided video looks less AI-made; the unguided one is the one the judge
+would rather watch.**
+
+- (a) Less AI-made: video 1, the guided one. "1 looks less AI made ... but it is less smoother than 2."
+- (b) Rather watch to the end: video 2, the unguided one. "2 honestly, looks more cleaner."
+- (c) "Too neat TBH gives it away." One line for the pair; read here as being about video 2, the cleaner one.
+
+| | Guided (working papers) | Unguided (C-044) |
+|---|---|---|
+| Video default checklist | 2/6 | 6/6 |
+| Frames holding still | 96% | 84% |
+| Scenes (median length) | 5 (9 s) | 9 (4.3 s) |
+| Longest hold | 9.3 s | 5.8 s |
+| Frames with something sliding | 3.1% | 0.0% |
+| Type size, reading time, first frame | clean | not audited (drawn on a canvas) |
+
+**What it changes.** Motion worked out from the process read as less made by a machine, which is what the card hoped,
+and it cost what the judge called smoothness and cleanness. The card can't say which part cost it. Two readings:
+the moves themselves (a sheet that arrives in 0.35 s and stops, letters at an uneven rate) read as rough rather than
+as a hand; or the pacing (96% of frames still and holds up to 9.3 s, broken by something sudden, where the default
+changes something every 4 s and always gently). The look's notes get both as candidate pacing rules, untested. The
+judge's line on video 2 is the default's own tell: it is too neat.
+
+**Claim:** shown blind at phone size, a video whose look and motion came from an auditor's process read as less
+AI-made than the unguided default, and the default was the one the judge would rather watch, for being smoother and
+cleaner.
+
+**Limits found in the run:** the judge picked this look for the page the day before; one run per arm; the guided arm
+also had the report's checks; the line in (c) wasn't tied to a video by the judge.
+
+**Changes made:** `runs/c045/` (the guided video, its source and report, the blind page and key);
+`tools/video-profile.py` and `video/make.mjs` (sliding measured apart from fading; the checklist's sixth trait uses
+it); `video/looks/working-papers.md` (tested in C-045, candidate pacing rules); `video/README.md` (lessons);
+`METHOD.md` (trait 6); `threads.md` (T-062).
+
+**Closed:** 2026-12-09
 
 ---
 
