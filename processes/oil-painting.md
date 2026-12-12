@@ -15,7 +15,7 @@ status: modelled
 
 # Oil painting
 
-Sections 1 to 7 and 9 written in C-046 to C-051 (2026-12-12), for direct painting (alla prima) only. Layered painting, with an
+Sections 1 to 7 and 9 written in C-046 to C-053 (2026-12-12), for direct painting (alla prima) only. Layered painting, with an
 underpainting left to dry and glazes over it, is not written yet. Every claim about the process cites a source in
 section 9; where a step is reasoned here rather than read in a source, it says "derived here".
 
@@ -156,7 +156,21 @@ here, from a reference portrait Saif sent (C-048), read by eye: hard edges betwe
 face in a few value families with its darks as shapes. Seven fixed value steps with hard edges (C-050) left the face
 vague; four families from the picture's own values (C-051) were picked as clearer on 4 of 4.
 
-**Passes kept as dials, off by default.** *Colour in the painting* (`broken`, C-048): after the third brush, strokes of
+**Bolder strokes, crisp features, stronger contrast (C-053, on by default).** `bold` widens the middle brushes (to
+0.65, 0.46 and 0.3 of the biggest at 100), raises the bar before a smaller brush goes in (the tolerance times
+$1 + 3\,b$) and carries strokes further (their reach and colour tolerance times $1 + b$ and $1 + 0.4\,b$). `features`
+adds a last brush of 0.07 of the biggest that paints from the unsimplified picture, uncut by the value families, only
+where the picture's fine detail (brightness against its 1.5 px blur, averaged over 3 px) is in its top 2.5 to 14.5 %
+within the finished part: an eye, a nostril, a mouth. `contrast` spreads the mixed values from 0.55 by
+$1 + 0.5\,c$, darkens the darkest family to $0.78 - 0.18\,c$ of its value and lightens the lightest by $8\,c$ %. All
+three answer the gaps Saif named in C-051's face ("Bolder brushstrokes, Crisper features, Stronger contrast") and were
+picked together over C-051 on the head and two of three test pictures; derived here.
+
+**Passes kept as dials, off by default.** *Light and planes* (C-052): `light` pushes each value away from the value
+around it before the families are grouped, and `planes` makes each connected area of a family close to its mean colour;
+together they lost 4 of 4 to C-051. *Highlights* (`highlights`, C-054): wide, dry, near-white strokes along the form on
+the brightest ridges of the finished part, after the impasto on the lights in the sources [ng-glossary "Impasto";
+udel-r-and-m]; lost on the head to C-053. *Colour in the painting* (`broken`, C-048): after the third brush, strokes of
 a pushed colour (one of nine main mixtures, or the colour seen turned 57 to 137 degrees in hue, chroma 0.04 to 0.13) at
 the value seen under them, laid along the form and carried only while the value seen stays within 0.06 of theirs. At 50
 it nearly doubled the local colour variety in the middle of the frame (0.0065 to 0.0117, `runs/c048/chroma.py`) and
@@ -180,7 +194,8 @@ relief-shading, specular-highlight).
 `brush` (the biggest brush), `finish` (how far from the centre of interest the painting is carried), `detail` (how
 readily the small brushes go in), `temperature` (warm lights, cool shadows), `colour` (how far the colour is pushed),
 `sharp` (hard edges: how far the picture is simplified into flat shapes, and how opaque the paint is), `families`
-(value families, 4; 0 for none), `edges` (how much loose colour where the painting stops), `broken` (colour in the
+(value families, 4; 0 for none), `bold` (60), `features` (crisp features, 60), `contrast` (50), `highlights`,
+`light` and `planes` (0), `edges` (how much loose colour where the painting stops), `broken` (colour in the
 painting, default 0), `lines` (details in dark strokes, default 0), `ground` (burnt sienna, raw umber, red oxide, grey,
 or white and untoned), `relief` (thickness of paint, 20), `seed`.
 
@@ -289,8 +304,9 @@ light-touch smallest brushes and colour at the edge, fine detail in the middle o
 and the drawing restated on top lost to C-047's defaults on all three; they are dials, off by default. **C-049 to
 C-051:** the judge asked for the reference's "sharpness". Dark accents (C-049) and hard-edged strokes over seven value
 steps (C-050) were not picked; four value families with the darks as shapes (C-051) were picked as clearer on all four
-pairs, including a head painted from NASA's full-resolution scan. Whether it is "there" next to the reference was not
-asked in that pick.
+pairs, including a head painted from NASA's full-resolution scan. **C-052, C-053:** flat planes with the light pushed
+apart lost 4 of 4; bolder strokes, crisp features and stronger contrast, the three gaps Saif named, were picked on the
+head and two of three test pictures.
 
 ## 9. Sources
 

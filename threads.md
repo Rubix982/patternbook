@@ -707,3 +707,28 @@ that the style moves toward Van Gogh, which the same judge already saw in the la
 the vincent van gogh kind of art"). Ask whether that was praise or a warning before building. Saif, 2026-12-12: it was praise.
 **Answer (partial, C-048):** strokes of pushed colour at the seen value, inside the planes, nearly doubled the local
 colour variety and lost the blind pick together with T-063's lines; the pass is the `broken` dial, default 0.
+
+### T-065 · Can alla-prima's centre of interest reach everything that matters in a picture, not only its densest detail?
+
+**Status:** open
+**Parent:** C-054
+**Opened:** 2026-12-12
+**Question:** In the portrait the finish falls off before the model rocket in the man's hand, and Saif's line on both
+versions was "both are cutting off the airplane model in hand". The centre of interest is the middle of the picture's
+detail drawn halfway to the frame's centre, one point with a round falloff. A painter carries the painting to every
+object that matters. A finish field built from several centres (the strongest detail clusters, or a saliency or
+subject model such as the engine's u2netp) would reach the rocket; check that the edge stays ragged and that the blind
+pick holds.
+**Answer:** —
+
+### T-066 · Should the unfinished edge on a dark picture show the toned ground, or a ground that suits the picture?
+
+**Status:** open
+**Parent:** C-054
+**Opened:** 2026-12-12
+**Question:** On the earthrise, the burnt-sienna ground showing through the black sky reads as "too many brown
+splotches around the earth". The ground is one fixed colour whatever the picture. A painter tones the canvas for the
+picture (Rembrandt's brownish grounds, Poussin's reddish [ng-glossary "Ground"]); a dark picture might take a dark or
+cool ground, or be carried further so less of the ground shows. Compare the ground chosen from the picture's darks
+against the fixed one, blind, on the earthrise and the night picture.
+**Answer:** —

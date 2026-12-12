@@ -10,7 +10,7 @@
 import { pictureStyle } from '../picture-style.js';
 import { canvas, stain, stroke, line, lit } from '../core/oil.js';
 import { rng, noise2 } from '../core/random.js';
-import { quantize } from '../core/picture.js';
+import { quantize, regions, smoothLabels } from '../core/picture.js';
 
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -97,7 +97,9 @@ export function treat(pic, p) {
   const around = blur(L0s, W, H, 1, 0.04 * S);
   for (let i = 0; i < N; i++) {
     const [L0, a0, b0] = oklab(pic.rgb[i * 3], pic.rgb[i * 3 + 1], pic.rgb[i * 3 + 2]);
-    const L = L0 + 0.16 * (1 - L0) ** 6 - 0.07 * L0 ** 6, d = 0.5 * (L - 0.55) + 1.4 * (L0 - around[i]);
+    let L = L0 + 0.16 * (1 - L0) ** 6 - 0.07 * L0 ** 6;
+    if (p.contrast > 0) L = clamp(0.55 + (L - 0.55) * (1 + 0.5 * p.contrast / 100), 0.04, 0.97); // stronger contrast (C-053)
+    const d = 0.5 * (L - 0.55) + 1.4 * (L0 - around[i]);
     const a = a0 * chroma + temp * 0.07 * d, b = b0 * chroma + temp * 0.16 * d + temp * 0.012;
     Lab[i * 3] = L; Lab[i * 3 + 1] = a; Lab[i * 3 + 2] = b;
     const c = srgb(L, a, b); seen[i * 3] = c[0]; seen[i * 3 + 1] = c[1]; seen[i * 3 + 2] = c[2];
@@ -115,6 +117,12 @@ export function treat(pic, p) {
     // so the darks are painted as shapes; strokes are clipped to their family.
     const nf = Math.round(p.families), Lf = new Float32Array(N), Lab3 = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) { const q = oklab(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]); Lab3[i * 3] = q[0]; Lab3[i * 3 + 1] = q[1]; Lab3[i * 3 + 2] = q[2]; Lf[i] = q[0]; }
+    // the light pushed apart from the shadow (C-052): each value moved away from the value around it, as a painter
+    // strengthens a weak or frontal light so the lit and shadow sides of a form separate
+    if (p.light > 0) {
+      const aroundF = blur(Lf, W, H, 1, 0.06 * S), gain = 0.9 * p.light / 100;
+      for (let i = 0; i < N; i++) Lf[i] = clamp(Lf[i] + gain * (Lf[i] - aroundF[i]));
+    }
     const sorted = Float32Array.from(Lf).sort();
     let centres = Array.from({ length: nf }, (_, g) => sorted[Math.floor(((g + 0.5) / nf) * (N - 1))]);
     const nearestF = (l) => { let g = 0; for (let j = 1; j < nf; j++) if (Math.abs(l - centres[j]) < Math.abs(l - centres[g])) g = j; return g; };
@@ -123,12 +131,23 @@ export function treat(pic, p) {
       for (let i = 0; i < N; i += 2) { const g = nearestF(Lf[i]); sum[g] += Lf[i]; cnt[g]++; }
       centres = centres.map((c, g) => (cnt[g] ? sum[g] / cnt[g] : c)).sort((x, y) => x - y);
     }
-    const out = new Float32Array(N * 3);
+    const out = new Float32Array(N * 3), fam = new Int32Array(N);
     for (let i = 0; i < N; i++) {
-      const g = nearestF(Lf[i]), L = (centres[g] + 0.3 * (Lf[i] - centres[g])) * (g === 0 ? 0.78 : 1);
+      const con = p.contrast / 100;
+      const g = nearestF(Lf[i]), L = Math.min(0.97, (centres[g] + 0.3 * (Lf[i] - centres[g])) * (g === 0 ? 0.78 - 0.18 * con : g === nf - 1 ? 1 + 0.08 * con : 1));
       const c = srgb(L, Lab3[i * 3 + 1], Lab3[i * 3 + 2]);
       out[i * 3] = c[0]; out[i * 3 + 1] = c[1]; out[i * 3 + 2] = c[2];
-      step[i] = g / (nf - 1);
+      fam[i] = g;
+    }
+    // each connected area of a family painted close to one colour: a plane (C-052)
+    const planes = p.planes / 100, smoothFam = planes > 0 ? smoothLabels(fam, W, H, 1) : fam;
+    for (let i = 0; i < N; i++) step[i] = smoothFam[i] / (nf - 1);
+    if (planes > 0) {
+      const reg = regions(smoothFam, W, H, { minArea: Math.round(36 * k * k), pic: { width: W, height: H, rgb: out } });
+      for (let i = 0; i < N; i++) {
+        const m = reg.list[reg.map[i]].colour;
+        for (let c = 0; c < 3; c++) out[i * 3 + c] = out[i * 3 + c] * (1 - planes) + m[c] * planes;
+      }
     }
     flat = out;
   } else for (let i = 0; i < N; i++) step[i] = Math.round(oklab(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2])[0] * STEPS) / STEPS;
@@ -162,18 +181,36 @@ export function treat(pic, p) {
 
   // 3. The painting: biggest flat brush to smallest. Lean and thin first, fat and thick last. The last brush is a small
   //    one laid with a light touch, so it puts paint on top instead of lifting what is under it (C-047).
-  const big = p.brush * k, widths = [big, big * 0.55, big * 0.32, big * 0.2, big * 0.11];
-  const reachAt = [0.02, 0.3, 0.55, 0.74, 0.8];         // how finished a place must be for this brush to go there
+  // (bold, C-053: the middle brushes wider, a higher bar before a smaller brush goes in, strokes carried further; and
+  //  with features on, a last, smallest brush for the features alone)
+  const bold = p.bold / 100, feat = p.features / 100;
+  const big = p.brush * k, widths = [big, big * (0.55 + 0.1 * bold), big * (0.32 + 0.14 * bold), big * (0.2 + 0.1 * bold), big * 0.11];
+  if (feat > 0) widths.push(big * 0.07);
+  const reachAt = [0.02, 0.3, 0.55, 0.74, 0.8, 0.55];   // how finished a place must be for this brush to go there
   // (with hard edges, the paint inside the painting is opaque and takes up little of what is under it: C-050)
-  const opacity = [0.82, 0.92, 0.97, 1, 1].map((o) => o + (1 - o) * sharpness), load = [1.05, 1.2, 1.3, 1.4, 1.4].map((l) => l + 0.2 * sharpness);
-  const body = [0.25, 0.45, 0.7, 1, 1.1], pickup = [0.15, 0.22, 0.29, 0.12, 0.04].map((k2) => k2 * (1 - 0.75 * sharpness));
+  const opacity = [0.82, 0.92, 0.97, 1, 1, 1].map((o) => o + (1 - o) * sharpness), load = [1.05, 1.2, 1.3, 1.4, 1.4, 1.5].map((l) => l + 0.2 * sharpness);
+  const body = [0.25, 0.45, 0.7, 1, 1.1, 1.1], pickup = [0.15, 0.22, 0.29, 0.12, 0.04, 0.02].map((k2) => k2 * (1 - 0.75 * sharpness));
+  // Where the features are (C-053): the most fine detail in the most finished part of the picture, an eye, a nostril, a
+  // mouth. Only the features brush goes there.
+  let featureZone = null;
+  if (feat > 0) {
+    const D = new Float32Array(N), Lb15 = blur(Lum, W, H, 1, 1.5 * k);
+    for (let i = 0; i < N; i++) D[i] = Math.abs(Lum[i] - Lb15[i]);
+    const E = blur(D, W, H, 1, 3 * k), vals = [];
+    for (let i = 0; i < N; i += 3) if (F[i] > 0.5) vals.push(E[i]);
+    vals.sort((a, b) => a - b);
+    const thrE = vals.length ? vals[Math.floor(vals.length * (0.975 - 0.12 * feat))] : Infinity;
+    featureZone = new Uint8Array(N);
+    for (let i = 0; i < N; i++) featureZone[i] = E[i] > thrE && F[i] > 0.55 ? 1 : 0;
+  }
   const tol = 0.015 + 0.06 * (1 - p.detail / 100);       // how far off the painting may be before a smaller brush goes in
   const hand = -0.95;                                    // a right hand's natural diagonal, up and to the right
   for (let li = 0; li < widths.length; li++) {
     const w = widths[li];
     if (w < 2.2) continue;
     const sharp = li >= 3 ? 0.3 : 0.45;                  // the small brushes look at the subject more closely
-    const ref = blur(flat, W, H, 3, sharp * w * (1 - 0.5 * sharpness)), refL = blur(Lum, W, H, 1, sharp * w);
+    const isFeat = li === 5;                             // the features brush looks at the unsimplified picture
+    const ref = isFeat ? blur(seen, W, H, 3, 0.2 * w) : blur(flat, W, H, 3, sharp * w * (1 - 0.5 * sharpness)), refL = blur(Lum, W, H, 1, sharp * w);
     // the form's direction at this scale: the structure tensor of the brightness
     const gxx = new Float32Array(N), gyy = new Float32Array(N), gxy = new Float32Array(N);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -196,9 +233,10 @@ export function treat(pic, p) {
       }
       if (!cnt) continue;
       const ci = Math.floor(gy0 + g / 2), cj = Math.floor(gx0 + g / 2), fi = Math.min(H - 1, ci) * W + Math.min(W - 1, cj);
+      if (isFeat && !featureZone[fi]) continue;
       const f = F[fi];
       if (li === 0) { if (rand() > smooth(reachAt[0], reachAt[0] + 0.18, f)) continue; }
-      else if (f < reachAt[li] + 0.08 * (rand() - 0.5) || err / cnt / 3 < tol) continue;
+      else if (f < reachAt[li] + 0.08 * (rand() - 0.5) || err / cnt / 3 < (isFeat ? 0.02 : tol * (1 + 3 * bold))) continue;
       const x0 = bx + (rand() - 0.5) * g * 0.5, y0 = by + (rand() - 0.5) * g * 0.5;
       const i0 = Math.min(H - 1, Math.max(0, Math.round(y0))) * W + Math.min(W - 1, Math.max(0, Math.round(x0)));
       // direction: along the form where it has one, otherwise the hand's own diagonal
@@ -212,13 +250,14 @@ export function treat(pic, p) {
       const c0 = [ref[i0 * 3], ref[i0 * 3 + 1], ref[i0 * 3 + 2]];
       const [L, A, Bb] = oklab(...c0);
       // (a big brush is mixed from a big pile and drifts more; small strokes are picked from the same mixture)
-      const drift = 1 - 0.45 * Math.min(li, 3) / 3;
+      const drift = isFeat ? 0 : (1 - 0.45 * Math.min(li, 3) / 3) * (1 - 0.7 * p.planes / 100);
       const colour = srgb(L + 0.05 * drift * (rand() - 0.5), A + 0.024 * drift * (rand() - 0.5), Bb + 0.024 * drift * (rand() - 0.5));
       const streak = srgb(L + 0.12 * (rand() - 0.5), A + 0.05 * (rand() - 0.5), Bb + 0.05 * (rand() - 0.5));
       // length: carry the stroke while what is seen stays near its mixture
       const dist = (x, y) => { const q = (Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)))) * 3;
         return Math.hypot(ref[q] - c0[0], ref[q + 1] - c0[1], ref[q + 2] - c0[2]); };
-      const ang0 = ang, ca = Math.cos(ang0), sa = Math.sin(ang0), stepL = w / 4, maxHalf = (li >= 3 ? 1.2 : 1.6) * w, lim = 0.12 - 0.05 * Math.min(li, 3) / 3;
+      const ang0 = ang, ca = Math.cos(ang0), sa = Math.sin(ang0), stepL = w / 4, maxHalf = isFeat ? w : (li >= 3 ? 1.2 : 1.6) * w * (li <= 3 ? 1 + bold : 1),
+        lim = isFeat ? 0.06 : (0.12 - 0.05 * Math.min(li, 3) / 3) * (li <= 3 ? 1 + 0.4 * bold : 1);
       let back = 0, fwd = 0;
       while (fwd < maxHalf && dist(x0 + ca * (fwd + stepL), y0 + sa * (fwd + stepL)) < lim) fwd += stepL;
       while (back < maxHalf && dist(x0 - ca * (back + stepL), y0 - sa * (back + stepL)) < lim) back += stepL;
@@ -227,7 +266,7 @@ export function treat(pic, p) {
       const fromBack = rand() < 0.5, sx = fromBack ? x0 - ca * back : x0 + ca * fwd, sy = fromBack ? y0 - sa * back : y0 + sa * fwd;
       const angle = fromBack ? ang : ang + Math.PI;
       const lc = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2];
-      const cut = sharpness > 0 || p.families >= 2 ? { mask: step, maskValue: step[i0], maskTol: stepTol } : {};
+      const cut = !isFeat && (sharpness > 0 || p.families >= 2) ? { mask: step, maskValue: step[i0], maskTol: stepTol } : {};
       stroke(cv, { ...cut, x0: sx, y0: sy, angle, length: len, width: w * (0.85 + 0.3 * rand()), colour, streak, streakAmount: (0.35 + 0.25 * Math.min(li, 3) / 3) * (1 - 0.5 * sharpness),
         load: load[li] * (0.9 + 0.25 * rand()), reach: 1.1 + 0.4 * rand(), opacity: opacity[li],
         body: body[li] * (0.45 + 0.9 * lc), pickup: pickup[li], bend: (rand() - 0.5) * 0.3, seed: Math.floor(rand() * 1e9) });
@@ -235,8 +274,53 @@ export function treat(pic, p) {
     if (li === 0) edgeColour();
     if (li === 2) brokenColour(Txx, Tyy, Txy);
   }
-  // 4. The drawing restated on top.
+  // 4. The highlights, then the drawing restated on top.
+  highlights();
   restate();
+
+  // Highlights (C-054): impasto goes on the lights [ng-glossary "Impasto"; udel-r-and-m]. Short, thick strokes of a warm
+  // near-white of the colour there, laid last along the brightest ridges of the most finished part (places lighter
+  // than what is around them and in the top few percent of its values), each from a loaded flat brush that runs dry at
+  // its tail, thick enough that the light catches it.
+  function highlights() {
+    const hl = p.highlights / 100;
+    if (!(hl > 0)) return;
+    const around = blur(Lum, W, H, 1, 4 * k), Ls = blur(Lum, W, H, 1, 1.2 * k), Lr = blur(Lum, W, H, 1, 2.5 * k), vals = [];
+    for (let i = 0; i < N; i += 3) if (F[i] > 0.5) vals.push(Ls[i]);
+    if (vals.length < 10) return;
+    vals.sort((a, b) => a - b);
+    const top = vals[Math.floor(vals.length * (0.985 - 0.06 * hl))], spots = [];
+    // the form's direction at a highlight's scale, as the painting's own strokes take it
+    const gxx = new Float32Array(N), gyy = new Float32Array(N), gxy = new Float32Array(N);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x, gx = (Lr[i + 1] - Lr[i - 1]) / 2, gy = (Lr[i + W] - Lr[i - W]) / 2;
+      gxx[i] = gx * gx; gyy[i] = gy * gy; gxy[i] = gx * gy;
+    }
+    const Txx = blur(gxx, W, H, 1, 6 * k), Tyy = blur(gyy, W, H, 1, 6 * k), Txy = blur(gxy, W, H, 1, 6 * k);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      if (F[i] > 0.5 && Ls[i] >= top && Ls[i] - around[i] > 0.04) spots.push(i);
+    }
+    for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+    const placed = [], want = Math.round(6 + 30 * hl), gap = 6 * k;
+    for (const i of spots) {
+      if (placed.length >= want) break;
+      const x0 = (i % W) + 0.5, y0 = Math.floor(i / W) + 0.5;
+      if (placed.some(([px, py]) => Math.hypot(px - x0, py - y0) < gap)) continue;
+      placed.push([x0, y0]);
+      // along the form where it has a direction, otherwise the hand's diagonal
+      const jxx = Txx[i], jyy = Tyy[i], jxy = Txy[i], tr = jxx + jyy, disc = Math.sqrt(Math.max(0, (jxx - jyy) ** 2 / 4 + jxy * jxy));
+      const strong = (tr > 1e-9 ? (2 * disc) / tr : 0) * smooth(0.00001, 0.0003, tr), along = 0.5 * Math.atan2(2 * jxy, jxx - jyy) + Math.PI / 2;
+      const handA = hand + (rand() - 0.5) * 0.8, vx = strong * Math.cos(2 * along) + (1 - strong) * Math.cos(2 * handA);
+      const vy = strong * Math.sin(2 * along) + (1 - strong) * Math.sin(2 * handA);
+      const w = (4 + 3 * rand()) * k, ang = 0.5 * Math.atan2(vy, vx) + (rand() - 0.5) * 0.3, len = w * (1.6 + 1.4 * rand());
+      const [L, a, b] = oklab(seen[i * 3], seen[i * 3 + 1], seen[i * 3 + 2]);
+      const colour = srgb(Math.min(0.97, Math.max(L + 0.18, 0.88) + 0.04 * rand()), 0.45 * a + 0.004, 0.45 * b + 0.025);
+      stroke(cv, { x0: x0 - Math.cos(ang) * len / 2, y0: y0 - Math.sin(ang) * len / 2, angle: ang, length: len, width: w, colour,
+        streak: srgb(Math.min(0.97, L + 0.05), a, b), streakAmount: 0.25, load: 0.85 + 0.25 * rand(), reach: 0.7 + 0.4 * rand(),
+        opacity: 1, body: 1.8, pickup: 0.05, bend: (rand() - 0.5) * 0.3, seed: Math.floor(rand() * 1e9) });
+    }
+  }
 
   // Broken colour: strokes of a pushed colour at the value of what is seen under them, across the painted area, before
   // the small brushes. The value carries the form, so the colour can move far from what is seen without the form
@@ -456,6 +540,12 @@ export default pictureStyle({
     { key: 'colour', label: 'Push the colour', type: 'range', min: 0, max: 100, step: 1, default: 40 },
     { key: 'sharp', label: 'Hard edges', type: 'range', min: 0, max: 100, step: 1, default: 60 },
     { key: 'families', label: 'Value families (0 for none)', type: 'range', min: 0, max: 6, step: 1, default: 4 },
+    { key: 'bold', label: 'Bold strokes', type: 'range', min: 0, max: 100, step: 1, default: 60 },
+    { key: 'features', label: 'Crisp features', type: 'range', min: 0, max: 100, step: 1, default: 60 },
+    { key: 'contrast', label: 'Contrast', type: 'range', min: 0, max: 100, step: 1, default: 50 },
+    { key: 'highlights', label: 'Highlights', type: 'range', min: 0, max: 100, step: 1, default: 0 },
+    { key: 'light', label: 'Strengthen the light', type: 'range', min: 0, max: 100, step: 1, default: 0 },
+    { key: 'planes', label: 'Flat planes', type: 'range', min: 0, max: 100, step: 1, default: 0 },
     { key: 'lines', label: 'Details drawn in dark strokes', type: 'range', min: 0, max: 100, step: 1, default: 0 },
     { key: 'broken', label: 'Colour in the painting', type: 'range', min: 0, max: 100, step: 1, default: 0 },
     { key: 'edges', label: 'Colour at the edges', type: 'range', min: 0, max: 100, step: 1, default: 50 },

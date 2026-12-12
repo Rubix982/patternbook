@@ -14,6 +14,143 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-054 · Do thick light strokes on the brightest ridges, as impasto goes on the lights, give the face its highlights?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** asked what is still missing in C-053's face, Saif chose "Highlights".
+
+**1. Where we are.**
+C-053's bolder strokes, crisp features and stronger contrast were picked on the head and two of three test pictures;
+the face has no thick light strokes where the light hits hardest.
+
+**2. What we are doing.**
+Add a last pass, `highlights`: short, thick, light strokes along the brightest ridges of the picture (lighter than what
+is around them, in the top few percent of its values) in its most finished part, each a warm near-white of the colour
+there, laid with a loaded flat brush that runs dry at its tail, thick enough that the light catches its ridges; blind
+pick against C-053 on the head and the three test pictures.
+
+**3. Why.**
+Impasto on the lights is in the sources [ng-glossary "Impasto"; udel-r-and-m]; we don't know whether it reads as the
+reference's highlights or as white noise on the face.
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js`; new `runs/c054/`; process page section 4 (a step from the sources this time).
+
+**5. Conclusion.**
+- **If** picked on the head and two of three → `highlights` on by default.
+- **If** not → it stays a dial at 0, and the judge's line says whether the strokes were in the wrong places or the
+  wrong kind.
+
+**6. If not done.**
+The lit side of the face stays as flat as the shadow side is dark.
+
+**Result (2026-12-12):** C-053's version was picked on the head; on the test pictures, the highlights version was
+picked on the launch pad, and neither on the portrait or earthrise (`runs/c054/blind/`, key opened after the answers).
+**So thick light strokes on the brightest ridges, as built here, did not bring the face closer; `highlights` stays a
+dial at 0, and at 0 the style gives C-053's bytes.** The first build put thin bright sticks at the angle of the ridge's
+curvature, which read as scratches; the judged build laid wider, dry, near-white patches along the form. Saif's lines
+on the two he did not pick are about other faults, in both versions: portrait, "both are cutting off the airplane model
+in hand"; earthrise, "too many brown splotches around the earth". They are T-065 and T-066.
+
+**After the result,** asked why the head's highlights lost, Saif sent a crop of the highlights version's face and wrote
+"too light splotches near the eyes": the patches under and beside the eyes, where the brightest ridges of this face
+are, read as splotches because they are too light.
+
+**Limits:** one judge.
+
+---
+
+## C-053 · Do bolder strokes, crisper features and stronger contrast, the three gaps Saif named, bring the face closer to the reference?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** C-052's result; asked what is still missing in C-051's face next to the reference, Saif chose "Bolder
+brushstrokes, Crisper features, Stronger contrast" (not colour in the skin).
+
+**1. Where we are.**
+C-051's defaults have been picked over every change since (C-052's planes lost 4 of 4).
+
+**2. What we are doing.**
+Three dials, all on in the version judged: `bold` (fewer, bigger, longer strokes off the features: the middle brushes
+wider, a higher bar before a smaller brush goes in, strokes carried further); `features` (a last, smallest brush that
+paints the features from the unsimplified picture, uncut by the value families, only where the picture has the most
+fine detail in the most finished part); `contrast` (values spread from the middle, the darkest family darker, the
+lightest lighter). Blind pick against C-051 on the head and the three test pictures.
+
+**3. Why.**
+We don't know whether the gaps Saif named can be closed from the photo, or whether closing them still reads as painted.
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js`; new `runs/c053/`; process page section 4; at 0 all three give C-051's bytes.
+
+**5. Conclusion.**
+- **If** picked on the head and two of three test pictures → the three go on by default.
+- **If** not → render each dial alone (`runs/c053/split/`) and ask which of the three cost it.
+
+**6. If not done.**
+The three gaps the judge named stay open.
+
+**Result (2026-12-12):** the version with all three dials on was picked over C-051 on the head from the full scan, and
+on the portrait and launch pad test pictures; C-051 was picked on earthrise (`runs/c053/blind/`, key opened after the
+answers). **So bolder strokes, crisper features and stronger contrast together bring the face closer to the reference,
+by the judge's eye, and the three go on by default (`bold` 60, `features` 60, `contrast` 50).** At 0 all three give
+C-051's bytes. Fine detail: median 0.634 (portrait 0.659, earthrise 0.692, launch pad 0.634, border at night 0.544,
+Saturn's rings 0.432; C-051's 0.607). Each dial alone on the head is in `runs/c053/split/`, not judged. The features
+brush first took any fine detail as a feature and painted the forehead's wrinkles as a blotch; it now goes only where
+the picture's fine detail is in its top 10 % within the finished part.
+
+The service checks on these defaults (`runs/c053/check.json`): likeness 0.863, 0.11 against a different picture, the
+same bytes twice and in Node and a browser on two pictures, every dial at its ends, 1.5 s median.
+
+**Limits:** one judge. The answer for the three test pictures was "2, 2, 1" on C-051's, C-052's and this card's sheets
+alike; the order was shuffled each time, so it fell on different versions, but a fixed answer by position can't be
+ruled out, so the head pick carries more weight than the small three. No line on what is still missing.
+
+---
+
+## C-052 · Does painting each value family's area as one plane, with light and shadow pushed apart, make the face read like the reference's?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** Saif, 2026-12-12, after C-051: "keep iterating on the face".
+
+**1. Where we are.**
+C-051's value families made the face legible (picked as clearer on 4 of 4), but up close (`runs/c051/c051/
+portrait-head.png`) the face is a patchwork of small patches, each a slightly different mixture; its lit and shadow
+sides barely separate, because the photo is lit nearly from the front; and it is one orange.
+
+**2. What we are doing.**
+Before grouping the values, push each place's value away from the value around it (over 6 % of the picture), as a
+painter strengthens the light; then make each connected area of a value family close to one colour (70 % its mean),
+and cut the per-stroke colour drift; show the head and the three test pictures beside C-051's, blind.
+
+**3. Why.**
+We don't know whether the patchwork and the weak light are what keep the face from reading like the reference, or
+whether the missing thing is colour (the reference's greens, reds and yellows in the skin), which this card doesn't
+touch.
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js` (the families block, the stroke drift); new `runs/c052/`; process page section 4.
+
+**5. Conclusion.**
+- **If** the planes version is picked on the head and on two of three test pictures → planes are part of the look, and
+  the defaults follow.
+- **If** not → the patchwork wasn't the gap; the judge's line decides whether colour is next.
+
+**6. If not done.**
+The face stays a patchwork of near-equal mixtures under a flat front light.
+
+**Result (2026-12-12):** C-051's version was picked over the planes version on all four pairs (the head from the full
+scan, portrait, earthrise, launch pad; `runs/c052/blind/`, key opened after the answers); no line on what is missing.
+**So flattening each value family's area into one plane, with the light pushed apart from the shadow, made the face
+read less like the reference, not more.** By eye, before the pick, I had read the planes version as the closer one;
+the judge's pick went the other way on every pair, which is a reason not to tune on my own reading. Fine detail at
+those settings: median 0.567 (portrait 0.620). The two passes stay as dials, `light` and `planes`, at 0 by default; at 0
+the style gives C-051's bytes exactly. What is missing in the face is now asked, not guessed.
+
+---
+
 ## C-051 · From a sharp source, do a few value families with the darks painted as shapes make the face legible?
 
 **Status:** closed
