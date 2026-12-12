@@ -4,7 +4,8 @@ patternbook's engine as an MCP server. A client (an agent such as Claude) finds 
 draws a scene for a request as SVG or brings a picture, and gets back finished images at the sizes a page needs: one
 style at a time, several very different ones at once, or one craft printed through another (card C-030).
 
-It runs every style in the engine (223: Lumenary's 214 and patternbook's nine crafts) in headless Chromium, which also
+It runs every style in the engine (224: Lumenary's 214, patternbook's nine crafts and its oil-painting style,
+`alla-prima`) in headless Chromium, which also
 reads the scenes and pictures (SVG, PNG, JPEG, WebP, GIF) and writes WebP or PNG.
 
 ## Set up
@@ -29,7 +30,7 @@ or with one command: `claude mcp add patternbook -- node <path to>/service/mcp.m
 | Tool | What it does |
 |---|---|
 | `find_styles` | search the styles by meaning (what they look like, the craft, its history), or list a section |
-| `describe_style` | a style's dials and what is written about its craft |
+| `describe_style` | a style's dials and what is written about its craft (for patternbook's own styles, from the process page that names them) |
 | `search_knowledge` | search the atlas, the process pages and the style models: what a craft is, where it comes from, its colours and motifs |
 | `render` | a source (`{ svg }`, `{ image_path }` or `{ handle }`) through one style at a size; saves it, returns a preview and a handle. Style `source` shows the source itself |
 | `explore` | the same source through several very different styles at once (from many sections, the most different of a larger trial), as a contact sheet with a handle each; `sections`, `exclude`, `seed`, and `min_likeness` (0.3 keeps the scene recognisable) narrow it |

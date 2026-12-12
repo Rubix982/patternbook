@@ -15,7 +15,7 @@ status: modelled
 
 # Oil painting
 
-Sections 1 to 7 and 9 written in C-046 to C-055 (2026-12-12), for direct painting (alla prima) only. Layered painting, with an
+Sections 1 to 7 and 9 written in C-046 to C-057 (2026-12-12), for direct painting (alla prima) only. Layered painting, with an
 underpainting left to dry and glazes over it, is not written yet. Every claim about the process cites a source in
 section 9; where a step is reasoned here rather than read in a source, it says "derived here".
 
@@ -166,7 +166,19 @@ $1 + 0.5\,c$, darkens the darkest family to $0.78 - 0.18\,c$ of its value and li
 three answer the gaps Saif named in C-051's face ("Bolder brushstrokes, Crisper features, Stronger contrast") and were
 picked together over C-051 on the head and two of three test pictures; derived here.
 
-**Passes kept as dials, off by default.** *Light and planes* (C-052): `light` pushes each value away from the value
+**Several centres, and shapes kept (C-056, on by default).** `centres` adds up to two more centres of interest, the
+strongest peaks of fine detail (brightness against its 3 px blur, averaged over 6 % of the picture) at least 22 % of
+the picture apart and at least half as strong, each carried over 0.6 of the first one's reach. `shapes` keeps a place's
+value where it stands out from what is around it ($L' = c_g + \kappa_s (L - c_g)$ with
+$\kappa_s = 0.3 + 0.7\,s\,S(0.06, 0.16, |L - \bar L_{6}|)$ instead of 0.3), stops a stroke where the value jumps by more
+than 0.1 as well as at its family's edge, and mixes each stroke from the pixels of its own shape within 0.45 of its
+width. Asked for by Saif's line that the portrait cut off "the airplane model in hand"; the rocket came back only with
+all three, and was picked on the portrait. Derived here.
+
+**Passes kept as dials, off by default.** *Ground and lay-in* (C-057): `ground` "picture" moves the ground from sienna
+toward the colour of the picture's darks as the picture gets darker, and `layin` lays the simplified picture's local
+colour on thinly before the first brush; they took the brown off the dark pictures and lost on all four. *Light and
+planes* (C-052): `light` pushes each value away from the value
 around it before the families are grouped, and `planes` makes each connected area of a family close to its mean colour;
 together they lost 4 of 4 to C-051. *Highlights* (`highlights`, C-054): wide, dry, near-white strokes along the form on
 the brightest ridges of the finished part, after the impasto on the lights in the sources [ng-glossary "Impasto";
@@ -196,10 +208,10 @@ relief-shading, specular-highlight).
 `brush` (the biggest brush), `finish` (how far from the centre of interest the painting is carried), `detail` (how
 readily the small brushes go in), `temperature` (warm lights, cool shadows), `colour` (how far the colour is pushed),
 `sharp` (hard edges: how far the picture is simplified into flat shapes, and how opaque the paint is), `families`
-(value families, 4; 0 for none), `bold` (60), `features` (crisp features, 60), `contrast` (50), `highlights`,
-`light` and `planes` (0), `edges` (how much loose colour where the painting stops), `broken` (colour in the
-painting, default 0), `lines` (details in dark strokes, default 0), `ground` (burnt sienna, raw umber, red oxide, grey,
-or white and untoned), `relief` (thickness of paint, 20), `seed`.
+(value families, 4; 0 for none), `centres` (3), `shapes` (70), `bold` (60), `features` (crisp features, 60), `contrast` (50), `highlights`,
+`light` and `planes` (0), `edges` (how much loose colour where the painting stops), `layin` (0), `broken` (colour in the
+painting, default 0), `lines` (details in dark strokes, default 0), `ground` (burnt sienna, the default; toned for the picture;
+raw umber, red oxide, grey, or white and untoned), `relief` (thickness of paint, 20), `seed`.
 
 ## 6. Variants
 

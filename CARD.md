@@ -14,6 +14,104 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-057 · Do a ground toned for the picture and a thin lay-in of local colour take away the brown splotches?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** T-066; Saif on C-054's earthrise: "too many brown splotches around the earth".
+
+**1. Where we are.**
+On the earthrise two kinds of brown show: wide areas of bare sienna ground in the corners, against a black sky; and
+flecks of ground at the Earth's rim, inside it and in bands across the moon, where strokes clipped to their shapes
+leave gaps. Saif liked the ragged brown border on the launch pad (C-046).
+
+**2. What we are doing.**
+Two changes, as dials: `ground` gains "picture" (the default): the ground is sienna on a picture of middle value and
+moves toward the colour of the picture's own darks as the picture gets darker (all the way below a median lightness of
+0.18, none above 0.42); and `layin` lays the simplified picture's local colour on thinly before the first brush, where
+the painting will be carried, so gaps inside the painting show that colour, not the ground. Blind pick against C-056 on
+the earthrise, the night picture, the portrait and the launch pad.
+
+**3. Why.**
+We don't know whether the splotches are the ground's colour, its gaps, or both, or whether fixing them costs the
+ragged border Saif liked.
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js`; new `runs/c057/`; process page sections 1 (the lay-in, sourced) and 4; T-066.
+
+**5. Conclusion.**
+- **If** picked on the earthrise and the night picture, and not lost on the launch pad → both on by default; T-066
+  answered.
+- **If** picked on the dark pictures but lost on the launch pad → the ground stays fixed on light pictures.
+- **If** not picked on the dark pictures → the splotches are something else; the judge's line says what.
+
+**6. If not done.**
+Every dark picture comes out with brown patches round its subject.
+
+**Result (2026-12-12):** C-056's version was picked on all four: earthrise, the night picture, the portrait and the
+launch pad (`runs/c057/blind/`, key opened after the answers; no line given). **So taking the brown away, by a ground
+toned dark for dark pictures and a thin lay-in of local colour under the strokes, made every picture the judge would
+rather not have, the dark ones included.** The brown Saif named on C-054's earthrise did not stand against C-056's
+version, which he had already picked over C-053's on that picture. Both stay as dials, `ground` "picture" and `layin`,
+off by default (`ground` sienna, `layin` 0, which give C-056's bytes). Fine detail with them on: median 0.688.
+
+**Limits:** one judge; with no line, whether the dark ground read as dull, the lay-in as flat, or both, is not known.
+
+---
+
+## C-056 · Does carrying the painting out from several centres of interest keep the model rocket in the portrait?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** T-065; Saif's line on C-054's portrait, in both versions: "both are cutting off the airplane model in hand".
+
+**1. Where we are.**
+The finish falls off from one centre of interest, the middle of the picture's detail drawn halfway to the frame's
+centre. In the portrait that centre is the man; at the model rocket only the biggest brushes go, their colour averaged
+over more than the rocket's width, so its white turns to grey and only a sliver of it is left.
+
+**2. What we are doing.**
+Find up to three centres of interest, the strongest peaks of fine detail (brightness against its 3 px blur, averaged
+over 6 % of the picture) at least 22 % of the picture apart and at least half as strong as the first, and carry the
+painting out from each, the others over 0.6 of the first one's reach; blind pick against C-053's defaults on the portrait,
+earthrise and launch pad.
+
+**3. Why.**
+We don't know whether the rocket is lost for want of finish there, or for some other reason (the families, the clipping).
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js` (the finish field; a `centres` dial, at 1 C-053's bytes); new `runs/c056/`; T-065.
+
+**5. Conclusion.**
+- **If** the rocket comes back whole and the version is picked on the portrait → `centres` on by default; T-065 answered.
+- **If** the rocket comes back but the pick goes the other way → the second centre costs the painting its focus; the
+  judge's line says how.
+- **If** the rocket doesn't come back → finish was not the cause; find what is.
+
+**6. If not done.**
+Any picture whose subject is off-centre loses it.
+
+**Result (2026-12-12):** picked over C-053's defaults on the portrait, earthrise and launch pad; C-053's was picked on the
+head from the full scan (`runs/c056/blind/`, key opened after the answers; no line given). **The model rocket comes back
+whole, and the version that keeps it is the one picked on the portrait.** Finish alone did not bring it back: with
+three centres (the second lands at the hand and the rocket's base, the third on the flag's emblem) the rocket stayed a
+sliver. Two more causes were found by reading the values at the rocket: the value families pulled the white rocket
+toward the light wall's value, and a stroke clipped to the rocket's shape still took its colour from the picture
+blurred across the rocket's edge, so it painted grey inside the rocket's outline. `shapes` now keeps a place's value
+where it stands out from what is around it (by 0.06 to 0.16 over 6 px), stops strokes where the value jumps by more
+than 0.1 as well as at family edges, and mixes each stroke from the pixels of its own shape. Defaults: `centres` 3,
+`shapes` 70; at `centres` 1 and `shapes` 0 the style gives C-053's bytes. Fine detail: median 0.715 (portrait 0.715,
+earthrise 0.777, launch pad 0.715, border at night 0.586, Saturn's rings 0.466; C-053's 0.634).
+
+The service checks on these defaults (`runs/c056/check.json`): likeness 0.911 (0.845 to 0.976), 0.166 against a
+different picture, the same bytes twice and in Node and a browser on two pictures, every dial (the new `centres`,
+`shapes`, `layin` and the ground's "picture" option included) renders at its ends, 1.6 s median at 600 px.
+
+**Limits:** one judge; the head, the one pair where the face is the whole picture, went the other way, with no line on
+why.
+
+---
+
 ## C-055 · Do highlights one value step above the lit plane, kept off the features, give the face its lights without splotches?
 
 **Status:** closed

@@ -710,7 +710,7 @@ colour variety and lost the blind pick together with T-063's lines; the pass is 
 
 ### T-065 · Can alla-prima's centre of interest reach everything that matters in a picture, not only its densest detail?
 
-**Status:** open
+**Status:** answered
 **Parent:** C-054
 **Opened:** 2026-12-12
 **Question:** In the portrait the finish falls off before the model rocket in the man's hand, and Saif's line on both
@@ -719,11 +719,13 @@ detail drawn halfway to the frame's centre, one point with a round falloff. A pa
 object that matters. A finish field built from several centres (the strongest detail clusters, or a saliency or
 subject model such as the engine's u2netp) would reach the rocket; check that the edge stays ragged and that the blind
 pick holds.
-**Answer:** —
+**Answer (C-056):** several centres were needed but not enough: the rocket also needed the value families to keep
+shapes that stand out, and each stroke mixed from its own shape. With all three it comes back whole and was picked on
+the portrait. Closed.
 
 ### T-066 · Should the unfinished edge on a dark picture show the toned ground, or a ground that suits the picture?
 
-**Status:** open
+**Status:** answered
 **Parent:** C-054
 **Opened:** 2026-12-12
 **Question:** On the earthrise, the burnt-sienna ground showing through the black sky reads as "too many brown
@@ -731,4 +733,5 @@ splotches around the earth". The ground is one fixed colour whatever the picture
 picture (Rembrandt's brownish grounds, Poussin's reddish [ng-glossary "Ground"]); a dark picture might take a dark or
 cool ground, or be carried further so less of the ground shows. Compare the ground chosen from the picture's darks
 against the fixed one, blind, on the earthrise and the night picture.
-**Answer:** —
+**Answer (C-057):** a ground toned dark for dark pictures, with a thin lay-in of local colour, lost on all four pictures
+to C-056's sienna ground, the dark ones included; next to C-056 the brown is not the fault. Both are dials, off. Closed.

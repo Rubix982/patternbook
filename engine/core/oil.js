@@ -69,7 +69,7 @@ export function canvas(W, H, { ground = [0.6, 0.42, 0.28], strength = 1, thread 
 //   body       how thick the paint is, for the relief
 //   pickup     how strongly the brush takes up the wet paint it passes over
 //   bend       a slight arc, as a fraction of the width
-//   mask, maskValue, maskTol   (C-050) clip the stroke to its shape: paint goes only where mask is within maskTol of
+//   mask, maskValue, maskTol   (C-050; and mask2, mask2Value, mask2Tol, C-056) clip the stroke to its shape: paint goes only where mask is within maskTol of
 //              maskValue, so a stroke stops at the edge of the shape it belongs to, the way a painter cuts one shape
 //              against the next
 export function stroke(cv, s) {
@@ -111,7 +111,8 @@ export function stroke(cv, s) {
     const edge = smooth(side + 0.8, side - 0.8, au) * smooth(start - 0.8, start + 0.8, t) * smooth(end + 0.8, end - 0.8, t);
     if (edge <= 0) continue;
     const p = y * W + x;
-    const cut = s.mask ? smooth(s.maskTol + 0.025, s.maskTol - 0.01, Math.abs(s.mask[p] - s.maskValue)) : 1;
+    const cut = (s.mask ? smooth(s.maskTol + 0.025, s.maskTol - 0.01, Math.abs(s.mask[p] - s.maskValue)) : 1)
+      * (s.mask2 ? smooth(s.mask2Tol + 0.025, s.mask2Tol - 0.01, Math.abs(s.mask2[p] - s.mask2Value)) : 1);
     if (cut <= 0) continue;
     const q = load * Math.exp(-Math.max(0, t) / reach);                   // paint left on the brush
     const br = 1 + 0.25 * noise1(ub, seed + 14);                          // this clump's share of the paint

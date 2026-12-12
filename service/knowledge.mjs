@@ -1,6 +1,7 @@
 // service/knowledge.mjs
 // What the service knows, searchable by words: the atlas (atlas/*.md), the process pages and primitives
-// (processes/*.md), each style's model (processes/models/*.json: why it looks as it does, how it is made, history),
+// (processes/*.md), each style's model (processes/models/*.json: why it looks as it does, how it is made, history; for
+// patternbook's own styles, the process page that names them),
 // and the engine's own notes (engine/README.md). Split at headings into passages and ranked by the words they share
 // with a query (BM25), so a client can ground a choice of craft in what is written about it.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -35,6 +36,23 @@ export function buildIndex() {
     const text = [m.why, ...(m.how || []), m.history, ...(m.paragraphs || []), ...(m.uses || []), ...(m.terms || []).map((t) => t.join(': ')), m.facts && Object.values(m.facts).join('. ')].filter(Boolean).join('\n');
     models[id] = { process: m.process_name, physical: m.physical, text };
     docs.push({ file: relative(root, join(md, f)), heading: `${m.name} (style ${id})`, text });
+  }
+  // patternbook's own styles: a process page names each one it models (`{by: patternbook, treatment: <id>}` in its front
+  // matter), and its sections on the process, its constraints and its imperfections are what is known about that style
+  for (const f of readdirSync(join(root, 'processes')).filter((f) => f.endsWith('.md') && !f.startsWith('_'))) {
+    const page = readFileSync(join(root, 'processes', f), 'utf8'), front = (page.match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
+    const ids = [...front.matchAll(/\{by: patternbook, (?:treatment|generator): ([a-z0-9-]+)\}/g)].map((m) => m[1]);
+    if (!ids.length) continue;
+    const name = (front.match(/^name: (.*)$/m) || [])[1] || f.replace('.md', '');
+    const parts = passagesOf(join(root, 'processes', f), page).filter((p) => /^[123]\. /.test(p.heading));
+    if (!parts.length) continue;
+    const text = parts.map((p) => `${p.heading}\n${p.text}`).join('\n\n');
+    for (const id of ids) {
+      if (models[id]) continue;
+      models[id] = { process: name, physical: true, text, page: relative(root, join(root, 'processes', f)) };
+      const title = id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+      docs.push({ file: relative(root, join(root, 'processes', f)), heading: `${title} (style ${id})`, text });
+    }
   }
   return { docs: rank(docs), models };
 }

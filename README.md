@@ -87,13 +87,14 @@ Or clone the repo and open the same files from disk: `treatments/studio.html`, `
 
 ![Four NASA pictures, and the same four through the alla-prima style](docs/images/alla-prima.jpg)
 
-*`alla-prima`, patternbook's own oil-painting style (C-046 to C-053), on three test pictures and a head cropped from
+*`alla-prima`, patternbook's own oil-painting style (C-046 to C-057), on three test pictures and a head cropped from
 NASA's full-resolution scan. Every step is a step of direct oil painting, written up with its sources in
 `processes/oil-painting.md`: a toned canvas, the picture seen as a few value families with hard edges, flat one-mixture
 strokes from the biggest brush to the smallest, each cut to its shape, and loose colour where the painting stops. In
 blind picks it beat the engine's two other oil styles on 3 of 3 pictures; grouping its values into families made the
 face legible (picked as clearer on 4 of 4), and bolder strokes, crisp features and stronger contrast brought it closer
-to the reference portrait Saif gave (picked on the head and 2 of 3 pictures). Run it with `node engine/cli.mjs alla-prima photo.png --out painted.png`.*
+to the reference portrait Saif gave (picked on the head and 2 of 3 pictures); carrying the painting from several
+centres of interest, and keeping shapes that stand out, kept the model rocket whole (picked on 3 of 4). Run it with `node engine/cli.mjs alla-prima photo.png --out painted.png`, or through the MCP server (`service/`).*
 
 The two subject-aware Lumenary treatments (Type Behind, Split Treatment) load a model, so from disk they
 need a local web server (`python3 -m http.server` from the repo root). They haven't been confirmed to

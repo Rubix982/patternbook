@@ -131,10 +131,13 @@ export function treat(pic, p) {
       for (let i = 0; i < N; i += 2) { const g = nearestF(Lf[i]); sum[g] += Lf[i]; cnt[g]++; }
       centres = centres.map((c, g) => (cnt[g] ? sum[g] / cnt[g] : c)).sort((x, y) => x - y);
     }
-    const out = new Float32Array(N * 3), fam = new Int32Array(N);
+    const out = new Float32Array(N * 3), fam = new Int32Array(N), keepShapes = p.shapes / 100;
+    // (C-056) a place that stands out from what is around it, the rocket against the wall, an eye against the cheek,
+    // keeps its difference in value; only gentle shading is pulled toward its family's value
+    const aroundL = keepShapes > 0 ? blur(Lf, W, H, 1, 6 * k) : null;
     for (let i = 0; i < N; i++) {
-      const con = p.contrast / 100;
-      const g = nearestF(Lf[i]), L = Math.min(0.97, (centres[g] + 0.3 * (Lf[i] - centres[g])) * (g === 0 ? 0.78 - 0.18 * con : g === nf - 1 ? 1 + 0.08 * con : 1));
+      const con = p.contrast / 100, keep = keepShapes > 0 ? 0.3 + 0.7 * keepShapes * smooth(0.06, 0.16, Math.abs(Lf[i] - aroundL[i])) : 0.3;
+      const g = nearestF(Lf[i]), L = Math.min(0.97, (centres[g] + keep * (Lf[i] - centres[g])) * (g === 0 ? 0.78 - 0.18 * con : g === nf - 1 ? 1 + 0.08 * con : 1));
       const c = srgb(L, Lab3[i * 3 + 1], Lab3[i * 3 + 2]);
       out[i * 3] = c[0]; out[i * 3 + 1] = c[1]; out[i * 3 + 2] = c[2];
       fam[i] = g;
@@ -152,6 +155,9 @@ export function treat(pic, p) {
     flat = out;
   } else for (let i = 0; i < N; i++) step[i] = Math.round(oklab(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2])[0] * STEPS) / STEPS;
   const stepTol = p.families >= 2 ? 0.5 / (Math.round(p.families) - 1) : 0.5 / STEPS;
+  // (C-056) with shapes kept, a stroke also stops where the value jumps, not only at its family's edge
+  let flatL = null;
+  if (p.shapes > 0) { flatL = new Float32Array(N); for (let i = 0; i < N; i++) flatL[i] = oklab(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2])[0]; }
 
   // Where the painting is carried furthest: the centre of interest, where the picture has most detail, drawn toward
   // the middle of the frame; the finish falls off from it, raggedly.
@@ -160,13 +166,54 @@ export function treat(pic, p) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = Math.abs(Lb[y * W + x] - Lb2[y * W + x]); cx += e * x; cy += e * y; cw += e; }
   cx = 0.5 * (cw ? cx / cw : W / 2) + 0.5 * W / 2; cy = 0.5 * (cw ? cy / cw : H / 2) + 0.5 * H * 0.45;
   const reachF = 0.35 + 0.8 * (p.finish / 100), F = new Float32Array(N);
+  // Other centres of interest (C-056): a painter carries the painting to every object that matters, not only the
+  // densest one. The strongest peaks of fine detail, well apart from each other and from the first centre and at least
+  // half as strong as the strongest, each carried over 0.6 of the first one's reach.
+  const others = [];
+  if (p.centres > 1) {
+    const Lb3 = blur(Lum, W, H, 1, 3 * k), D = new Float32Array(N);
+    for (let i = 0; i < N; i++) D[i] = Math.abs(Lum[i] - Lb3[i]);
+    const I = blur(D, W, H, 1, 0.06 * S);
+    let top = 0; for (let i = 0; i < N; i++) if (I[i] > top) top = I[i];
+    const sep = 0.22 * S, taken = [[cx, cy]];
+    for (let n = 1; n < Math.round(p.centres); n++) {
+      let best = -1, bi = -1;
+      for (let i = 0; i < N; i++) {
+        if (I[i] <= best) continue;
+        const x = i % W, y = (i / W) | 0;
+        if (taken.every(([tx, ty]) => Math.hypot(x - tx, y - ty) >= sep)) { best = I[i]; bi = i; }
+      }
+      if (bi < 0 || best < 0.5 * top) break;
+      const c = [bi % W, (bi / W) | 0]; taken.push(c); others.push(c);
+    }
+  }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const r = Math.hypot((x - cx) / (0.5 * W), (y - cy) / (0.5 * H)) / Math.SQRT2;
-    F[y * W + x] = clamp(1 - (r / reachF) ** 2 + 0.22 * noise2(x / (0.16 * S), y / (0.16 * S), p.seed + 41) + 0.06 * noise2(x / (0.04 * S), y / (0.04 * S), p.seed + 42));
+    let base = 1 - (r / reachF) ** 2;
+    for (const [ox, oy] of others) {
+      const ro = Math.hypot((x - ox) / (0.5 * W), (y - oy) / (0.5 * H)) / Math.SQRT2;
+      base = Math.max(base, 1 - (ro / (0.6 * reachF)) ** 2);
+    }
+    F[y * W + x] = clamp(base + 0.22 * noise2(x / (0.16 * S), y / (0.16 * S), p.seed + 41) + 0.06 * noise2(x / (0.04 * S), y / (0.04 * S), p.seed + 42));
   }
 
   // 1. The toned canvas.
-  const cv = canvas(W, H, { ground: GROUNDS[p.ground] || GROUNDS.sienna, strength: p.ground === 'white' ? 0 : 1, thread: 2.6 * k, seed: p.seed });
+  // (C-057) 'picture': a painter tones the canvas for the picture. On a picture of middle value the ground is sienna; as
+  // the picture gets darker it moves toward the colour of the picture's own darks, so an unfinished edge on a dark
+  // picture reads as a dark ground, not as brown patches.
+  let groundColour = GROUNDS[p.ground] || GROUNDS.sienna;
+  if (p.ground === 'picture') {
+    const sortedL = Float32Array.from(Lum).sort(), medianL = sortedL[N >> 1], cut = sortedL[Math.floor(0.4 * N)];
+    const t = smooth(0.42, 0.18, medianL), dark = [0, 0, 0];
+    let nd = 0;
+    for (let i = 0; i < N; i++) if (Lum[i] <= cut) { dark[0] += seen[i * 3]; dark[1] += seen[i * 3 + 1]; dark[2] += seen[i * 3 + 2]; nd++; }
+    const priming = [0.94, 0.92, 0.87];
+    groundColour = GROUNDS.sienna.map((g, c) => {
+      const target = priming[c] * g * (1 - t) + (nd ? dark[c] / nd : 0.1) * t;
+      return Math.max(0.02, Math.min(1, target / priming[c]));
+    });
+  }
+  const cv = canvas(W, H, { ground: groundColour, strength: p.ground === 'white' ? 0 : 1, thread: 2.6 * k, seed: p.seed });
   // 2. The drawing, in thinned dark paint with a small brush, a little beyond where the paint will go, and the darks
   //    rubbed in transparently over it.
   const D1 = blur(Lum, W, H, 1, 1.4 * k), D2 = blur(Lum, W, H, 1, 2.6 * k), draw = new Float32Array(N), rub = new Float32Array(N);
@@ -178,6 +225,18 @@ export function treat(pic, p) {
   }
   stain(cv, rub, DRAWING);
   stain(cv, draw, DRAWING);
+  // (C-057) the lay-in: the picture's local colour laid on thinly before the first brush, where the painting will be
+  // carried, as direct painters begin in thinned paint [bas-sargent; tate-papers-39], so a gap left between later
+  // strokes shows that colour and not the ground
+  if (p.layin > 0) {
+    const lay = blur(flat, W, H, 3, 0.3 * p.brush * k), li0 = p.layin / 100;
+    for (let i = 0; i < N; i++) {
+      const a = 0.85 * li0 * smooth(-0.05, 0.25, F[i]);
+      if (a <= 0) continue;
+      for (let c = 0; c < 3; c++) cv.rgb[i * 3 + c] = cv.rgb[i * 3 + c] * (1 - a) + lay[i * 3 + c] * a;
+      cv.paint[i] += 0.1 * a;
+    }
+  }
 
   // 3. The painting: biggest flat brush to smallest. Lean and thin first, fat and thick last. The last brush is a small
   //    one laid with a light touch, so it puts paint on top instead of lifting what is under it (C-047).
@@ -247,7 +306,19 @@ export function treat(pic, p) {
       const vx = strong * Math.cos(2 * along) + (1 - strong) * Math.cos(2 * handA), vy = strong * Math.sin(2 * along) + (1 - strong) * Math.sin(2 * handA);
       const ang = 0.5 * Math.atan2(vy, vx) + (rand() - 0.5) * 0.25;
       // one mixture for the stroke: what is seen under the brush, a little off each time it is mixed
-      const c0 = [ref[i0 * 3], ref[i0 * 3 + 1], ref[i0 * 3 + 2]];
+      let c0 = [ref[i0 * 3], ref[i0 * 3 + 1], ref[i0 * 3 + 2]];
+      // (C-056) with shapes kept, the mixture is the colour of the shape being painted: the mean of the simplified
+      // picture over the pixels near the stroke that belong to its own shape, not a blur across the shape's edge
+      if (flatL && !isFeat) {
+        const R = Math.max(1, Math.round(0.45 * w)), xi = i0 % W, yi = (i0 / W) | 0, acc = [0, 0, 0];
+        let nn = 0;
+        for (let y = Math.max(0, yi - R); y <= Math.min(H - 1, yi + R); y++) for (let x = Math.max(0, xi - R); x <= Math.min(W - 1, xi + R); x++) {
+          const q = y * W + x;
+          if (step[q] !== step[i0] || Math.abs(flatL[q] - flatL[i0]) > 0.1) continue;
+          acc[0] += flat[q * 3]; acc[1] += flat[q * 3 + 1]; acc[2] += flat[q * 3 + 2]; nn++;
+        }
+        if (nn) c0 = acc.map((v) => v / nn);
+      }
       const [L, A, Bb] = oklab(...c0);
       // (a big brush is mixed from a big pile and drifts more; small strokes are picked from the same mixture)
       const drift = isFeat ? 0 : (1 - 0.45 * Math.min(li, 3) / 3) * (1 - 0.7 * p.planes / 100);
@@ -266,7 +337,8 @@ export function treat(pic, p) {
       const fromBack = rand() < 0.5, sx = fromBack ? x0 - ca * back : x0 + ca * fwd, sy = fromBack ? y0 - sa * back : y0 + sa * fwd;
       const angle = fromBack ? ang : ang + Math.PI;
       const lc = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2];
-      const cut = !isFeat && (sharpness > 0 || p.families >= 2) ? { mask: step, maskValue: step[i0], maskTol: stepTol } : {};
+      const cut = !isFeat && (sharpness > 0 || p.families >= 2) ? { mask: step, maskValue: step[i0], maskTol: stepTol,
+        ...(flatL ? { mask2: flatL, mask2Value: flatL[i0], mask2Tol: 0.1 } : {}) } : {};
       stroke(cv, { ...cut, x0: sx, y0: sy, angle, length: len, width: w * (0.85 + 0.3 * rand()), colour, streak, streakAmount: (0.35 + 0.25 * Math.min(li, 3) / 3) * (1 - 0.5 * sharpness),
         load: load[li] * (0.9 + 0.25 * rand()), reach: 1.1 + 0.4 * rand(), opacity: opacity[li],
         body: body[li] * (0.45 + 0.9 * lc), pickup: pickup[li], bend: (rand() - 0.5) * 0.3, seed: Math.floor(rand() * 1e9) });
@@ -539,6 +611,8 @@ export default pictureStyle({
   params: [
     { key: 'brush', label: 'Biggest brush', type: 'range', min: 12, max: 70, step: 1, default: 36 },
     { key: 'finish', label: 'How far it is carried', type: 'range', min: 0, max: 100, step: 1, default: 55 },
+    { key: 'shapes', label: 'Keep shapes that stand out', type: 'range', min: 0, max: 100, step: 1, default: 70 },
+    { key: 'centres', label: 'Centres of interest', type: 'range', min: 1, max: 3, step: 1, default: 3 },
     { key: 'detail', label: 'Small brushes', type: 'range', min: 0, max: 100, step: 1, default: 55 },
     { key: 'temperature', label: 'Warm lights, cool shadows', type: 'range', min: 0, max: 100, step: 1, default: 60 },
     { key: 'colour', label: 'Push the colour', type: 'range', min: 0, max: 100, step: 1, default: 40 },
@@ -553,7 +627,8 @@ export default pictureStyle({
     { key: 'lines', label: 'Details drawn in dark strokes', type: 'range', min: 0, max: 100, step: 1, default: 0 },
     { key: 'broken', label: 'Colour in the painting', type: 'range', min: 0, max: 100, step: 1, default: 0 },
     { key: 'edges', label: 'Colour at the edges', type: 'range', min: 0, max: 100, step: 1, default: 50 },
-    { key: 'ground', label: 'Ground', type: 'select', default: 'sienna', options: [['sienna', 'Burnt sienna'], ['umber', 'Raw umber'], ['oxide', 'Red oxide'], ['grey', 'Grey'], ['white', 'White, untoned']] },
+    { key: 'layin', label: 'Thin lay-in of local colour', type: 'range', min: 0, max: 100, step: 1, default: 0 },
+    { key: 'ground', label: 'Ground', type: 'select', default: 'sienna', options: [['picture', 'Toned for the picture'], ['sienna', 'Burnt sienna'], ['umber', 'Raw umber'], ['oxide', 'Red oxide'], ['grey', 'Grey'], ['white', 'White, untoned']] },
     { key: 'relief', label: 'Thickness of paint', type: 'range', min: 0, max: 100, step: 1, default: 20 },
     { key: 'seed', label: 'Paint it again', type: 'shuffle', default: 3 },
   ],

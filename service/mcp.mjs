@@ -8,12 +8,15 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Renderer, PRESETS } from './renderer.mjs';
 import { buildIndex, search, snippet } from './knowledge.mjs';
 
 const renderer = new Renderer(), knowledge = buildIndex();
+// how many styles the engine has, counted as engine/build.mjs bundles them, so the text below doesn't go stale
+const COUNT = readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'engine', 'styles')).filter((f) => f.endsWith('.js') && f !== 'index.js').length;
 let STYLES = null;
 const styles = async () => (STYLES ||= await renderer.styles());
 const OUT = resolve(process.env.PATTERNBOOK_OUT || 'patternbook-out');
@@ -86,8 +89,9 @@ const Size = {
 const checkSource = (s) => { if (!s || [s.svg, s.image_path, s.handle].filter(Boolean).length !== 1) throw new Error('Give exactly one of source.svg, source.image_path or source.handle.'); return s; };
 
 const server = new McpServer({ name: 'patternbook', version: '1.0.0' }, {
-  instructions: 'Images from patternbook\'s engine: 223 styles, from printmaking and painting to the subcontinent\'s crafts ' +
-    '(kantha, ajrak, shisha, kashi tiles, parchin kari, jali, jamdani, phulkari, aari). Workflow: read the request; ' +
+  instructions: `Images from patternbook's engine: ${COUNT} styles, from printmaking and painting to the subcontinent's crafts ` +
+    '(kantha, ajrak, shisha, kashi tiles, parchin kari, jali, jamdani, phulkari, aari) and a direct oil painting ' +
+    '(alla-prima: a toned canvas, flat planes in a few value families, bold strokes, crisp features). Workflow: read the request; ' +
     'search_knowledge and find_styles for crafts that fit its meaning; draw a scene for it as SVG (simple shapes and ' +
     'strong tones read best through crafts) or use a picture; explore to see several very different results; render or ' +
     'chain the one you want at the size needed (cover 1100x770 for a post).',
@@ -95,13 +99,13 @@ const server = new McpServer({ name: 'patternbook', version: '1.0.0' }, {
 
 server.registerTool('find_styles', {
   title: 'Find styles',
-  description: 'Search the 223 styles by meaning (what they are, how the craft is made, its history), or list a section. Returns id, name, section, what it does, and where it runs.',
+  description: `Search the ${COUNT} styles by meaning (what they are, how the craft is made, its history), or list a section. Returns id, name, section, what it does, and where it runs.`,
   inputSchema: { query: z.string().optional().describe('Words about the look, craft, mood or subject.'), section: z.string().optional().describe('A section letter (A to N, or P for patternbook\'s crafts) or id.'), limit: z.number().optional() },
 }, async ({ query, section, limit }) => {
   const all = await styles(), n = Math.min(60, limit || 12);
   let list = all.filter((s) => !section || s.section.letter === section.toUpperCase() || s.section.id === section);
   if (query) {
-    const hits = search(knowledge.docs, query, 400, (d) => d.file.startsWith('processes/models/') || d.file === 'engine/README.md');
+    const hits = search(knowledge.docs, query, 400, (d) => d.file.startsWith('processes/models/') || d.file === 'engine/README.md' || /\(style [a-z0-9-]+\)$/.test(d.heading));
     const score = new Map();
     for (const h of hits) { const id = (h.heading.match(/\(style ([a-z0-9-]+)\)/) || [])[1]; if (id && !score.has(id)) score.set(id, h.score); }
     const q = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
@@ -119,7 +123,7 @@ server.registerTool('describe_style', {
   const s = await styleOf(id), m = knowledge.models[id];
   return { content: [text({ id: s.id, name: s.name, section: s.section, about: s.blurb, kind: s.kind,
     dials: (s.params || []).map((p) => ({ key: p.key, label: p.label, type: p.type, ...(p.type === 'range' ? { min: p.min, max: p.max } : {}), ...(p.type === 'select' ? { options: p.options.map((o) => (Array.isArray(o) ? o[0] : o)) } : {}), default: p.default })),
-    ...(m ? { process: m.process, craft: snippet(m.text, '', 1200) } : {}) })] };
+    ...(m ? { process: m.process, craft: snippet(m.text, '', 1200), ...(m.page ? { page: m.page } : {}) } : {}) })] };
 });
 
 server.registerTool('search_knowledge', {
