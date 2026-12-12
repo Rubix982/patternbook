@@ -677,3 +677,33 @@ AI-made than the default in a blind pick, and lost "which would you rather watch
 the direction without another blind test (2026-12-09): smooth minimum-jerk moves, and the treatments on the pictures
 (`video/lib/ink.js`, example in `video/examples/bending-spoons/`). The other looks (split-flap, oscilloscope, chess
 board, X-ray) are still to do.
+
+### T-063 · Can alla-prima draw sharp contours and leave sketch lines on top, where the painting is muddy now?
+
+**Status:** answered
+**Parent:** C-047
+**Opened:** 2026-12-12
+**Question:** C-047's judge found the face and the figure's outline "still muddy, as contrast to some sharp contours
+and sketching in Disco Elysium". The drawing is laid first and painted over (`engine/styles/alla-prima.js` step 2). A
+painter can restate the drawing at the end with a small brush in dark paint, so some contours are hard and some lines
+of the drawing stay visible across the painted parts. Measure: the detail score (`runs/c046/detail.py`) and a blind
+pick against C-047's defaults. Needs a source on restating the drawing before it goes in the process page.
+**Answer (partial, C-048):** contours traced along the strongest edges and drawn with a round brush lost a blind pick
+to C-047's defaults on 3 of 3, together with T-064's colour; the judge gave no lines, so which of the two cost it is
+not known. The pass is the `lines` dial, default 0.
+**Answer (C-049 to C-051):** lines on top don't give this look. Dark accents as brush strokes in the creases and on the
+shadow side of edges (C-049) put the features where the photo has them but read as "dark pencil lines" (C-050); the
+face became legible only when the darks were painted as shapes, by grouping the values into four families (C-051,
+picked 4 of 4). `lines` stays as a dial at 0. Closed.
+
+### T-064 · Should the loose colour go into the painting too, not only its edge?
+
+**Status:** open
+**Parent:** C-047
+**Opened:** 2026-12-12
+**Question:** C-047's judge said the colour strokes are "a bit shy and only staying at the edges". Strokes of pushed
+colour across the painted area (broken colour in the planes, not only in the margin) would answer it; the risk is
+that the style moves toward Van Gogh, which the same judge already saw in the launch pad ("now we are kind of entering
+the vincent van gogh kind of art"). Ask whether that was praise or a warning before building. Saif, 2026-12-12: it was praise.
+**Answer (partial, C-048):** strokes of pushed colour at the seen value, inside the planes, nearly doubled the local
+colour variety and lost the blind pick together with T-063's lines; the pass is the `broken` dial, default 0.

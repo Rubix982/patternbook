@@ -1,0 +1,17 @@
+{
+ "portrait": {
+  "1": "impressionist",
+  "2": "alla-prima",
+  "3": "oil-impasto"
+ },
+ "earthrise": {
+  "1": "oil-impasto",
+  "2": "impressionist",
+  "3": "alla-prima"
+ },
+ "launch-pad": {
+  "1": "alla-prima",
+  "2": "oil-impasto",
+  "3": "impressionist"
+ }
+}

@@ -85,6 +85,15 @@ Or clone the repo and open the same files from disk: `treatments/studio.html`, `
   `Treatments.treatAll('svg[role=img]', { treatment: 'style:halftone' })`, or
   `{ treatment: 'press' }` for one of ours. More in `treatments/README.md`.
 
+![Four NASA pictures, and the same four through the alla-prima style](docs/images/alla-prima.jpg)
+
+*`alla-prima`, patternbook's own oil-painting style (C-046 to C-051), on three test pictures and a head cropped from
+NASA's full-resolution scan. Every step is a step of direct oil painting, written up with its sources in
+`processes/oil-painting.md`: a toned canvas, the picture seen as a few value families with hard edges, flat one-mixture
+strokes from the biggest brush to the smallest, each cut to its shape, and loose colour where the painting stops. In
+blind picks it beat the engine's two other oil styles on 3 of 3 pictures; grouping its values into families made the
+face legible (picked as clearer on 4 of 4). Run it with `node engine/cli.mjs alla-prima photo.png --out painted.png`.*
+
 The two subject-aware Lumenary treatments (Type Behind, Split Treatment) load a model, so from disk they
 need a local web server (`python3 -m http.server` from the repo root). They haven't been confirmed to
 work yet, on the live site or locally. Everything else opens straight from disk.

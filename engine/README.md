@@ -38,7 +38,7 @@ on it: process models where no style covers an operation, and styles of its own 
   `PatternbookEngine.service.treat('kantha', imageData, { rowGap: 5 })` returns
   `{ image, params, unknown, clamped, invalid, ms }`; `treatMany` takes several images with the same dials;
   `list()` and `resolve(id, params)` say what a style takes.
-- **In Node**, patternbook's nine (section P), from code (`createService(styles)`) or the command line:
+- **In Node**, patternbook's ten (section P), from code (`createService(styles)`) or the command line:
 
   ```
   node engine/cli.mjs list                                   every style, its section, where it runs
@@ -50,7 +50,7 @@ on it: process models where no style covers an operation, and styles of its own 
   seed give the same bytes, in Node and in a browser alike; every dial renders from its minimum to its maximum; dial
   names it doesn't know are listed and not used, values out of range are clamped and listed, unreadable values fall
   back to the default and are listed; any size renders, the output's long side the smaller of the input's and the
-  style's limit (900 px for the nine; `maxSide` or `--max` sets another), its aspect kept; a batch gives one output per
+  style's limit (900 px for the ten; `maxSide` or `--max` sets another), its aspect kept; a batch gives one output per
   image, in order. Through the service, Lumenary's styles give exactly the studio's pixels.
 - **Limits:** in Node it reads and writes PNG only, and Lumenary's styles, which draw on a canvas, run in a browser.
 
@@ -65,6 +65,7 @@ on it: process models where no style covers an operation, and styles of its own 
 | `jamdani` | jamdani weaving | `core/supplementary.js` | where the extra weft lies, thread by thread |
 | `phulkari-darning` | phulkari and bagh | `core/darning.js` | each block's floss colour and stitch direction |
 | `aari` | aari and zalakdozi chain stitch | `core/chain.js`, `core/field.js` | contour lines by tone; rings filling the darkest |
+| `alla-prima` | direct oil painting on a toned canvas (C-046 to C-051) | `core/oil.js` | the value families and flat shapes the strokes are cut to; each stroke's mixture, direction and length; where each brush size goes; how far from the centre of interest the painting is carried |
 
 ## How a style is written
 

@@ -6,5 +6,5 @@ import { SECTIONS as RECEIVED, slugify } from '../processes/sources/data/section
 
 export { slugify };
 export const OWN = { id: 'processes', letter: 'P', title: 'Processes', enabled: true,
-  items: ['Kantha', 'Ajrak Baths', 'Shisha', 'Kashi Tile', 'Parchin Kari', 'Jali Light', 'Jamdani', 'Phulkari Darning', 'Aari'] };
+  items: ['Kantha', 'Ajrak Baths', 'Shisha', 'Kashi Tile', 'Parchin Kari', 'Jali Light', 'Jamdani', 'Phulkari Darning', 'Aari', 'Alla Prima'] };
 export const SECTIONS = [...RECEIVED, OWN];

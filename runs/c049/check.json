@@ -1,0 +1,942 @@
+{
+ "pictures": [
+  "border-at-night",
+  "earthrise",
+  "launch-pad",
+  "portrait",
+  "saturn-rings"
+ ],
+ "baseline": 0.206,
+ "styles": {
+  "kantha": {
+   "likeness": [
+    0.946,
+    0.943,
+    0.846,
+    0.939,
+    0.933
+   ],
+   "control": [
+    0.522,
+    0.111,
+    0.251,
+    0.117,
+    0.496,
+    0.129,
+    0.145,
+    0.207,
+    0.347,
+    0.205,
+    0.01,
+    0.069,
+    0.271,
+    0.229,
+    0,
+    0.538,
+    0.165,
+    0.205,
+    0.17,
+    0.476
+   ],
+   "ms": [
+    690,
+    1017,
+    568,
+    558,
+    934
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.939,
+    "control": 0.205,
+    "ms": 690
+   },
+   "checks": {
+    "likeness": false,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "ajrak-baths": {
+   "likeness": [
+    0.839,
+    0.774,
+    0.648,
+    0.786,
+    0.853
+   ],
+   "control": [
+    0.565,
+    0.256,
+    0.155,
+    0.327,
+    0.449,
+    0.08,
+    0.133,
+    0.224,
+    0.299,
+    0.314,
+    -0.161,
+    -0.081,
+    0.202,
+    0.141,
+    0.073,
+    0.41,
+    0.219,
+    0.365,
+    0.18,
+    0.585
+   ],
+   "ms": [
+    952,
+    1288,
+    810,
+    1022,
+    1283
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.786,
+    "control": 0.219,
+    "ms": 1022
+   },
+   "checks": {
+    "likeness": false,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "shisha": {
+   "likeness": [
+    0.973,
+    0.944,
+    0.977,
+    0.984,
+    0.976
+   ],
+   "control": [
+    0.582,
+    0.168,
+    0.258,
+    0.22,
+    0.519,
+    0.068,
+    0.23,
+    0.331,
+    0.142,
+    0.141,
+    0.036,
+    0.237,
+    0.257,
+    0.165,
+    0.033,
+    0.595,
+    0.226,
+    0.276,
+    0.213,
+    0.586
+   ],
+   "ms": [
+    1906,
+    2740,
+    2716,
+    2610,
+    2629
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.976,
+    "control": 0.226,
+    "ms": 2629
+   },
+   "checks": {
+    "likeness": false,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "kashi-tile": {
+   "likeness": [
+    0.915,
+    0.882,
+    0.802,
+    0.926,
+    0.955
+   ],
+   "control": [
+    0.557,
+    0.257,
+    0.199,
+    0.302,
+    0.461,
+    0.082,
+    0.179,
+    0.309,
+    -0.283,
+    -0.041,
+    -0.004,
+    0.198,
+    0.214,
+    0.122,
+    0.025,
+    0.527,
+    0.188,
+    0.319,
+    0.185,
+    0.584
+   ],
+   "ms": [
+    507,
+    730,
+    469,
+    577,
+    709
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.915,
+    "control": 0.198,
+    "ms": 577
+   },
+   "checks": {
+    "likeness": true,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "parchin-kari": {
+   "likeness": [
+    0.7,
+    0.9,
+    0.899,
+    0.946,
+    0.956
+   ],
+   "control": [
+    0.312,
+    0.242,
+    0.265,
+    0.508,
+    0.484,
+    0.217,
+    0.245,
+    0.438,
+    0.15,
+    0.213,
+    0.025,
+    0.323,
+    0.254,
+    0.166,
+    0.135,
+    0.612,
+    0.263,
+    0.36,
+    0.211,
+    0.57
+   ],
+   "ms": [
+    507,
+    799,
+    394,
+    515,
+    802
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.9,
+    "control": 0.254,
+    "ms": 515
+   },
+   "checks": {
+    "likeness": false,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "jali-light": {
+   "likeness": [
+    0.987,
+    0.985,
+    0.97,
+    0.989,
+    0.992
+   ],
+   "control": [
+    0.564,
+    0.172,
+    0.258,
+    0.196,
+    0.524,
+    0.111,
+    0.15,
+    0.268,
+    0.223,
+    0.188,
+    0.034,
+    0.25,
+    0.269,
+    0.172,
+    0.042,
+    0.608,
+    0.171,
+    0.296,
+    0.185,
+    0.581
+   ],
+   "ms": [
+    532,
+    767,
+    457,
+    650,
+    819
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.987,
+    "control": 0.196,
+    "ms": 650
+   },
+   "checks": {
+    "likeness": true,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "jamdani": {
+   "likeness": [
+    0.941,
+    0.929,
+    0.855,
+    0.945,
+    0.976
+   ],
+   "control": [
+    0.513,
+    0.258,
+    0.215,
+    0.225,
+    0.418,
+    0.164,
+    0.115,
+    0.244,
+    0.074,
+    0.075,
+    -0.053,
+    0.084,
+    0.2,
+    0.106,
+    0.043,
+    0.532,
+    0.188,
+    0.28,
+    0.218,
+    0.553
+   ],
+   "ms": [
+    172,
+    268,
+    146,
+    232,
+    246
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.941,
+    "control": 0.2,
+    "ms": 232
+   },
+   "checks": {
+    "likeness": true,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "phulkari-darning": {
+   "likeness": [
+    0.956,
+    0.969,
+    0.929,
+    0.986,
+    0.984
+   ],
+   "control": [
+    0.546,
+    0.142,
+    0.313,
+    0.238,
+    0.519,
+    0.155,
+    0.18,
+    0.281,
+    0.139,
+    0.123,
+    0.034,
+    0.179,
+    0.263,
+    0.171,
+    0.04,
+    0.6,
+    0.214,
+    0.281,
+    0.175,
+    0.575
+   ],
+   "ms": [
+    124,
+    184,
+    113,
+    161,
+    193
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.969,
+    "control": 0.18,
+    "ms": 161
+   },
+   "checks": {
+    "likeness": true,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "aari": {
+   "likeness": [
+    0.803,
+    0.911,
+    0.351,
+    0.402,
+    0.832
+   ],
+   "control": [
+    0.492,
+    0.011,
+    0.282,
+    0.039,
+    0.51,
+    0.082,
+    0.122,
+    0.256,
+    -0.184,
+    -0.351,
+    0.23,
+    0.243,
+    -0.209,
+    -0.023,
+    0.096,
+    0.389,
+    0.057,
+    0.096,
+    0.126,
+    0.431
+   ],
+   "ms": [
+    2485,
+    7115,
+    1507,
+    2584,
+    3060
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.803,
+    "control": 0.096,
+    "ms": 2584
+   },
+   "checks": {
+    "likeness": true,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  },
+  "alla-prima": {
+   "likeness": [
+    0.866,
+    0.759,
+    0.857,
+    0.924,
+    0.964
+   ],
+   "control": [
+    0.578,
+    0.081,
+    0.254,
+    0.149,
+    0.127,
+    0.062,
+    0.014,
+    0.118,
+    -0.05,
+    0.057,
+    -0.021,
+    0.088,
+    0.077,
+    0.085,
+    -0.039,
+    0.488,
+    0.118,
+    0.273,
+    0.165,
+    0.566
+   ],
+   "ms": [
+    1435,
+    1680,
+    1056,
+    1375,
+    1738
+   ],
+   "deterministic": true,
+   "dialErrors": [],
+   "sizes": [
+    {
+     "in": [
+      40,
+      40
+     ],
+     "out": [
+      40,
+      40
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      1200,
+      300
+     ],
+     "out": [
+      900,
+      225
+     ],
+     "ok": true
+    },
+    {
+     "in": [
+      900,
+      1600
+     ],
+     "out": [
+      506,
+      900
+     ],
+     "ok": true
+    }
+   ],
+   "batch": true,
+   "resolve": {
+    "unknownListed": true,
+    "clampedListed": true,
+    "invalidListed": true
+   },
+   "summary": {
+    "likeness": 0.866,
+    "control": 0.088,
+    "ms": 1435
+   },
+   "checks": {
+    "likeness": true,
+    "determinism": true,
+    "dials": true,
+    "sizes": true,
+    "speed": true
+   }
+  }
+ }
+}

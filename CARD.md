@@ -14,6 +14,352 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-051 · From a sharp source, do a few value families with the darks painted as shapes make the face legible?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** C-050's result ("the face is still vague to see"; the accents read as "dark pencil lines").
+
+**1. Where we are.**
+No version since C-047 has been picked; C-050's hard-edged strokes over seven value steps left the face vague, its
+accents read as pencil lines, and its enlarged test was a blurred input.
+
+**2. What we are doing.**
+Paint the portrait from NASA's full-resolution scan (s64-31845), cropped to head and shoulders at 900 px, with the
+painting's values grouped into four families taken from the picture's own values (each colour pulled toward its family's
+value, so planes separate), the darkest family painted as dark shapes, and the line accents off; show it beside C-050's
+render of the same input.
+
+**3. Why.**
+We don't know whether the face was vague because of the input's resolution, the value structure, or both.
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js` (value families; defaults), new `runs/c051/`, the test input's credit.
+
+**5. Conclusion.**
+- **If** C-050 from the sharp source is already legible → the test pictures were the cause; the style is judged at a
+  face size like the reference's from now on.
+- **If** only the value families make it legible → value design is the missing step, and it joins the process page.
+- **If** neither → a photo-driven stroke model doesn't reach a designed portrait; say so and stop tuning.
+
+**6. If not done.**
+Each further card tunes against a blurred face and can't tell the causes apart.
+
+**Result (2026-12-12):** C-051's value families were picked as the clearer on all four pairs (the head from the full
+scan, and the portrait, earthrise and launch pad test pictures; `runs/c051/blind/`, key opened after the answers).
+**So the face was vague for want of value design, not resolution: from the full-resolution scan, C-050's defaults still
+gave a vague face (Saif had said so of the enlarged crop, and picked against it here), and grouping the values into four
+families, with the darks painted as shapes and no line accents, made it legible.** The question asked was which is
+clearer; whether either is "there" next to the reference was not answered this time. Fine detail at the new defaults:
+median 0.607 (portrait 0.607, earthrise 0.668, launch pad 0.608, border at night 0.321, Saturn's rings 0.318). The new
+defaults: `families` 4, `sharp` 60, `lines` 0, `relief` 20. The scan's credit is in `runs/c051/CREDITS.md`. The
+service checks on these defaults (`runs/c051/check.json`): likeness 0.86 (0.757 to 0.962), 0.11 against a different
+picture, the same bytes twice and in Node and a browser on two pictures, every dial (the new `families` and `sharp`
+included) renders at its ends, sizes and batches as set, 1.6 s median at 600 px. The other nine section P styles are
+unchanged from C-029.
+
+**Limits:** "clearer" is not "like the reference", one judge, and the launch tower's fine lattice comes out blocky,
+because strokes are clipped to families that break the lattice into cells.
+
+---
+
+## C-050 · Does painting in cut, opaque planes over grouped values give the sharpness of the reference?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** C-049's result ("the kind of sharpness from the portraits in disco") and the reference Saif sent in C-048.
+
+**1. Where we are.**
+Neither C-047's version nor C-049's dark accents was picked: both lack the reference's sharpness. Read by eye, the
+reference has three things this style doesn't: shapes cut cleanly against each other (a stroke stops at its shape's
+edge); clean, flat, opaque colour (no smear, no ground or canvas showing through inside the painted shapes); and
+values grouped into a few clear steps with real darks and lights.
+
+**2. What we are doing.**
+Change the painting so the painter "sees" the picture simplified into flat shapes with hard edges (an edge-preserving
+filter, then values grouped in steps), each stroke is clipped to the shape of its value group, and the paint inside the
+painted area is opaque with little pickup and little texture; then show Saif the result beside C-049's, and blind-pick
+it if he finds it closer.
+
+**3. Why.**
+We don't know whether the sharpness is in the edges, the colour, or the values, or whether a model built on a photo
+can reach it at 600 px at all.
+
+**4. What is affected.**
+- `engine/core/oil.js` (a stroke clipped to a mask), `engine/styles/alla-prima.js` (what is seen, the layers' paint).
+- New renders in `runs/c050/`; `processes/oil-painting.md` section 4; bundle; catalog.
+
+**5. Conclusion.**
+- Measured: detail, the share of strong edges that are hard (step over 1 to 2 px, not ramped) in the middle of the
+  frame, C-029's service checks.
+- **If** Saif finds it closer to the reference → blind pick against C-049, and the defaults follow the pick.
+- **If** not → his line says what is still missing; the next likely cause is the 600 px test pictures themselves.
+
+**6. If not done.**
+The style stays soft where the reference is sharp, which is the one thing the judge has asked for twice.
+
+**Result (2026-12-12):** no pick on any of the four pairs, the three test pictures and the head crop enlarged to 900 px
+(key not opened). Saif: "nien ... we have varying dark pencil lines across the face, but the face is still vague to
+see"; on the enlarged head, "Neither". **So hard-edged, opaque strokes clipped to seven value steps did not make the face
+legible, and the dark accents read as pencil lines, not paint.** Measured: fine detail rose to a median of 0.656
+(portrait 0.696). Two faults in this card's own test: the enlarged head was a 260 px crop blown up, so its input was
+itself blurred; and seven value steps follow the photo's small changes of value instead of grouping them. In the
+reference, read again by eye, the darks are flat dark shapes (under the fringe, the eye sockets, the nostrils, the
+shadow side of the neck), not lines, and the face is a few value families, light against shadow.
+
+---
+
+## C-049 · Do details outlined in dark brush accents, as in Saif's reference, beat C-047's defaults?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** C-048's result and Saif's reference portrait ("you can see the brush strokes, but the details are
+"outlined" still").
+
+**1. Where we are.**
+C-048's contours, one thin even line traced round each strong edge, lost to C-047's defaults on 3 of 3 (together with
+broken colour); C-047's defaults keep fine detail at r = 0.502.
+
+**2. What we are doing.**
+Rewrite the `lines` pass as dark accents: brush strokes in the picture's creases (valleys of brightness) and along the
+shadow side of its strongest edges, each contour cut into short strokes pressed at one end and lifted at the other,
+with bristles that run dry; then blind-pick it, on by default, against C-047's defaults on the three pictures.
+
+**3. Why.**
+We don't know whether C-048 lost because lines on top are wrong for this look, or because they were drawn like a pen;
+the reference says a brush can outline details and still read as painted.
+
+**4. What is affected.**
+- `engine/core/oil.js` (`line` gains a pressed profile and bristles), `engine/styles/alla-prima.js` (`restate`).
+- New renders in `runs/c049/`; `processes/oil-painting.md` section 4 and its model note; bundle; catalog; T-063.
+
+**5. Conclusion.**
+- Measured: detail (`runs/c046/detail.py`), C-029's service checks.
+- Blind pick by Saif, accents on against C-047's defaults, three pictures: (a) which looks more like an oil painting a
+  person made; a line on what gives either away.
+- **If** the accents win (a) on two of three → `lines` defaults on, and T-063 is answered for this look.
+- **If** they lose → outlining isn't what separates this style from the reference, or this way of finding where to put
+  it is wrong; the judge's line says which, and `lines` stays at 0.
+
+**6. If not done.**
+C-048's dial stays a pen outline nobody would turn on, and the details stay muddy.
+
+**Result (2026-12-12):** no pick. Saif on all three: "neither, they are not ... there yet, the feedback for the kind of
+sharpness from the portraits in disco" (portrait), "same feedback as for portrait" (earthrise), "same feedback"
+(launch pad). The key was not opened. **So outlining the details in dark accents, which raised fine detail in the
+middle of the frame from 0.502 to 0.612 (portrait 0.612, earthrise 0.613, launch pad 0.622, border at night 0.357,
+Saturn's rings 0.375), did not give the sharpness the judge means; neither version has it.** The accents put eyes,
+nostrils, the mouth, the hairline and the suit's dark edge where the photo has them, once creases were judged against
+the contrast around them (an eye in a face against a tie on a shirt) and only where lighter on both sides. The night
+picture keeps a few dark spots beside its lights. `lines` stays at 50 for C-050 to build on; whether it stays on is
+C-050's question.
+
+The service checks on C-049's version (`runs/c049/check.json`): likeness 0.866, 0.088 against a different picture,
+the same bytes twice, every dial at its ends, 1.4 s median.
+
+**Limits:** "sharpness" is the judge's word; what it means here is read from the reference by eye, in C-050.
+
+
+---
+
+## C-048 · Do restated contours and broken colour inside the painting answer C-047's judge, and still get picked?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** T-063 and T-064, from C-047's judge lines. Saif, 2026-12-12, on "entering the vincent van gogh kind of art":
+"it was praise btw".
+
+**1. Where we are.**
+C-047's revision was picked over C-046's on 3 of 3 pictures, with fine detail at a median r of 0.502; its judge found
+the face and figure "still muddy" next to the reference's "sharp contours and sketching", and its colour strokes "a bit
+shy and only staying at the edges".
+
+**2. What we are doing.**
+Revise `alla-prima` by those two lines: the drawing restated at the end in a dark mixture with a small round brush
+along the picture's strongest edges, crisp where the painting is most finished and sketchy further out; and strokes of
+pushed colour at the same value as what is under them, laid across the painted area before the small brushes. Then
+blind-pick the revision against C-047's on the same three pictures.
+
+**3. Why.**
+We don't know whether lines on top read as a painter's drawing or as an edge filter laid over a painting, which is the
+usual tell of a filter; or whether colour inside the planes keeps the form readable.
+
+**4. What is affected.**
+- `engine/core/oil.js` (a line drawn with a round brush), `engine/styles/alla-prima.js` (two passes, two dials).
+- C-047's renders stay in `runs/c047/a/` as the old arm; new ones in `runs/c048/`.
+- `processes/oil-painting.md` sections 4 and 5 and its model note; the bundle; `engine/CATALOG.md`; T-063, T-064.
+
+**5. Conclusion.**
+- Measured: detail (`runs/c046/detail.py`), chroma in the middle of the frame (median OKLab chroma over the central
+  60 %), C-029's service checks.
+- Blind pick by Saif, revision against C-047's, three pictures in random order: (a) which looks more like an oil
+  painting a person made; (b) which would you rather have on a page.
+- **If** the revision wins (a) on two of three → it replaces C-047's defaults.
+- **If** it loses (a) and the judge's lines name the contours → the lines read as a filter; they go to a dial set at 0.
+- **If** it loses (a) and the lines name the colour → the colour breaks the form; the accents go to a dial set low.
+
+**6. If not done.**
+The style stays muddy where the reference is drawn, and its colour stays at the edge.
+
+**Result (2026-12-12):** C-047's version was picked over the revision for (a) on all three pictures (`runs/c048/blind/`,
+key opened after the answers), and the judge gave no lines this time. **So contours traced along the picture's strongest
+edges, plus broken colour inside the planes, as built here, made the painting read less like one a person made.**
+Which of the two cost it is not known: the card's branches needed the judge's lines to tell them apart. Both passes
+are kept as dials, `lines` and `broken`, at 0 by default; at 0 the style gives C-047's bytes exactly on all five
+pictures.
+
+Measured at 50 each: fine detail fell from 0.502 to 0.396 (portrait 0.396, earthrise 0.563, launch pad 0.446, border at
+night 0.235, Saturn's rings 0.133); local colour variety in the middle of the frame (median OKLab (a, b) distance from
+the colour around it, blurred over 8 px, `runs/c048/chroma.py`) rose from 0.0065 to 0.0117; median chroma fell from
+0.0394 to 0.0359, so the new colour varied the hue more than it saturated it.
+
+The service checks at 50 each (`runs/c048/check.json`): likeness 0.875, 0.102 against a different picture, the same
+bytes twice, every dial at its ends, 1.5 s median.
+
+Not judged, a look by eye at `runs/c048/split/` (each pass alone on the three pictures): the lines come out as a thin,
+even, near-black wire round whole shapes, nearer a pen's outline than a brush's contour. That is a guess at what cost
+the pick, to be put to the judge.
+
+**After the answers,** Saif sent a reference (a painted portrait by an unnamed artist, shown in the session, not kept in
+the repo) and wrote: "like, you can see the brush strokes, but the details are "outlined" still." What its outlining
+is, read by eye: dark accents laid with a brush, not drawn lines; in the creases (eyelids, nostrils, the line of the
+mouth, under the fringe) and along the shadow side of the big edges (jaw, collar, the hair's dark side); each stroke
+pressed at one end and lifted at the other, dry where it runs out; an outline made of several strokes with gaps, not
+one line round a shape. C-048's lines did the opposite on every count. That opened C-049.
+
+---
+
+## C-047 · Can alla-prima keep the picture's detail and carry colour into its ragged edge, and still be the one picked?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** C-046's judge lines ("details are too smugged out"; "introduce more colors along the edges, as disco elysium
+does as well, and we can add details to what is smugged").
+
+**1. Where we are.**
+In the middle of the frame, alla-prima keeps fine detail (brightness band-passed between 1.2 and 3.5 px, Pearson r with
+the picture's, `runs/c046/detail.py`) at a median of 0.164 over C-029's five pictures, against 0.600 for
+`impressionist` and 0.045 for `oil-impasto`; it was still picked on all three pictures in C-046.
+
+**2. What we are doing.**
+Revise `alla-prima` by the judge's two lines: a last, smallest brush laid with a light touch where the painting is
+carried furthest, and loose strokes of colour from the painting's own mixtures where the painting stops. Then
+blind-pick the revised style against C-046's on the same three pictures.
+
+**3. Why.**
+We don't know whether the detail can come back without the painting turning into the photograph again, which is what
+made the impressionist one lose; or whether colour in the edge reads as painted or as noise.
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js` (dials may gain one), `engine/core/oil.js` only if the stroke needs a lighter touch.
+- C-046's renders stay in `runs/c046/browser/alla-prima/` as the old arm; new ones in `runs/c047/`.
+- `processes/oil-painting.md` sections 4 and 5, and its model note; the bundle; `engine/CATALOG.md`.
+
+**5. Conclusion.**
+- Measured: detail median over the five pictures, and C-029's service checks.
+- Blind pick by Saif, revised against C-046's, three pictures in random order: (a) which looks more like an oil
+  painting a person made; (b) which would you rather have on a page.
+- **If** detail reaches a median of at least 0.35 and the revised one wins (a) on two of three → it replaces C-046's
+  defaults.
+- **If** detail rises and the revised one loses (a) → detail costs the painted look; the old defaults stay, and the
+  new brush becomes a dial set low.
+- **If** detail stays under 0.35 → the smudging comes from somewhere other than the brushes (the colour mapping, the
+  pickup, or the 600 px pictures), and the card says which.
+
+**6. If not done.**
+The style C-046 found is the one picked, and the judge's two lines about it stay unanswered.
+
+**Result (2026-12-12):** detail in the middle of the frame rose from a median r of 0.164 to 0.502 (portrait 0.502,
+earthrise 0.584, launch pad 0.514, border at night 0.286, Saturn's rings 0.180; 0.35 set), and the revised style was
+picked over C-046's for (a) on all three pictures (`runs/c047/blind/`, key opened after the answers). **So the detail
+came back from a light-touch smallest brush without losing the painted look, and the revised defaults replace
+C-046's.** (b), which to have on a page, was asked in the same question and not answered separately. Saif's words:
+- portrait: "the details of the face and the shape along the person is still muddy, as contrast to some sharp contours
+  and sketching in Disco Elysium";
+- earthrise: "the strokes I feel are being a bit shy and only staying at the edges";
+- launch pad: "now we are kind of entering the vincent van gogh kind of art".
+
+The service checks (`runs/c047/check.json`): brightness likeness 0.888 (0.774 to 0.968; C-046's 0.928, the loose
+edge strokes cost some), 0.106 against a different picture; the same bytes twice, and in Node and a browser on two
+pictures; the new `edges` dial and every other renders at its ends; sizes and batches as set; 1.1 s median at 600 px.
+
+**Limits:** one judge, three pictures, and the judge had just asked for exactly these two changes, so a pick of the
+revised style was the expected answer; the lines are the more useful result. Whether "entering Van Gogh" is praise or a
+warning was not asked.
+
+---
+
+## C-046 · Does a style built from how a direct oil painting is made read as an oil painting, where the engine's two oil styles don't?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** Saif, 2026-12-12: "can we do anything to present an oil painting kind of overview, like the art from Disco
+Elysium? Oil paintings look so cool." Asked where it should go first, Saif chose a picture style.
+
+**1. Where we are.**
+The engine has two oil styles from Lumenary: `oil-impasto` (thick ridged strokes lit from one side) and
+`impressionist` (short broken strokes along the picture's edges). Neither paints on a toned ground, in large flat
+patches, with the edges of the picture left unfinished, which is how the reference Saif named is painted.
+`processes/oil-painting.md` is listed only: its process, constraints, imperfections and maths are not written.
+
+**2. What we are doing.**
+Write `alla-prima`, a section P picture style whose every operation is a step of direct (alla prima) oil painting:
+a toned ground on canvas, a drawing in thin paint, the masses laid in with a big brush, then smaller brushes only where
+the painting is carried further, each stroke a flat brush that runs out of paint and picks up the wet paint under it.
+The process comes first, written into `processes/oil-painting.md` from sources; the code follows it.
+
+**3. Why.**
+We don't know whether the look Saif means comes from the process (the ground, the flat brush, the order of painting,
+the unfinished edges) or from an artist's hand that no process model reaches. If it comes from the process, the
+engine gains a painting style that isn't a filter; if not, the card says which part still reads as a filter.
+
+**4. What is affected.**
+- New: `engine/styles/alla-prima.js`, `engine/core/oil.js` (the brush and canvas model), `runs/c046/`.
+- `engine/sections.js` (section P gains Alla Prima), the bundle, `engine/CATALOG.md`.
+- `processes/oil-painting.md`: sections 1 to 7 and 9 written; status from listed to modelled.
+- `engine/README.md`'s section P table.
+
+**5. Conclusion.**
+On the five C-029 test pictures, at default dials:
+- the C-029 service checks hold: brightness likeness r at least 0.5 (median over the five), byte-identical outputs
+  for the same seed, every dial renders at its ends, at most 3 s per picture at 600 px in Node;
+- a blind pick by Saif, the same picture through `alla-prima`, `oil-impasto` and `impressionist` at their defaults,
+  in random order, on three of the pictures: (a) which reads most like an oil painting a person made, and (b) one line
+  on each: what gives it away.
+- **If** `alla-prima` is picked for (a) on at least two of three → the look comes from the process, and the style
+  joins the library's picture layer with the process page as its reason.
+- **If** not → the judge's lines say which part reads as a filter, and that part goes to the process page's
+  imperfections before anything else is added.
+
+**6. If not done.**
+The engine's only oil styles are a Van Gogh relief and an impressionist stroke, and there is no painted look for a
+page or video that wants one.
+
+**Result (2026-12-12):** `alla-prima` was picked as the most like an oil painting a person made on all three pictures
+(portrait, earthrise, launch pad), against `oil-impasto` and `impressionist` at their defaults, each in random order
+(`runs/c046/blind/`, key in `runs/c046/.blind-key`, opened after the answers). **So the look Saif named comes, at
+least in part, from the process: the toned ground, the flat one-mixture strokes and the unfinished edge.** Saif's own
+words, which the result does not answer:
+- portrait: "the details are so smugged out, it is actually hard to make out what is behind there";
+- earthrise: "the same problem --details are too smugged out";
+- launch pad: "i like that the borders are random, for the brown one, but we can introduce more colors along the
+  edges, as disco elysium does as well, and we can add details to what is smugged".
+
+The service checks (C-029's, `runs/c046/check.json`): brightness likeness 0.928 median over the five pictures (0.891 to
+0.979; 0.5 needed), 0.143 against a different picture; the same bytes twice, and in Node and a browser; every dial
+renders at its ends; sizes and batches as set; 1.0 s median per picture at 600 px. The other nine section P styles give
+C-029's numbers unchanged.
+
+`processes/oil-painting.md` now has sections 1 to 7 and 9 for direct painting, from 15 sources opened on the day, with
+every step the sources don't state marked "derived here". Two gaps: no opened source names umber or sienna for an
+imprimatura, and none says whether the reference's portraits were painted in oil. `tools/process_models.mjs` writes
+every process as "listed" in `processes/index.md`, so the index doesn't show this page as modelled.
+
+**Limits:** one judge, three pictures, and the judge knew which style was being built, though not which number it was.
+The two rivals are other people's styles at their defaults, not tuned for these pictures.
+
+---
+
 ## C-045 · Does a video whose look and motion come from its subject's process beat the unguided one?
 
 **Status:** closed
