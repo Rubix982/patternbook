@@ -15,7 +15,7 @@ status: modelled
 
 # Oil painting
 
-Sections 1 to 7 and 9 written in C-046 to C-053 (2026-12-12), for direct painting (alla prima) only. Layered painting, with an
+Sections 1 to 7 and 9 written in C-046 to C-055 (2026-12-12), for direct painting (alla prima) only. Layered painting, with an
 underpainting left to dry and glazes over it, is not written yet. Every claim about the process cites a source in
 section 9; where a step is reasoned here rather than read in a source, it says "derived here".
 
@@ -170,7 +170,9 @@ picked together over C-051 on the head and two of three test pictures; derived h
 around it before the families are grouped, and `planes` makes each connected area of a family close to its mean colour;
 together they lost 4 of 4 to C-051. *Highlights* (`highlights`, C-054): wide, dry, near-white strokes along the form on
 the brightest ridges of the finished part, after the impasto on the lights in the sources [ng-glossary "Impasto";
-udel-r-and-m]; lost on the head to C-053. *Colour in the painting* (`broken`, C-048): after the third brush, strokes of
+udel-r-and-m]; lost on the head to C-053 ("too light splotches near the eyes"). Rebuilt in C-055 one value step above
+the colour under it ($L + 0.07$ to $0.10$) and kept off the features and 5 px round them; lost on the head again, so
+off by default. *Colour in the painting* (`broken`, C-048): after the third brush, strokes of
 a pushed colour (one of nine main mixtures, or the colour seen turned 57 to 137 degrees in hue, chroma 0.04 to 0.13) at
 the value seen under them, laid along the form and carried only while the value seen stays within 0.06 of theirs. At 50
 it nearly doubled the local colour variety in the middle of the frame (0.0065 to 0.0117, `runs/c048/chroma.py`) and

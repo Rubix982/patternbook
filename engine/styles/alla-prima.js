@@ -290,6 +290,9 @@ export function treat(pic, p) {
     if (vals.length < 10) return;
     vals.sort((a, b) => a - b);
     const top = vals[Math.floor(vals.length * (0.985 - 0.06 * hl))], spots = [];
+    // kept off the features and a margin round them: the crisp-features brush paints the eyes, nose and mouth (C-055)
+    let near = null;
+    if (featureZone) { const fz = new Float32Array(N); for (let i = 0; i < N; i++) fz[i] = featureZone[i]; near = blur(fz, W, H, 1, 5 * k); }
     // the form's direction at a highlight's scale, as the painting's own strokes take it
     const gxx = new Float32Array(N), gyy = new Float32Array(N), gxy = new Float32Array(N);
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
@@ -299,7 +302,7 @@ export function treat(pic, p) {
     const Txx = blur(gxx, W, H, 1, 6 * k), Tyy = blur(gyy, W, H, 1, 6 * k), Txy = blur(gxy, W, H, 1, 6 * k);
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       const i = y * W + x;
-      if (F[i] > 0.5 && Ls[i] >= top && Ls[i] - around[i] > 0.04) spots.push(i);
+      if (F[i] > 0.5 && Ls[i] >= top && Ls[i] - around[i] > 0.04 && !(near && near[i] > 0.02)) spots.push(i);
     }
     for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
     const placed = [], want = Math.round(6 + 30 * hl), gap = 6 * k;
@@ -315,9 +318,10 @@ export function treat(pic, p) {
       const vy = strong * Math.sin(2 * along) + (1 - strong) * Math.sin(2 * handA);
       const w = (4 + 3 * rand()) * k, ang = 0.5 * Math.atan2(vy, vx) + (rand() - 0.5) * 0.3, len = w * (1.6 + 1.4 * rand());
       const [L, a, b] = oklab(seen[i * 3], seen[i * 3 + 1], seen[i * 3 + 2]);
-      const colour = srgb(Math.min(0.97, Math.max(L + 0.18, 0.88) + 0.04 * rand()), 0.45 * a + 0.004, 0.45 * b + 0.025);
+      // one value step lighter than what is under it, warmer, not white (C-055: near-white read as "too light splotches")
+      const colour = srgb(Math.min(0.95, L + 0.07 + 0.03 * rand()), 0.8 * a + 0.003, 0.8 * b + 0.012);
       stroke(cv, { x0: x0 - Math.cos(ang) * len / 2, y0: y0 - Math.sin(ang) * len / 2, angle: ang, length: len, width: w, colour,
-        streak: srgb(Math.min(0.97, L + 0.05), a, b), streakAmount: 0.25, load: 0.85 + 0.25 * rand(), reach: 0.7 + 0.4 * rand(),
+        streak: srgb(Math.min(0.95, L + 0.04), a, b), streakAmount: 0.25, load: 0.85 + 0.25 * rand(), reach: 0.7 + 0.4 * rand(),
         opacity: 1, body: 1.8, pickup: 0.05, bend: (rand() - 0.5) * 0.3, seed: Math.floor(rand() * 1e9) });
     }
   }

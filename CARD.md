@@ -14,6 +14,48 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-055 · Do highlights one value step above the lit plane, kept off the features, give the face its lights without splotches?
+
+**Status:** closed
+**Opened:** 2026-12-12
+**From:** C-054's result and Saif's line on its head: "too light splotches near the eyes".
+
+**1. Where we are.**
+C-054's highlights (near-white patches on the brightest ridges) lost on the head to C-053; the patches under and beside
+the eyes read as splotches because they are too light.
+
+**2. What we are doing.**
+Rebuild `highlights` so each patch is one value step lighter than the colour under it (L + 0.07 to 0.10, warm), not
+near-white, and kept out of the features and a margin around them (where the crisp-features brush paints the eyes, nose
+and mouth); blind pick against C-053 on the head and the three test pictures.
+
+**3. Why.**
+We don't know whether the face wants highlights at all, or wanted them quieter and in the right places.
+
+**4. What is affected.**
+- `engine/styles/alla-prima.js` (`highlights`); new `runs/c055/`; process page section 4.
+
+**5. Conclusion.**
+- **If** picked on the head → `highlights` on by default.
+- **If** not → highlights are not what the face is missing in this style; the dial stays at 0 and the thread closes.
+
+**6. If not done.**
+The judge asked for highlights and the only version built made splotches.
+
+**Result (2026-12-12):** C-053's version was picked on the head again (`runs/c055/blind/`, key opened after the
+answers); on the test pictures the quieter highlights were picked on the portrait and launch pad, C-053's on earthrise.
+**So highlights one value step above the lit plane, kept off the features, did not bring the head closer either: by
+this card's rule, highlights are not what the face is missing in this style, and `highlights` stays a dial at 0.** At 0
+the style gives C-053's bytes. Fine detail with them on: median 0.631.
+
+**Limits:** one judge. The answer for the three test pictures was "2, 2, 2", so a fixed answer by position can't be
+ruled out there; the head pick decided the card, as it said it would.
+
+**After the card (not blind-tested):** Saif ran `alla-prima` at these defaults on a picture of his own (a landscape:
+stacked stones on a path, a low sun, a banded sky) and wrote "looks neat!". The first use outside the test pictures.
+
+---
+
 ## C-054 · Do thick light strokes on the brightest ridges, as impasto goes on the lights, give the face its highlights?
 
 **Status:** closed
