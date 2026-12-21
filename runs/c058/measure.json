@@ -1,0 +1,106 @@
+{
+ "style": "parchin-kari",
+ "size": [
+  600,
+  315
+ ],
+ "items": 57,
+ "generators": {
+  "treemap": {
+   "likenessMedian": 0.974,
+   "likenessMin": 0.897,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0873,
+   "nearestMedian": 0.1282,
+   "handMedian": 0.0091,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 250,
+   "pass": true
+  },
+  "rosette": {
+   "likenessMedian": 0.981,
+   "likenessMin": 0.947,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0113,
+   "nearestMedian": 0.0342,
+   "handMedian": 0.0084,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 212,
+   "pass": true
+  },
+  "phyllotaxis": {
+   "likenessMedian": 0.969,
+   "likenessMin": 0.864,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0099,
+   "nearestMedian": 0.018,
+   "handMedian": 0.0083,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 229,
+   "pass": true
+  },
+  "voronoi": {
+   "likenessMedian": 0.971,
+   "likenessMin": 0.896,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.1109,
+   "nearestMedian": 0.1395,
+   "handMedian": 0.0088,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 281,
+   "pass": true
+  },
+  "circlepack": {
+   "likenessMedian": 0.979,
+   "likenessMin": 0.872,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0472,
+   "nearestMedian": 0.0549,
+   "handMedian": 0.0086,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 223,
+   "pass": true
+  },
+  "superformula": {
+   "likenessMedian": 0.99,
+   "likenessMin": 0.89,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0227,
+   "nearestMedian": 0.0377,
+   "handMedian": 0.0088,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 249,
+   "pass": true
+  },
+  "star": {
+   "likenessMedian": 0.988,
+   "likenessMin": 0.898,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0156,
+   "nearestMedian": 0.0318,
+   "handMedian": 0.0089,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 244,
+   "pass": true
+  },
+  "truchet": {
+   "likenessMedian": 0.971,
+   "likenessMin": 0.886,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0804,
+   "nearestMedian": 0.102,
+   "handMedian": 0.0092,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 287,
+   "pass": true
+  }
+ }
+}

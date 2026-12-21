@@ -1,0 +1,22 @@
+{
+ "style": "parchin-kari",
+ "size": [
+  600,
+  315
+ ],
+ "items": 57,
+ "generators": {
+  "treemap": {
+   "likenessMedian": 0.984,
+   "likenessMin": 0.908,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0936,
+   "nearestMedian": 0.1297,
+   "handMedian": 0.0092,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 254,
+   "pass": true
+  }
+ }
+}

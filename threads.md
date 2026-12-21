@@ -735,3 +735,26 @@ cool ground, or be carried further so less of the ground shows. Compare the grou
 against the fixed one, blind, on the earthrise and the night picture.
 **Answer (C-057):** a ground toned dark for dark pictures, with a thin lay-in of local colour, lost on all four pictures
 to C-056's sienna ground, the dark ones included; next to C-056 the brown is not the fault. Both are dials, off. Closed.
+
+### T-067 · Can a generator draw from what a part says, not only from how big it is?
+
+**Status:** open
+**Parent:** C-058
+**Opened:** 2026-12-21
+**Question:** The generators lay out weights only, so two documents whose sections have similar lengths come out alike
+whatever they are about, and nothing in a picture says what its document is about. A part could also carry a kind (a
+term list, a direction in an embedding) that picks its mark or motif. Would that make a set more legible to a reader
+who knows the documents, or only more literal? C-030's lesson stands: whatever the mark is has to be large.
+**Answer:** —
+
+### T-068 · Why do rosette and phyllotaxis keep notes apart by barely more than a second cutting does?
+
+**Status:** open
+**Parent:** C-058
+**Opened:** 2026-12-21
+**Question:** On the 57 notes through parchin-kari, the treemap's closest pair of notes is about ten times further apart
+than one note cut twice; rosette's and phyllotaxis's closest pairs are only a little further than that (C-058). Both
+draw one radial figure whose outline barely changes with the weights, so most of a picture is the same from note to
+note. Would taking the figure's rotation, count or proportion from the parts, not only the colours, open the gap, or is
+a single centred figure the limit?
+**Answer:** —

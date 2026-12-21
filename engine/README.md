@@ -18,6 +18,9 @@ on it: process models where no style covers an operation, and styles of its own 
   stars and rosettes cut from a slab. The functions a pierced screen is drawn with; C-032's generator builds on them.
 - `core/jali-design.js`, `jali-design.mjs`: the jali generator (C-032): a frame, a tiling, strands by Hankin's method or cells,
   bars cut to one width, the carving's errors; on the command line, dials in, PNG, SVG and recipe out.
+- `core/generators.js`, `generate.mjs`: sources drawn from data (C-058): eight geometric layouts that turn weighted parts
+  into an SVG for any style; checked by `check/generators.mjs`, rendered in batches by `service/batch.mjs`. See
+  `docs/generators.md`.
 - `service.js`, `cli.mjs`, `png.js`: the engine as a service (below); `picture-style.js` and `core/picture.js`: what
   patternbook's picture styles share (a picture's palette, regions and their shapes).
 - `studio.js`: the studio API over the styles (list, render, renderAsync, animate, applyImageData, sample), used by

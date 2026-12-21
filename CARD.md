@@ -14,6 +14,82 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-058 · Can a generator turn weighted parts into sources that a style renders as a set, every picture its own?
+
+**Status:** closed
+**Opened:** 2026-12-21
+**From:** Saif, on a pilot outside the engine that drew 57 notes on responsible AI as treemaps of their sections and put
+them through parchin-kari: "add techniques to the patternbook project, to add generators like this that could
+massively produce a lot of images based on existing art styles, templates, some geometrical functions in mathematics".
+
+**1. Where we are.**
+Every source so far is a scene drawn by hand for one picture. C-030 found crafts keep large shapes and strong tones and
+lose small ones. The pilot's treemap through parchin-kari was the look Saif picked from a sheet of 30.
+
+**2. What we are doing.**
+Render the 57 notes (`runs/c058/notes.json`: each note's sections, weighted by word count, a palette per group) through
+each of eight generators in a new `engine/core/generators.js` and parchin-kari, twice (its `seed` 2 and 9), with a new
+batch command (`service/batch.mjs`), measured by `service/check-batch.mjs`.
+
+**3. Why.**
+We don't know whether sources made from data alone stay apart across a set (57 pictures from one generator could read
+as one picture), or whether a craft keeps them.
+
+**4. What is affected.**
+- New: `engine/core/generators.js`, `engine/check/generators.mjs`, `engine/generate.mjs`, `service/batch.mjs`,
+  `service/check-batch.mjs`, the MCP server's `generate` tool, `docs/generators.md`, `runs/c058/`.
+- Changed: `service/mcp.mjs` (the tool, the instructions), `service/README.md`, `engine/README.md`, `README.md` (tools).
+
+**5. Conclusion.**
+- **If** at least 90 % of a generator's pictures keep likeness 0.3 to their source (explore's floor) **and** its closest
+  pair of notes is further apart than one note cut twice (the median distance between seed 2 and seed 9, the craft's own
+  hand) → the generator makes sets, and the batch command is the way to make one.
+- **If** likeness fails → the craft flattens what that generator draws; it stays, marked as not for that craft.
+- **If** a pair of notes comes out closer than one note cut twice → the generator's layout does not carry the
+  differences between parts; it needs variation beyond the weights, or it is cut.
+
+**6. If not done.**
+A site with fifty pages gets one picture drawn fifty times by hand, or none.
+
+**Result (2026-12-21):** all eight pass both conditions, by very different margins (`runs/c058/measure.json`; 600 x 315,
+parchin-kari, likeness and distance on 48 x 48 thumbnails as in explore):
+
+| generator | likeness, median (min) | closest pair of notes | one note cut twice | ratio |
+| --- | --- | --- | --- | --- |
+| voronoi | 0.971 (0.896) | 0.1109 | 0.0088 | 12.6 |
+| treemap | 0.974 (0.897) | 0.0873 | 0.0091 | 9.6 |
+| truchet | 0.971 (0.886) | 0.0804 | 0.0092 | 8.7 |
+| circlepack | 0.979 (0.872) | 0.0472 | 0.0086 | 5.5 |
+| superformula | 0.990 (0.890) | 0.0227 | 0.0088 | 2.6 |
+| star | 0.988 (0.898) | 0.0156 | 0.0089 | 1.8 |
+| rosette | 0.981 (0.947) | 0.0113 | 0.0084 | 1.3 |
+| phyllotaxis | 0.969 (0.864) | 0.0099 | 0.0083 | 1.2 |
+
+**So every generator's pictures follow their sources and no two notes come out as alike as one note cut twice; the
+generators that fill the frame (Voronoi, treemap, Truchet) keep notes about ten times further apart than that, and the
+ones that draw a single centred figure (rosette, phyllotaxis, star) only just clear it.** A note's sections change a
+treemap's whole layout, but a rosette's outline barely moves with them (T-068). Speed: 210 to 290 ms a picture at
+600 x 315, about 0.85 s at 1200 x 630 (57 in 49 s).
+
+One fault showed in the full-size set and was fixed: a treemap tile over a fifth of the picture could take the
+palette's light value, which parchin-kari cuts as its white marble ground, so the recommended-reading note came out
+nearly blank. Large tiles now take only the dark or mid value. Measured again after the fix
+(`runs/c058/measure-treemap-after-fix.json`): likeness 0.984 (0.908), closest pair 0.0936 against 0.0092, ratio 10.2.
+
+`engine/check/generators.mjs` passes: every generator gives a well-formed SVG for 1 to 24 parts at six sizes, the same
+bytes for the same input and different bytes for another seed; treemap areas equal their shares (error 3e-17), packed
+circles never overlap, Voronoi cells tile the frame (error 4e-16), the superformula with m = 4 and n = 2 is the unit
+circle, the {5/2} star's inner radius is 1/φ² (0.381966), and five kinds of bad input are refused with a message.
+
+**Changes made:** the files in field 4; the phyllotaxis default went from 420 discs to 160 after the gallery
+(`runs/c058/gallery.webp`) showed parchin-kari and kantha dropping the small inner ones.
+
+**Limits:** one craft (parchin-kari) and one set of data (57 notes, 11 palettes). The distance is on thumbnails, so it
+measures layout and colour, not what a reader notices; no blind judge looked at the sets. The MCP server's own check
+(`service/check.mjs`) fails its likeness test with and without this change, so that failure predates C-058.
+
+---
+
 ## C-057 · Do a ground toned for the picture and a thin lay-in of local colour take away the brown splotches?
 
 **Status:** closed

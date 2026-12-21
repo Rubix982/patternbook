@@ -1,0 +1,2201 @@
+{
+ "about": "57 notes on responsible AI, each as its sections weighted by word count (C-058). Palette by group.",
+ "items": [
+  {
+   "name": "what-is-responsible-ai",
+   "title": "What Is Responsible AI?",
+   "group": "definitions",
+   "palette": "indigo",
+   "parts": [
+    {
+     "label": "The Term Is Contested",
+     "weight": 91
+    },
+    {
+     "label": "Unpacking the Adjacent Terms",
+     "weight": 395
+    },
+    {
+     "label": "Why Not \"Ethical AI\"?",
+     "weight": 40
+    },
+    {
+     "label": "The Deeper Problem",
+     "weight": 49
+    },
+    {
+     "label": "A Practical Demonstration — The Values Problem",
+     "weight": 367
+    },
+    {
+     "label": "What \"Responsible\" Might Actually Mean",
+     "weight": 148
+    }
+   ]
+  },
+  {
+   "name": "what-is-intelligence",
+   "title": "What Is Intelligence?",
+   "group": "definitions",
+   "palette": "indigo",
+   "parts": [
+    {
+     "label": "The Usual Framing",
+     "weight": 151
+    },
+    {
+     "label": "A Personal Lens — Intelligence as Educational Capacity",
+     "weight": 160
+    },
+    {
+     "label": "The Teaching Criterion as a Hub",
+     "weight": 90
+    },
+    {
+     "label": "Concept Map",
+     "weight": 138
+    },
+    {
+     "label": "Key Thinkers Per Cluster",
+     "weight": 135
+    },
+    {
+     "label": "Open Questions",
+     "weight": 55
+    }
+   ]
+  },
+  {
+   "name": "narrow-ai-vs-agi",
+   "title": "Narrow AI vs. AGI",
+   "group": "definitions",
+   "palette": "indigo",
+   "parts": [
+    {
+     "label": "The Usual Framing",
+     "weight": 200
+    },
+    {
+     "label": "Critique I — AGI Is Not a Meaningful Goal",
+     "weight": 130
+    },
+    {
+     "label": "Critique II — AGI as Capital Narrative",
+     "weight": 224
+    },
+    {
+     "label": "Case Study — What Happens When a Nation Disconnects Its Youth from Productive Struggle",
+     "weight": 546
+    },
+    {
+     "label": "Critique III — The Anthropological Argument",
+     "weight": 251
+    },
+    {
+     "label": "The Dune Lens",
+     "weight": 201
+    },
+    {
+     "label": "The Sharp Political Observation",
+     "weight": 144
+    },
+    {
+     "label": "The Reframed Question",
+     "weight": 77
+    },
+    {
+     "label": "Concept Map",
+     "weight": 228
+    },
+    {
+     "label": "Open Questions",
+     "weight": 161
+    }
+   ]
+  },
+  {
+   "name": "normativity-and-regulation",
+   "title": "Normativity and Regulation",
+   "group": "definitions",
+   "palette": "indigo",
+   "parts": [
+    {
+     "label": "What Is a Normative Claim?",
+     "weight": 136
+    },
+    {
+     "label": "The Normative Taxonomy",
+     "weight": 184
+    },
+    {
+     "label": "Contested ≠ Unprovable",
+     "weight": 176
+    },
+    {
+     "label": "The Dismissal Pattern — Is-Ought Gap Weaponization",
+     "weight": 309
+    },
+    {
+     "label": "Case Study — \"Efficiency Is Good\" as an Invisible Normative Default",
+     "weight": 699
+    },
+    {
+     "label": "Prescriptivity — From Norms to Rules",
+     "weight": 101
+    },
+    {
+     "label": "The Central Question",
+     "weight": 142
+    },
+    {
+     "label": "Connection to Responsible AI",
+     "weight": 110
+    }
+   ]
+  },
+  {
+   "name": "why-regulation",
+   "title": "Why Regulation?",
+   "group": "definitions",
+   "palette": "indigo",
+   "parts": [
+    {
+     "label": "The Setup",
+     "weight": 87
+    },
+    {
+     "label": "The Four Regulatory Forces — Lessig's Framework",
+     "weight": 287
+    },
+    {
+     "label": "The Six Doubts — With Responses",
+     "weight": 821
+    },
+    {
+     "label": "The Collingridge Dilemma — Worth Holding Separately",
+     "weight": 163
+    },
+    {
+     "label": "What This Means for AI Regulation",
+     "weight": 127
+    },
+    {
+     "label": "The Efficiency Norm — Regulation's Invisible Opponent",
+     "weight": 141
+    }
+   ]
+  },
+  {
+   "name": "operationalisation-and-the-venn-diagram",
+   "title": "Operationalisation and the Venn Diagram",
+   "group": "definitions",
+   "palette": "indigo",
+   "parts": [
+    {
+     "label": "The Operationalisation Problem",
+     "weight": 161
+    },
+    {
+     "label": "Why Perfect Objectivity Is the Wrong Goal",
+     "weight": 153
+    },
+    {
+     "label": "The Venn Diagram — The Honest Resolution",
+     "weight": 140
+    },
+    {
+     "label": "What the Venn Diagram Does That \"Objective Fairness\" Cannot",
+     "weight": 191
+    },
+    {
+     "label": "The Tobacco Age Example — The Venn Diagram Working",
+     "weight": 121
+    },
+    {
+     "label": "Rules vs. Standards — The Venn Diagram Over Time",
+     "weight": 130
+    },
+    {
+     "label": "What This Means for AI Regulation Specifically",
+     "weight": 185
+    },
+    {
+     "label": "The Regulatory Bodies Question",
+     "weight": 140
+    }
+   ]
+  },
+  {
+   "name": "fairness-and-bias",
+   "title": "Fairness and Bias in AI",
+   "group": "fairness",
+   "palette": "madder",
+   "parts": [
+    {
+     "label": "Neutrality vs. Fairness — The Starting Distinction",
+     "weight": 136
+    },
+    {
+     "label": "Fairness Across Cultures — Four Cases",
+     "weight": 703
+    },
+    {
+     "label": "Honest Role Design vs. Implicit Accommodation",
+     "weight": 308
+    },
+    {
+     "label": "Compensation Fairness — Where the Line Is",
+     "weight": 141
+    },
+    {
+     "label": "The Startup Equity Trap — A Case Study",
+     "weight": 331
+    },
+    {
+     "label": "Founders Should Not Pay Themselves Lavishly While Employees Suffer",
+     "weight": 322
+    },
+    {
+     "label": "What Hiring and Compensation Algorithms Cannot Do",
+     "weight": 268
+    },
+    {
+     "label": "The Incompatibility of Fairness Metrics",
+     "weight": 206
+    },
+    {
+     "label": "The \"More Data\" Fallacy — Why Scale Amplifies Bias",
+     "weight": 663
+    },
+    {
+     "label": "The Survival of the Best Fit Game — What It Demonstrates",
+     "weight": 217
+    },
+    {
+     "label": "Case Study — Hiring Philosophy as Values Choice: Google, Apple, Amazon",
+     "weight": 1042
+    }
+   ]
+  },
+  {
+   "name": "human-centered-ai-and-systems",
+   "title": "Human-Centered AI and Broken Systems",
+   "group": "fairness",
+   "palette": "madder",
+   "parts": [
+    {
+     "label": "The UK Grading Algorithm — AI as Mirror, Not Cause",
+     "weight": 263
+    },
+    {
+     "label": "Applied to Pakistan — The Cost Gap",
+     "weight": 277
+    },
+    {
+     "label": "The GRE as Barrier of Entry",
+     "weight": 431
+    },
+    {
+     "label": "AI as Entry Point — The Precise Framing",
+     "weight": 258
+    },
+    {
+     "label": "The Two Incomplete Positions",
+     "weight": 206
+    },
+    {
+     "label": "The Self-Fulfilling Prophecy — Why Algorithms Make It Worse",
+     "weight": 141
+    },
+    {
+     "label": "Human-Centered AI — What It Actually Requires",
+     "weight": 229
+    },
+    {
+     "label": "Rationalism vs. Empiricism — The Philosophical Root of HCAI",
+     "weight": 300
+    },
+    {
+     "label": "Machines Have Data. Humans Have Curiosity.",
+     "weight": 419
+    },
+    {
+     "label": "Closed World vs. Open World — The Deeper Divide",
+     "weight": 202
+    },
+    {
+     "label": "What Human-in-the-Loop Actually Requires",
+     "weight": 237
+    },
+    {
+     "label": "HCAI as Civilisational Project — Flipping the Objective Function",
+     "weight": 1038
+    },
+    {
+     "label": "The Software Engineering Talent Pyramid — What HCAI Actually Requires",
+     "weight": 805
+    },
+    {
+     "label": "Level 5 — The Engineer Who Makes Safety Culture Real",
+     "weight": 1199
+    },
+    {
+     "label": "Shneiderman's Two-Dimensional Framework — High Automation AND High Human Control",
+     "weight": 1146
+    }
+   ]
+  },
+  {
+   "name": "value-sensitive-design",
+   "title": "Value Sensitive Design — Embedding Values in AI Development",
+   "group": "fairness",
+   "palette": "madder",
+   "parts": [
+    {
+     "label": "The Implementation Gap",
+     "weight": 150
+    },
+    {
+     "label": "What VSD Is",
+     "weight": 190
+    },
+    {
+     "label": "The Tripartite Methodology",
+     "weight": 627
+    },
+    {
+     "label": "The Three Investigations Together",
+     "weight": 121
+    },
+    {
+     "label": "VSD and the Implementation Gap — Why It Helps",
+     "weight": 105
+    },
+    {
+     "label": "What VSD Adds That Other Frameworks Miss",
+     "weight": 154
+    }
+   ]
+  },
+  {
+   "name": "privacy-transparency-and-accountability",
+   "title": "Privacy, Transparency, and the Accountability Asymmetry",
+   "group": "fairness",
+   "palette": "madder",
+   "parts": [
+    {
+     "label": "The Basic Distinction",
+     "weight": 87
+    },
+    {
+     "label": "The Accountability Asymmetry",
+     "weight": 273
+    },
+    {
+     "label": "Contextual Integrity — The More Precise Framework",
+     "weight": 305
+    },
+    {
+     "label": "The Surveillance Inversion",
+     "weight": 237
+    },
+    {
+     "label": "The AI-Specific Version",
+     "weight": 242
+    },
+    {
+     "label": "Facial Recognition — The Clearest Case",
+     "weight": 240
+    },
+    {
+     "label": "Consent and Its Limits in Big Data",
+     "weight": 300
+    },
+    {
+     "label": "The Generative AI Information Access Problem",
+     "weight": 229
+    }
+   ]
+  },
+  {
+   "name": "ai-model-taxonomy-and-tradeoffs",
+   "title": "AI Model Taxonomy and the Design Tradeoff Matrix",
+   "group": "fairness",
+   "palette": "madder",
+   "parts": [
+    {
+     "label": "The Five Constraints",
+     "weight": 122
+    },
+    {
+     "label": "Why No System Wins on All Five",
+     "weight": 228
+    },
+    {
+     "label": "The Full AI Model Taxonomy",
+     "weight": 958
+    },
+    {
+     "label": "The Full Tradeoff Matrix",
+     "weight": 236
+    },
+    {
+     "label": "The Design Decision Framework",
+     "weight": 265
+    },
+    {
+     "label": "The Responsible AI Layer",
+     "weight": 196
+    },
+    {
+     "label": "The Understanding Problem — Why \"AI Learns Like Humans\" Is Dangerous",
+     "weight": 1475
+    }
+   ]
+  },
+  {
+   "name": "ai-tool-comparison",
+   "title": "AI Tool Comparison",
+   "group": "strategy",
+   "palette": "forest",
+   "parts": [
+    {
+     "label": "Setup",
+     "weight": 86
+    },
+    {
+     "label": "Task A — Mathematics and Basic Programming",
+     "weight": 546
+    },
+    {
+     "label": "Task B — Psychology",
+     "weight": 543
+    },
+    {
+     "label": "Task C — Real-Time Web Browsing",
+     "weight": 870
+    },
+    {
+     "label": "Task D — Business Strategy",
+     "weight": 633
+    },
+    {
+     "label": "Task E — Critical Reasoning",
+     "weight": 597
+    },
+    {
+     "label": "Overall Comparison Summary",
+     "weight": 457
+    },
+    {
+     "label": "What This Exercise Reveals About AI Tools",
+     "weight": 174
+    },
+    {
+     "label": "Personal Reflections — Critical Thinking Through the Comparison",
+     "weight": 599
+    }
+   ]
+  },
+  {
+   "name": "enterprise-ai-strategy-mitr-boomi",
+   "title": "Enterprise AI Strategy — The Real State of Deployment",
+   "group": "strategy",
+   "palette": "forest",
+   "parts": [
+    {
+     "label": "The Headline Gap",
+     "weight": 144
+    },
+    {
+     "label": "Why the Pilot-to-Scale Gap Exists",
+     "weight": 270
+    },
+    {
+     "label": "The Data Core — What Actually Enables AI",
+     "weight": 328
+    },
+    {
+     "label": "The Cost Reality",
+     "weight": 277
+    },
+    {
+     "label": "The Caution Signal — What Executives Actually Think",
+     "weight": 222
+    },
+    {
+     "label": "The Regulatory Landscape",
+     "weight": 125
+    },
+    {
+     "label": "The Key Finding — AI for Strategic Decision Making",
+     "weight": 166
+    }
+   ]
+  },
+  {
+   "name": "ai-opportunity-multi-article-synthesis",
+   "title": "AI Opportunity Identification — Multi-Article Critical Synthesis",
+   "group": "strategy",
+   "palette": "forest",
+   "parts": [
+    {
+     "label": "Individual Article Analysis",
+     "weight": 1136
+    },
+    {
+     "label": "Analysis of Additional Sources",
+     "weight": 1229
+    },
+    {
+     "label": "Cross-Article Synthesis",
+     "weight": 796
+    },
+    {
+     "label": "A Sharper, More Honest Framing",
+     "weight": 324
+    }
+   ]
+  },
+  {
+   "name": "healthcare-ai-case-study",
+   "title": "Healthcare AI — Strategic Decision-Making Case Study",
+   "group": "cases",
+   "palette": "plum",
+   "parts": [
+    {
+     "label": "The Framing Problem",
+     "weight": 150
+    },
+    {
+     "label": "Prediction Machines — Applied to Healthcare",
+     "weight": 345
+    },
+    {
+     "label": "Shneiderman's HCAI Framework — Applied",
+     "weight": 191
+    },
+    {
+     "label": "The Trust Problem — Three Requirements",
+     "weight": 319
+    },
+    {
+     "label": "The Eyeball Test — What AI Cannot Replicate",
+     "weight": 188
+    },
+    {
+     "label": "The Equity Argument — Honest Examination",
+     "weight": 207
+    }
+   ]
+  },
+  {
+   "name": "finance-ai-case-study",
+   "title": "Generative AI in Finance — Strategic Decision-Making Case Study",
+   "group": "cases",
+   "palette": "plum",
+   "parts": [
+    {
+     "label": "The Opening Tension — and Why It Is Poorly Framed",
+     "weight": 200
+    },
+    {
+     "label": "Prediction Machines — Applied to Finance",
+     "weight": 300
+    },
+    {
+     "label": "The Use Case Taxonomy — Reorganized by Stakes",
+     "weight": 215
+    },
+    {
+     "label": "Credit Decisions — The Fairness Problem the Briefing Doesn't Name",
+     "weight": 263
+    },
+    {
+     "label": "Regulation as a Forcing Function",
+     "weight": 186
+    },
+    {
+     "label": "Privacy — The Gap in the Briefing",
+     "weight": 219
+    },
+    {
+     "label": "What the Briefing Gets Right",
+     "weight": 123
+    }
+   ]
+  },
+  {
+   "name": "retail-ai-case-study",
+   "title": "Retail AI — Strategic Decision-Making Case Study",
+   "group": "cases",
+   "palette": "plum",
+   "parts": [
+    {
+     "label": "Name the Source First",
+     "weight": 183
+    },
+    {
+     "label": "What Is Actually Being Described",
+     "weight": 227
+    },
+    {
+     "label": "Prediction Machines — Applied to Retail",
+     "weight": 230
+    },
+    {
+     "label": "The Privacy Problem — Biometric Data at Scale",
+     "weight": 395
+    },
+    {
+     "label": "The Labor Question — The Conspicuous Absence",
+     "weight": 257
+    },
+    {
+     "label": "The Emissions Claim — Limited and Selective",
+     "weight": 154
+    },
+    {
+     "label": "What Is Genuinely Useful Here",
+     "weight": 173
+    },
+    {
+     "label": "Frameworks Summary",
+     "weight": 123
+    }
+   ]
+  },
+  {
+   "name": "manufacturing-ai-case-study",
+   "title": "Manufacturing AI — Strategic Decision-Making Case Study",
+   "group": "cases",
+   "palette": "plum",
+   "parts": [
+    {
+     "label": "Name the Source First",
+     "weight": 124
+    },
+    {
+     "label": "The \"Hallucination Free\" Claim — Stop Here",
+     "weight": 415
+    },
+    {
+     "label": "What Is Actually Being Described",
+     "weight": 178
+    },
+    {
+     "label": "Prediction Machines — Applied to Manufacturing",
+     "weight": 210
+    },
+    {
+     "label": "HCAI Applied — A Better Design Than Most",
+     "weight": 206
+    },
+    {
+     "label": "The Labor Question — A Different Story Than Retail",
+     "weight": 260
+    },
+    {
+     "label": "Safety Case — What a Responsible Deployment Requires",
+     "weight": 244
+    },
+    {
+     "label": "What Is Genuinely Good Design Here",
+     "weight": 178
+    }
+   ]
+  },
+  {
+   "name": "education-ai-case-study",
+   "title": "Education AI — Strategic Decision-Making Case Study",
+   "group": "cases",
+   "palette": "plum",
+   "parts": [
+    {
+     "label": "Name the Source — Differently This Time",
+     "weight": 191
+    },
+    {
+     "label": "Bloom's 2 Sigma — Engage With It Seriously",
+     "weight": 331
+    },
+    {
+     "label": "What Khanmigo Gets Right — Pedagogically",
+     "weight": 268
+    },
+    {
+     "label": "The Counselor Replacement Problem",
+     "weight": 315
+    },
+    {
+     "label": "Historical Figures — A Real Pedagogical Idea With Real Risks",
+     "weight": 258
+    },
+    {
+     "label": "Equity — The Infrastructure Gap",
+     "weight": 197
+    },
+    {
+     "label": "Khan's Regulatory Argument — Engage Directly",
+     "weight": 330
+    },
+    {
+     "label": "The Cheating Question — What Guardrails Actually Mean",
+     "weight": 191
+    }
+   ]
+  },
+  {
+   "name": "concepts--building-responsibly--building-a-responsible-ai-company",
+   "title": "Building a Responsible AI Company — A Framework",
+   "group": "building-responsibly",
+   "palette": "moss",
+   "parts": [
+    {
+     "label": "The Problem with Most AI Company Building Advice",
+     "weight": 155
+    },
+    {
+     "label": "Before You Write a Line of Code",
+     "weight": 402
+    },
+    {
+     "label": "The Build Sequence",
+     "weight": 466
+    },
+    {
+     "label": "Structure and Governance",
+     "weight": 358
+    },
+    {
+     "label": "People and Culture",
+     "weight": 245
+    },
+    {
+     "label": "The Honest Business Case",
+     "weight": 179
+    }
+   ]
+  },
+  {
+   "name": "concepts--building-responsibly--employee-care-and-discretionary-investment",
+   "title": "Employee Care and the Discretionary Investment Problem",
+   "group": "building-responsibly",
+   "palette": "moss",
+   "parts": [
+    {
+     "label": "The Standard Model and Why It Fails",
+     "weight": 245
+    },
+    {
+     "label": "What \"Genuinely on Their Side\" Actually Means",
+     "weight": 167
+    },
+    {
+     "label": "What Genuine Care Actually Requires",
+     "weight": 528
+    },
+    {
+     "label": "What Genuine Care Is Mistaken For",
+     "weight": 261
+    },
+    {
+     "label": "The Tarbiyat Dimension — Why It Cannot Be Faked at Scale",
+     "weight": 219
+    },
+    {
+     "label": "The Gallup Data",
+     "weight": 176
+    },
+    {
+     "label": "The Practical Build Sequence",
+     "weight": 273
+    }
+   ]
+  },
+  {
+   "name": "concepts--building-responsibly--hiring-craft-vs-credential",
+   "title": "Hiring — Craft vs Credential, and the Honest Mutual Expectation",
+   "group": "building-responsibly",
+   "palette": "moss",
+   "parts": [
+    {
+     "label": "The Tension Nobody Names Honestly",
+     "weight": 246
+    },
+    {
+     "label": "The Credential Inflation Structural Diagnosis",
+     "weight": 254
+    },
+    {
+     "label": "The Honest Mutual Expectation",
+     "weight": 358
+    },
+    {
+     "label": "The 3.1 GPA Problem — What to Actually Look For",
+     "weight": 264
+    },
+    {
+     "label": "The Epidemic — Where It Came From",
+     "weight": 342
+    },
+    {
+     "label": "What This Means for Building the Company",
+     "weight": 270
+    }
+   ]
+  },
+  {
+   "name": "concepts--building-responsibly--the-venn-diagram-person",
+   "title": "The Venn Diagram Person — Who AI Products Actually Need",
+   "group": "building-responsibly",
+   "palette": "moss",
+   "parts": [
+    {
+     "label": "The Profile",
+     "weight": 278
+    },
+    {
+     "label": "Why Current Training Doesn't Produce This Person",
+     "weight": 206
+    },
+    {
+     "label": "What Actually Forms This Person",
+     "weight": 241
+    },
+    {
+     "label": "What Happens When This Person Is Absent",
+     "weight": 131
+    },
+    {
+     "label": "The Implication for Team Building",
+     "weight": 183
+    }
+   ]
+  },
+  {
+   "name": "concepts--data-and-consent--data-intimacy-and-ethics-limits",
+   "title": "Data Intimacy, Incentive Misalignment, and the Limits of Embedded Ethics",
+   "group": "data-and-consent",
+   "palette": "harbour",
+   "parts": [
+    {
+     "label": "The Intimacy of Data",
+     "weight": 145
+    },
+    {
+     "label": "The Incentive Misalignment",
+     "weight": 216
+    },
+    {
+     "label": "Incidental Harm vs. Structural Harm",
+     "weight": 284
+    },
+    {
+     "label": "The Biomedical Comparison",
+     "weight": 160
+    },
+    {
+     "label": "Where the Biomedical Comparison Turns",
+     "weight": 318
+    },
+    {
+     "label": "What This Means",
+     "weight": 140
+    }
+   ]
+  },
+  {
+   "name": "concepts--data-and-consent--data-permission-and-litigation",
+   "title": "Data Permission, Fair Use, and the Coming Litigation Wave",
+   "group": "data-and-consent",
+   "palette": "harbour",
+   "parts": [
+    {
+     "label": "The Permission Question That Was Never Asked",
+     "weight": 108
+    },
+    {
+     "label": "The Honest Path Was Available — And Chosen Against",
+     "weight": 153
+    },
+    {
+     "label": "MIT Is MIT — The Standing Permission Argument",
+     "weight": 165
+    },
+    {
+     "label": "The GPL Case — Licences That Were Violated, Not Just Ignored",
+     "weight": 123
+    },
+    {
+     "label": "The Billions Argument — They Had The Money",
+     "weight": 413
+    },
+    {
+     "label": "The Litigation Landscape — What Is Already in Motion",
+     "weight": 202
+    },
+    {
+     "label": "The Tobacco Delay Strategy",
+     "weight": 171
+    },
+    {
+     "label": "The Training Data Provenance Trap",
+     "weight": 123
+    },
+    {
+     "label": "The Anthropic-Specific Position",
+     "weight": 86
+    },
+    {
+     "label": "What Survival Looks Like — The Spotify Moment",
+     "weight": 178
+    },
+    {
+     "label": "The Battle Against Time",
+     "weight": 164
+    }
+   ]
+  },
+  {
+   "name": "concepts--design-and-hci--honest-build-sequence",
+   "title": "The Honest Build Sequence — Plan, Validate, Evaluate, Then Build",
+   "group": "design-and-hci",
+   "palette": "ochre",
+   "parts": [
+    {
+     "label": "The Sequence Almost Nobody Follows",
+     "weight": 136
+    },
+    {
+     "label": "Phase 1 — Write the Plan in Detail",
+     "weight": 262
+    },
+    {
+     "label": "Phase 2 — Validate with Diagrams and Interfaces",
+     "weight": 167
+    },
+    {
+     "label": "Phase 3 — Evaluate Against Frameworks",
+     "weight": 528
+    },
+    {
+     "label": "Phase 4 — Then Build",
+     "weight": 172
+    },
+    {
+     "label": "Why This Connects to PAIR's Definition of HCAI",
+     "weight": 143
+    },
+    {
+     "label": "The Race Logic Argument — Why Nobody Does This",
+     "weight": 29
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--google-ai-principles",
+   "title": "Google's AI Principles (2026) — Critical Analysis",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "The History — Why This Document Exists and What It Used to Say",
+     "weight": 553
+    },
+    {
+     "label": "What This Document Is (2026 Version)",
+     "weight": 122
+    },
+    {
+     "label": "The Three Principles — What They Actually Say",
+     "weight": 173
+    },
+    {
+     "label": "What These Principles Actually Commit Google To",
+     "weight": 386
+    },
+    {
+     "label": "What These Principles Do Not Commit Google To",
+     "weight": 119
+    },
+    {
+     "label": "The Core Tension: Bold Innovation vs. Responsible Development",
+     "weight": 271
+    },
+    {
+     "label": "The \"Foreseeable Risks\" Problem",
+     "weight": 195
+    },
+    {
+     "label": "The PiE Lens: Core Principles or Instrumental Principles?",
+     "weight": 286
+    },
+    {
+     "label": "What Is Genuinely Useful Here",
+     "weight": 252
+    },
+    {
+     "label": "The Ethics-as-Defanging Reading",
+     "weight": 149
+    },
+    {
+     "label": "Collaborative Progress — Who Is Actually Collaborating?",
+     "weight": 237
+    },
+    {
+     "label": "The Sycophancy Loop, Applied",
+     "weight": 207
+    },
+    {
+     "label": "The Structural Summary",
+     "weight": 188
+    },
+    {
+     "label": "Why This Matters More Broadly",
+     "weight": 164
+    },
+    {
+     "label": "Documented Tensions and Critiques",
+     "weight": 457
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--google-pair-guidebook",
+   "title": "Google PAIR Guidebook — People + AI Research (2019)",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "What PAIR Is and Why It Exists",
+     "weight": 185
+    },
+    {
+     "label": "The Six Chapters",
+     "weight": 142
+    },
+    {
+     "label": "Core Framework — Four Constants",
+     "weight": 124
+    },
+    {
+     "label": "Chapter-by-Chapter Detail",
+     "weight": 684
+    },
+    {
+     "label": "Key Design Patterns",
+     "weight": 93
+    },
+    {
+     "label": "13 Confirmed Actionable Guidelines",
+     "weight": 162
+    },
+    {
+     "label": "Comparison with Microsoft's 18 HAX Guidelines",
+     "weight": 193
+    },
+    {
+     "label": "What Academic Analysis Found",
+     "weight": 201
+    },
+    {
+     "label": "The Participatory Gap",
+     "weight": 159
+    },
+    {
+     "label": "Connections to Other Notes",
+     "weight": 150
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--ibm-ai-design-fundamentals",
+   "title": "IBM AI Design Fundamentals",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "Framework Overview",
+     "weight": 152
+    },
+    {
+     "label": "IBM's Definition of Human-Centered AI",
+     "weight": 93
+    },
+    {
+     "label": "Watson Design Principles",
+     "weight": 74
+    },
+    {
+     "label": "Six Principles for Generative AI UX (IBM Research, CHI 2024)",
+     "weight": 138
+    },
+    {
+     "label": "How IBM Operationalises Key Concepts",
+     "weight": 343
+    },
+    {
+     "label": "Carbon for AI — Design System Implementation",
+     "weight": 141
+    },
+    {
+     "label": "Governance Infrastructure",
+     "weight": 73
+    },
+    {
+     "label": "Comparison with Google PAIR and Microsoft HAX",
+     "weight": 197
+    },
+    {
+     "label": "Honest Assessment — What IBM Commits To vs. Claims",
+     "weight": 218
+    },
+    {
+     "label": "Connections to Other Notes",
+     "weight": 133
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--microsoft-18-guidelines-hcai",
+   "title": "Guidelines for Human-AI Interaction — Microsoft Research (2019)",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "Why This Paper Exists",
+     "weight": 170
+    },
+    {
+     "label": "Methodology — Four Phases",
+     "weight": 476
+    },
+    {
+     "label": "The 18 Guidelines — Full Detailed Treatment",
+     "weight": 3632
+    },
+    {
+     "label": "Summary — What Is Most Violated and Why It Matters",
+     "weight": 266
+    },
+    {
+     "label": "The Tensions the Paper Documents",
+     "weight": 142
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--pie-model",
+   "title": "The PiE Model — Puzzle-solving in Ethics",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "Core Philosophy",
+     "weight": 67
+    },
+    {
+     "label": "The Critical Distinction — Core vs. Instrumental Principles",
+     "weight": 161
+    },
+    {
+     "label": "The Core vs. Instrumental Distinction — Full Argument (from CACM paper)",
+     "weight": 451
+    },
+    {
+     "label": "\"The Box\" — Practical Tool for Developers",
+     "weight": 160
+    },
+    {
+     "label": "On the Proliferation of Principles",
+     "weight": 126
+    },
+    {
+     "label": "The PiE Model Architecture — Four Components, Three Layers",
+     "weight": 391
+    },
+    {
+     "label": "The \"No Skin in the Game\" Pattern — Cross-Domain",
+     "weight": 213
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--prediction-machines-agrawal-gans-goldfarb",
+   "title": "Prediction Machines — The Simple Economics of AI",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "The Authors",
+     "weight": 125
+    },
+    {
+     "label": "The Core Thesis — AI as Cheap Prediction",
+     "weight": 259
+    },
+    {
+     "label": "The Prediction vs. Judgment Distinction",
+     "weight": 251
+    },
+    {
+     "label": "The Three Trade-offs",
+     "weight": 240
+    },
+    {
+     "label": "Substitutes and Complements",
+     "weight": 175
+    },
+    {
+     "label": "Power and Prediction (2022) — The Institutional Extension",
+     "weight": 231
+    },
+    {
+     "label": "For AI in Strategic Decision Making",
+     "weight": 268
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--stanford-hai-and-chai-berkeley",
+   "title": "Stanford HAI and CHAI Berkeley — Two Founding Institutes",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "Why These Two Matter",
+     "weight": 36
+    },
+    {
+     "label": "Stanford HAI — Human-Centered Artificial Intelligence Institute",
+     "weight": 433
+    },
+    {
+     "label": "CHAI — Center for Human-Compatible AI, UC Berkeley",
+     "weight": 733
+    },
+    {
+     "label": "The Key Difference",
+     "weight": 152
+    },
+    {
+     "label": "Why Both Matter",
+     "weight": 162
+    },
+    {
+     "label": "Connection to What We've Discussed",
+     "weight": 138
+    }
+   ]
+  },
+  {
+   "name": "concepts--frameworks-and-guidelines--xu-hcai-framework-and-application",
+   "title": "Wei Xu's HCAI Framework — Detailed Notes and Application",
+   "group": "frameworks-and-guidelines",
+   "palette": "teal",
+   "parts": [
+    {
+     "label": "Context and Author",
+     "weight": 92
+    },
+    {
+     "label": "The Three Waves of AI — A Historical Framework",
+     "weight": 249
+    },
+    {
+     "label": "The PC Parallel — History Repeating",
+     "weight": 176
+    },
+    {
+     "label": "The Extended HAI Framework — Three Components",
+     "weight": 340
+    },
+    {
+     "label": "The Black Box Problem",
+     "weight": 105
+    },
+    {
+     "label": "Explainable AI vs. Comprehensible AI — A Critical Distinction",
+     "weight": 322
+    },
+    {
+     "label": "Useful AI",
+     "weight": 143
+    },
+    {
+     "label": "Usable AI",
+     "weight": 409
+    },
+    {
+     "label": "The Human-Machine Teaming Model",
+     "weight": 170
+    },
+    {
+     "label": "The Human Override Problem — Where Xu's Framework Overpromises",
+     "weight": 707
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--ai-on-social-media-and-children",
+   "title": "AI on Social Media and Children — The Case for Prohibition",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The My AI Case — Snapchat",
+     "weight": 180
+    },
+    {
+     "label": "The Philosopher Analogy — Why the Interface Is Not the Point",
+     "weight": 239
+    },
+    {
+     "label": "The Incidental vs. Structural Harm Distinction — Applied Here",
+     "weight": 144
+    },
+    {
+     "label": "The Generational Damage — What the Evidence Shows",
+     "weight": 268
+    },
+    {
+     "label": "Why \"Parents Can Control It\" Fails",
+     "weight": 123
+    },
+    {
+     "label": "The Structural Fixes — Not Guidelines, Prohibition",
+     "weight": 239
+    },
+    {
+     "label": "The Broader Case — Ban AI from Social Media Entirely",
+     "weight": 247
+    },
+    {
+     "label": "Connection to Broader Themes",
+     "weight": 136
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--ai-regulation-ecosystem-and-pace",
+   "title": "AI Regulation — The Ecosystem Framework and the Question of Pace",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Ecosystem Framework — What Is Actually Being Regulated?",
+     "weight": 641
+    },
+    {
+     "label": "You Don't Have to Regulate All Five at Once",
+     "weight": 139
+    },
+    {
+     "label": "The Question of Pace — Is the World Going to Die Without AI?",
+     "weight": 128
+    },
+    {
+     "label": "Slowing Down Is Not a Cost — It Is a Values Choice",
+     "weight": 133
+    },
+    {
+     "label": "The Growth Rate Question — Does the Economy Need 20% Growth to Survive?",
+     "weight": 348
+    },
+    {
+     "label": "The Security Carve-Out — An Honest Position",
+     "weight": 182
+    },
+    {
+     "label": "The Neoliberal Context — Why This Matters Now",
+     "weight": 169
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--categorical-data-exclusion",
+   "title": "Categorical Data Exclusion — Addiction-Based Products",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Core Argument",
+     "weight": 178
+    },
+    {
+     "label": "Minimum Necessary Data — What That Looks Like in Practice",
+     "weight": 213
+    },
+    {
+     "label": "On Consent — Why It Cannot Unlock Broader Collection",
+     "weight": 171
+    },
+    {
+     "label": "The Categories Society Has Already Recognized",
+     "weight": 153
+    },
+    {
+     "label": "Why Data Collection Amplifies the Harm",
+     "weight": 205
+    },
+    {
+     "label": "The Upstream Intervention",
+     "weight": 145
+    },
+    {
+     "label": "Higher Entry Barriers",
+     "weight": 161
+    },
+    {
+     "label": "The Honest Complications",
+     "weight": 228
+    },
+    {
+     "label": "Connection to Responsible AI",
+     "weight": 133
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--employer-monitoring-and-workplace-surveillance",
+   "title": "Employer Monitoring and Workplace Surveillance",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Surface Argument",
+     "weight": 50
+    },
+    {
+     "label": "Five Points Where the Argument Fails",
+     "weight": 673
+    },
+    {
+     "label": "The Trust and Goodwill Problem",
+     "weight": 182
+    },
+    {
+     "label": "The Contextual Integrity Analysis in Full",
+     "weight": 219
+    },
+    {
+     "label": "The Legitimate Version of Employer Interest",
+     "weight": 164
+    },
+    {
+     "label": "The AI Dimension — Algorithmic Management",
+     "weight": 262
+    },
+    {
+     "label": "The EU AI Act Response",
+     "weight": 160
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--environmental-cost-of-ai",
+   "title": "The Environmental Cost of AI — Polluter Pays Applied to Tech",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Physical Reality of \"The Cloud\"",
+     "weight": 164
+    },
+    {
+     "label": "The Extractive Pattern — Not New, Just Digital",
+     "weight": 171
+    },
+    {
+     "label": "The Regulatory Gap",
+     "weight": 117
+    },
+    {
+     "label": "The Principle — If You Take From Nature, You Give Back",
+     "weight": 175
+    },
+    {
+     "label": "What the Framework Should Look Like",
+     "weight": 151
+    },
+    {
+     "label": "The Meta Example",
+     "weight": 112
+    },
+    {
+     "label": "Why Only AI — The Sudden Spike Argument",
+     "weight": 150
+    },
+    {
+     "label": "Arguments Against — And Why They Don't Hold",
+     "weight": 243
+    },
+    {
+     "label": "The Venn Diagram Is Large",
+     "weight": 108
+    },
+    {
+     "label": "The Korangi Case — The Externality Made Concrete",
+     "weight": 432
+    },
+    {
+     "label": "The Water Bill Gap — What You Pay vs. What It Costs",
+     "weight": 318
+    },
+    {
+     "label": "The Sequential Build Argument — What Is the Rush?",
+     "weight": 542
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--ethics-as-defanging",
+   "title": "Ethics as Defanging — How \"AI Ethics\" Neutralises Accountability",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Core Observation",
+     "weight": 95
+    },
+    {
+     "label": "What the \"Ethics\" Frame Achieves",
+     "weight": 353
+    },
+    {
+     "label": "The Think Tank Parallel",
+     "weight": 349
+    },
+    {
+     "label": "The Regulatory Debate — Why \"Overreach\" Only Appears in Tech",
+     "weight": 379
+    },
+    {
+     "label": "What Honest AI Accountability Would Look Like",
+     "weight": 139
+    },
+    {
+     "label": "The PiE Position — Working From Inside",
+     "weight": 154
+    },
+    {
+     "label": "Structural Interventions — What Would Actually Work",
+     "weight": 786
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--gdpr-and-generative-ai-eight-questions",
+   "title": "Eight GDPR Questions When Adopting Generative AI",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "Overview",
+     "weight": 108
+    },
+    {
+     "label": "The Eight Questions",
+     "weight": 1547
+    },
+    {
+     "label": "What the Eight Questions Actually Map To",
+     "weight": 191
+    },
+    {
+     "label": "The Practical Implication for AI Development",
+     "weight": 126
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--goodharts-law-and-the-prestige-trap",
+   "title": "Goodhart's Law, the Prestige Trap, and the FANG Arc",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "Goodhart's Law",
+     "weight": 142
+    },
+    {
+     "label": "Campbell's Law — The Social Science Version",
+     "weight": 198
+    },
+    {
+     "label": "The Prestige Trap",
+     "weight": 192
+    },
+    {
+     "label": "The FANG Arc — A Precise Case Study",
+     "weight": 276
+    },
+    {
+     "label": "The CS Credential Bubble — 30-40 to 445",
+     "weight": 317
+    },
+    {
+     "label": "The Shirky Principle",
+     "weight": 117
+    },
+    {
+     "label": "Where Goodhart's Law Meets AI Hiring",
+     "weight": 147
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--human-safety-in-ai-landscape",
+   "title": "Human Safety in AI — The Landscape of Companies, Incidents, and Regulation",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "Overview",
+     "weight": 88
+    },
+    {
+     "label": "I. Psychological Safety",
+     "weight": 716
+    },
+    {
+     "label": "II. Physical Safety",
+     "weight": 616
+    },
+    {
+     "label": "III. Occupational Safety",
+     "weight": 684
+    },
+    {
+     "label": "The Honest Summary",
+     "weight": 235
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--independent-accountability-institutions",
+   "title": "Independent Accountability Institutions — The Fourth Branch Problem",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Core Problem",
+     "weight": 114
+    },
+    {
+     "label": "The Concept: Independent Agencies and the Fourth Branch",
+     "weight": 160
+    },
+    {
+     "label": "Where Independent Institutions Work",
+     "weight": 179
+    },
+    {
+     "label": "The FEC — A Case Study in Designed Failure",
+     "weight": 319
+    },
+    {
+     "label": "International Models That Work",
+     "weight": 218
+    },
+    {
+     "label": "What a Genuine US Campaign Finance Body Would Require",
+     "weight": 262
+    },
+    {
+     "label": "The Pentagon Accountability Version",
+     "weight": 396
+    },
+    {
+     "label": "Why This Is Constitutionally Possible but Politically Blocked",
+     "weight": 230
+    },
+    {
+     "label": "Connection to AI Governance",
+     "weight": 148
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--neoliberalism-as-operating-system",
+   "title": "Neoliberalism as Operating System",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Core Observation",
+     "weight": 116
+    },
+    {
+     "label": "Where Neoliberalism Appears as the Hidden Variable",
+     "weight": 355
+    },
+    {
+     "label": "The Winner-Takes-All Endgame — What Do You Actually Win?",
+     "weight": 302
+    },
+    {
+     "label": "What the Winner Actually Inherits",
+     "weight": 266
+    },
+    {
+     "label": "Neoliberalism's Documented History",
+     "weight": 245
+    },
+    {
+     "label": "Why AI Is Neoliberalism's Latest Chapter",
+     "weight": 191
+    },
+    {
+     "label": "What Seeing It Changes",
+     "weight": 127
+    },
+    {
+     "label": "The China Threat Narrative — Manufactured Urgency",
+     "weight": 501
+    },
+    {
+     "label": "\"Difficult But Not Impossible\" — The Regulatory Momentum Problem",
+     "weight": 488
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--platform-surveillance-consent-fiction",
+   "title": "Platform Surveillance and the Consent Fiction",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "Why Granular Terms and Conditions Don't Exist",
+     "weight": 217
+    },
+    {
+     "label": "The GDPR Experiment — What Happens When Real Choice Is Offered",
+     "weight": 143
+    },
+    {
+     "label": "The Legal Fiction of Consent",
+     "weight": 282
+    },
+    {
+     "label": "What Granular Consent Would Actually Require",
+     "weight": 150
+    },
+    {
+     "label": "Bundled Consent — GDPR Article 7(4)",
+     "weight": 508
+    },
+    {
+     "label": "LinkedIn Screenshot Detection — Device Sovereignty",
+     "weight": 536
+    },
+    {
+     "label": "Facebook's Cross-Site Tracking — The Full Picture",
+     "weight": 521
+    },
+    {
+     "label": "The Off-Facebook Activity Tool — A Confession Dressed as a Product Launch",
+     "weight": 512
+    },
+    {
+     "label": "Did Regulators Not See This? — The Enforcement Gap",
+     "weight": 1016
+    },
+    {
+     "label": "The Responsibility Inversion — Notice and Consent as Recycling",
+     "weight": 957
+    },
+    {
+     "label": "The 2012 Facebook Deal — What Was Actually Reasonable",
+     "weight": 1077
+    },
+    {
+     "label": "The Through-Line",
+     "weight": 205
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--privacy-permanent-record-and-social-media",
+   "title": "Privacy, the Permanent Record, and Social Media",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "What Privacy Is Actually Protecting",
+     "weight": 152
+    },
+    {
+     "label": "The Permanent Record Problem",
+     "weight": 338
+    },
+    {
+     "label": "The Right to Be Forgotten",
+     "weight": 238
+    },
+    {
+     "label": "Social Media Is Designed Against Contextual Integrity",
+     "weight": 158
+    },
+    {
+     "label": "The Crab Mentality — Social Enforcement of Participation",
+     "weight": 308
+    },
+    {
+     "label": "What Non-Participation Is Actually Protecting",
+     "weight": 210
+    },
+    {
+     "label": "The Architectural Risk vs. The Bad Actor Risk",
+     "weight": 191
+    },
+    {
+     "label": "The Honest Reframe",
+     "weight": 168
+    },
+    {
+     "label": "The Generational Reckoning — Social Media's Product Cycle Completed",
+     "weight": 1438
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--privacy-theory-reference",
+   "title": "Privacy Theory — Key Scholars and Frameworks",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Dimensions of Privacy (Taxonomy)",
+     "weight": 213
+    },
+    {
+     "label": "James Rachels — \"Why Privacy Is Important\" (1975)",
+     "weight": 388
+    },
+    {
+     "label": "Carissa Véliz — \"Privacy is Power\" (2021)",
+     "weight": 484
+    },
+    {
+     "label": "Helen Nissenbaum — Contextual Integrity",
+     "weight": 875
+    },
+    {
+     "label": "Anita Allen — Privacy, Civil Rights, and Unpopular Privacy",
+     "weight": 379
+    },
+    {
+     "label": "Danielle Citron and Mary Anne Franks — Intimate Privacy",
+     "weight": 462
+    },
+    {
+     "label": "How These Frameworks Connect",
+     "weight": 167
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--rawls-and-distributive-justice",
+   "title": "Rawls and Distributive Justice",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "Who Is John Rawls",
+     "weight": 56
+    },
+    {
+     "label": "The Veil of Ignorance — The Core Thought Experiment",
+     "weight": 170
+    },
+    {
+     "label": "The Two Principles Rawls Argues You Would Choose",
+     "weight": 208
+    },
+    {
+     "label": "The Maximin Rule",
+     "weight": 78
+    },
+    {
+     "label": "Distribution — The Allocative Framework",
+     "weight": 153
+    },
+    {
+     "label": "A Two-Part Distribution Framework — Beyond Rawls",
+     "weight": 169
+    },
+    {
+     "label": "The Rizq Connection — Personal Accountability as Distribution",
+     "weight": 157
+    },
+    {
+     "label": "How Rawls Applies to AI Distribution Systems",
+     "weight": 169
+    },
+    {
+     "label": "The Rawls Critique — Where the Framework Has Limits",
+     "weight": 305
+    }
+   ]
+  },
+  {
+   "name": "concepts--political-economy--technology-and-authoritarianism",
+   "title": "Technology and Authoritarianism — Do Artifacts Have Politics?",
+   "group": "political-economy",
+   "palette": "wine",
+   "parts": [
+    {
+     "label": "The Starting Point",
+     "weight": 90
+    },
+    {
+     "label": "Winner's Argument — Nuclear Technology",
+     "weight": 233
+    },
+    {
+     "label": "The Same Argument Applied to AI",
+     "weight": 268
+    },
+    {
+     "label": "The China Case — Speed, Cost, and What's Hidden",
+     "weight": 225
+    },
+    {
+     "label": "The Democratic Dilemma",
+     "weight": 210
+    },
+    {
+     "label": "Where Authoritarianism Has Hidden Costs",
+     "weight": 237
+    },
+    {
+     "label": "The Winner Question for AI",
+     "weight": 179
+    },
+    {
+     "label": "Sources and Further Reading",
+     "weight": 67
+    }
+   ]
+  },
+  {
+   "name": "concepts--reference--peoples-guide-to-ai",
+   "title": "A People's Guide to AI — Notes",
+   "group": "reference",
+   "palette": "umber",
+   "parts": [
+    {
+     "label": "What Makes This Different",
+     "weight": 75
+    },
+    {
+     "label": "Key Ideas Worth Keeping",
+     "weight": 328
+    },
+    {
+     "label": "Connections to What We've Built",
+     "weight": 49
+    }
+   ]
+  },
+  {
+   "name": "concepts--reference--recommended-reading",
+   "title": "Recommended Reading — AI Ethics and Human-Centered AI",
+   "group": "reference",
+   "palette": "umber",
+   "parts": [
+    {
+     "label": "Priority 1 — Read These First",
+     "weight": 1620
+    },
+    {
+     "label": "Priority 2 — Worth Reading When Time Allows",
+     "weight": 262
+    },
+    {
+     "label": "How These Connect to What We've Built",
+     "weight": 199
+    }
+   ]
+  },
+  {
+   "name": "concepts--technical-ai--biosecurity-risk",
+   "title": "AI & Biosecurity Risk",
+   "group": "technical-ai",
+   "palette": "slate",
+   "parts": [
+    {
+     "label": "Why Biosecurity Is The Highest-Stakes Domain",
+     "weight": 76
+    },
+    {
+     "label": "The Threat Model",
+     "weight": 56
+    },
+    {
+     "label": "The \"Uplift\" Concept",
+     "weight": 36
+    },
+    {
+     "label": "The Dual-Use Core",
+     "weight": 40
+    },
+    {
+     "label": "What's Being Done",
+     "weight": 66
+    },
+    {
+     "label": "The Open Source Problem",
+     "weight": 37
+    },
+    {
+     "label": "GPT-5.2 Benchmark",
+     "weight": 25
+    }
+   ]
+  },
+  {
+   "name": "concepts--technical-ai--dataset-geography-and-cultural-representation",
+   "title": "Dataset Geography and Cultural Representation",
+   "group": "technical-ai",
+   "palette": "slate",
+   "parts": [
+    {
+     "label": "The Root Problem",
+     "weight": 76
+    },
+    {
+     "label": "The Dataset Geography Problem",
+     "weight": 155
+    },
+    {
+     "label": "The Ibn Rushd Problem — Factual Accuracy, Not Just Diversity",
+     "weight": 308
+    },
+    {
+     "label": "Why Downstream Patches Don't Work",
+     "weight": 127
+    },
+    {
+     "label": "What Building the Dataset Actually Requires",
+     "weight": 319
+    },
+    {
+     "label": "The Consent and Partnership Requirement",
+     "weight": 187
+    },
+    {
+     "label": "The Commercial Incentive Problem",
+     "weight": 165
+    },
+    {
+     "label": "The Per-Culture Dataset Framework",
+     "weight": 165
+    }
+   ]
+  },
+  {
+   "name": "concepts--technical-ai--explainability-gap-and-mechanistic-interpretability",
+   "title": "Explainability, the Mechanistic Gap, and Why the Right Question Was Always Harder",
+   "group": "technical-ai",
+   "palette": "slate",
+   "parts": [
+    {
+     "label": "The Explainability Promise vs. Reality",
+     "weight": 86
+    },
+    {
+     "label": "The Incident Scenario — What Explainability Actually Needs to Deliver",
+     "weight": 222
+    },
+    {
+     "label": "Why This Matters for Governance",
+     "weight": 122
+    },
+    {
+     "label": "Mechanistic Interpretability as Forensics",
+     "weight": 141
+    },
+    {
+     "label": "What Standards for Safer LMs Would Actually Require",
+     "weight": 238
+    },
+    {
+     "label": "Fluency vs. Understanding — The Kaggle Problem",
+     "weight": 303
+    },
+    {
+     "label": "Two Questions — Which One Were You Asking?",
+     "weight": 226
+    },
+    {
+     "label": "The Math Genius Filter — A Cultural Construction",
+     "weight": 393
+    },
+    {
+     "label": "The Field Is Now Asking Your Question",
+     "weight": 198
+    }
+   ]
+  },
+  {
+   "name": "concepts--technical-ai--iam-access-control-gap",
+   "title": "The IAM / Access Control Gap in AI",
+   "group": "technical-ai",
+   "palette": "slate",
+   "parts": [
+    {
+     "label": "The Core Architectural Problem",
+     "weight": 58
+    },
+    {
+     "label": "The \"Jailbreak As Key\" Insight",
+     "weight": 61
+    },
+    {
+     "label": "Why Cryptographic IAM Inside The Model Is Hard",
+     "weight": 57
+    },
+    {
+     "label": "Machine Unlearning — Why \"Just Remove It\" Fails",
+     "weight": 43
+    },
+    {
+     "label": "What Would Actually Work",
+     "weight": 39
+    },
+    {
+     "label": "The Cheat Code Analogy",
+     "weight": 55
+    }
+   ]
+  },
+  {
+   "name": "concepts--technical-ai--safety-as-mimicry",
+   "title": "AI Safety As Mimicry, Not Values",
+   "group": "technical-ai",
+   "palette": "slate",
+   "parts": [
+    {
+     "label": "The Core Problem",
+     "weight": 57
+    },
+    {
+     "label": "What RLHF Actually Trains",
+     "weight": 41
+    },
+    {
+     "label": "The Superficial Safety Alignment Hypothesis (SSAH)",
+     "weight": 46
+    },
+    {
+     "label": "Implication",
+     "weight": 37
+    }
+   ]
+  }
+ ]
+}

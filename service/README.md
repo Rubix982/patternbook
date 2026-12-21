@@ -35,11 +35,20 @@ or with one command: `claude mcp add patternbook -- node <path to>/service/mcp.m
 | `render` | a source (`{ svg }`, `{ image_path }` or `{ handle }`) through one style at a size; saves it, returns a preview and a handle. Style `source` shows the source itself |
 | `explore` | the same source through several very different styles at once (from many sections, the most different of a larger trial), as a contact sheet with a handle each; `sections`, `exclude`, `seed`, and `min_likeness` (0.3 keeps the scene recognisable) narrow it |
 | `chain` | one craft printed through another, in turn |
+| `generate` | a source drawn from data, not by hand: `parts` (a list of `{ label, weight }`) laid out by a geometric generator (`treemap`, `rosette`, `phyllotaxis`, `voronoi`, `circlepack`, `superformula`, `star`, `truchet`) and rendered through a `style`; or `batch`, many items each with its own parts, saved to `out_dir` with a contact sheet (C-058, `docs/generators.md`) |
 | `save` | an earlier result to a file, at another size if asked |
 
 Sizes: `cover` 1100 x 770 (a post's cover), `square` 1080 x 1080, `portrait` 1080 x 1350, `story` 1080 x 1920,
 `card` 1200 x 630, `banner` 1500 x 500, or `width` and `height`. The same call gives the same bytes every time;
 `seed` gives a different hand or a different set.
+
+## Many pictures at once
+
+`node service/batch.mjs <manifest.json> --out <dir> [--sheet <sheet.png>] [--report <report.json>] [--svg]` renders a
+manifest: a generator and a style named once in `defaults`, and items each with a `name` and `parts`. It reports each
+picture's time and likeness to its source. `node service/check-batch.mjs <items.json> --style <id> --out <file>` measures
+every generator on a set: likeness, each picture's nearest other picture, and the style's own variation between two
+cuttings of one picture as the baseline (C-058). The format and the generators are in `docs/generators.md`.
 
 ## Drawing scenes that survive a craft
 
