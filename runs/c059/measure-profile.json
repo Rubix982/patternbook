@@ -1,0 +1,58 @@
+{
+ "style": "parchin-kari",
+ "size": [
+  400,
+  400
+ ],
+ "items": 57,
+ "generators": {
+  "harmonograph": {
+   "likenessMedian": 0.968,
+   "likenessMin": 0.822,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0378,
+   "nearestMedian": 0.05,
+   "handMedian": 0.0098,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 253,
+   "pass": true
+  },
+  "spirograph": {
+   "likenessMedian": 0.976,
+   "likenessMin": 0.942,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0465,
+   "nearestMedian": 0.0575,
+   "handMedian": 0.0108,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 261,
+   "pass": true
+  },
+  "swirl": {
+   "likenessMedian": 0.976,
+   "likenessMin": 0.924,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0613,
+   "nearestMedian": 0.088,
+   "handMedian": 0.0101,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 269,
+   "pass": true
+  },
+  "agate": {
+   "likenessMedian": 0.977,
+   "likenessMin": 0.813,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0626,
+   "nearestMedian": 0.0924,
+   "handMedian": 0.0096,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 248,
+   "pass": true
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "style": "parchin-kari",
+ "size": [
+  600,
+  200
+ ],
+ "items": 57,
+ "generators": {
+  "waves": {
+   "likenessMedian": 0.97,
+   "likenessMin": 0.673,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0368,
+   "nearestMedian": 0.146,
+   "handMedian": 0.012,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 221,
+   "pass": true
+  }
+ }
+}

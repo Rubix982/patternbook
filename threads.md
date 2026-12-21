@@ -757,4 +757,20 @@ than one note cut twice; rosette's and phyllotaxis's closest pairs are only a li
 draw one radial figure whose outline barely changes with the weights, so most of a picture is the same from note to
 note. Would taking the figure's rotation, count or proportion from the parts, not only the colours, open the gap, or is
 a single centred figure the limit?
+**Answer (partial, C-059):** not the limit: curved centred figures whose whole shape moves with the parts (agate,
+swirl, spirograph, harmonograph) keep notes 3.9 to 6.5 times further apart than one note cut twice. Rosette and
+phyllotaxis themselves are unchanged, so the question stays open for them.
+
+### T-069 · Would people use a matching profile picture and banner drawn from their own data?
+
+**Status:** open
+**Parent:** C-059
+**Opened:** 2026-12-21
+**Question:** Saif: "what kind of art styles combined with profile pictures and backgrounds do you think would go viral on
+social media?" What has spread before was either the person transformed (Lensa's avatars in December 2022, the
+Ghibli-style portraits of March 2025) or the person's data made into a picture they post as evidence about themselves
+(Spotify Wrapped, GitHub Skyline). The generators already make both classes from data. A kit, one profile picture and
+one banner in one craft and palette, drawn from a person's public data (GitHub languages and commit year, say), is the
+smallest version. The cheap test is behaviour, not opinion: make kits for ten people and count how many set the picture
+as their profile within a week. None is a real answer too.
 **Answer:** —

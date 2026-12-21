@@ -1,0 +1,63 @@
+{
+ "style": "parchin-kari",
+ "size": [
+  600,
+  200
+ ],
+ "items": 57,
+ "generators": {
+  "waves": {
+   "likenessMedian": 0.976,
+   "likenessMin": 0,
+   "likenessAtLeast03": 0.93,
+   "nearestMin": 0.0047,
+   "nearestMedian": 0.1233,
+   "handMedian": 0.0117,
+   "pairsWithinHand": 1,
+   "closest": [
+    [
+     "concepts--political-economy--gdpr-and-generative-ai-eight-questions",
+     "concepts--reference--peoples-guide-to-ai"
+    ]
+   ],
+   "msPerPicture": 214,
+   "pass": false
+  },
+  "flowfield": {
+   "likenessMedian": 0.962,
+   "likenessMin": 0.837,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.1185,
+   "nearestMedian": 0.1724,
+   "handMedian": 0.0111,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 232,
+   "pass": true
+  },
+  "contours": {
+   "likenessMedian": 0.958,
+   "likenessMin": 0.703,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0973,
+   "nearestMedian": 0.154,
+   "handMedian": 0.0128,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 242,
+   "pass": true
+  },
+  "ripples": {
+   "likenessMedian": 0.947,
+   "likenessMin": 0.667,
+   "likenessAtLeast03": 1,
+   "nearestMin": 0.0715,
+   "nearestMedian": 0.1385,
+   "handMedian": 0.0135,
+   "pairsWithinHand": 0,
+   "closest": [],
+   "msPerPicture": 286,
+   "pass": true
+  }
+ }
+}

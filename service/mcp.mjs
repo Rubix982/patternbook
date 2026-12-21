@@ -14,7 +14,7 @@ import { dirname, join, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Renderer, PRESETS } from './renderer.mjs';
 import { buildIndex, search, snippet } from './knowledge.mjs';
-import { generate, GENERATORS, GENERATOR_NAMES, PALETTE_NAMES } from '../engine/core/generators.js';
+import { generate, GENERATORS, GENERATOR_NAMES, PALETTE_NAMES, CLASSES, generatorsOf } from '../engine/core/generators.js';
 import { runBatch } from './batch.mjs';
 
 const renderer = new Renderer(), knowledge = buildIndex();
@@ -219,22 +219,25 @@ const Palette = z.union([z.string(), z.array(z.string())]).describe(`A palette n
 server.registerTool('generate', {
   title: 'Generate',
   description: 'Draw a source from data instead of by hand, and render it through a style. Give parts, a list of { label, weight } ' +
-    '(a document\'s sections by length, a budget\'s lines, a survey\'s answers), and a generator: ' +
-    GENERATOR_NAMES.map((g) => `${g}: ${GENERATORS[g].about}`).join(' ') + ' The same parts, options and seed give the same picture. ' +
+    '(a document\'s sections by length, a budget\'s lines, a survey\'s answers), and a generator. Two classes: backgrounds fill the frame ' +
+    '(default 1500x500): ' + generatorsOf('background').map((g) => `${g}: ${GENERATORS[g].about}`).join(' ') +
+    ' Profile pictures are one centred figure (default 1080x1080; frame "circle" rings it): ' + generatorsOf('profile').map((g) => `${g}: ${GENERATORS[g].about}`).join(' ') +
+    ' The same parts, options and seed give the same picture. ' +
     'With batch instead of parts, many at once: each item its own name and parts, all through the same generator and style, saved to out_dir with a contact sheet.',
   inputSchema: { generator: z.string().describe(`One of: ${GENERATOR_NAMES.join(', ')}.`),
     parts: z.array(Part).optional().describe('One picture\'s parts.'),
     batch: z.array(z.object({ name: z.string().describe('File-safe name for the output.'), parts: z.array(Part), seed: z.union([z.number(), z.string()]).optional(), palette: Palette.optional() })).optional()
       .describe('Many pictures: each item\'s own parts (and optionally seed and palette).'),
     palette: Palette.optional(), seed: z.union([z.number(), z.string()]).optional().describe('The generator\'s seed. Default: the parts\' labels (one picture) or each item\'s name (batch).'),
-    frame: z.string().optional().describe('"none" (default) or "border".'),
+    frame: z.string().optional().describe('"none" (default), "border", or "circle" for a profile picture.'),
     style: z.string().optional().describe('A style to render through; "source" (default) for the drawing itself.'),
     dials: z.record(z.string(), z.any()).optional().describe('The style\'s dials by key; see describe_style.'),
     ...Size, out_path: z.string().optional().describe('One picture: where to save (.webp or .png).'), out_dir: z.string().optional().describe('A batch: the folder for its pictures and sheet.png.'),
     format: z.string().optional().describe('webp (default) or png') },
 }, async ({ generator, parts, batch, palette, seed, frame, style, dials, preset, width, height, out_path, out_dir, format }) => {
   if (!!parts === !!batch) throw new Error('Give parts for one picture, or batch for many, not both.');
-  const size = sizeOf(preset, width, height);
+  if (!GENERATORS[generator]) throw new Error(`Unknown generator "${generator}". Backgrounds: ${generatorsOf('background').join(', ')}. Profile pictures: ${generatorsOf('profile').join(', ')}.`);
+  const size = preset || width || height ? sizeOf(preset, width, height) : CLASSES[GENERATORS[generator].class];
   if (parts) {
     const { svg, recipe } = generate(generator, parts, { width: size[0], height: size[1], palette, seed, frame });
     const r = await run({ svg }, style || 'source', dials || {}, size, undefined), path = await save(r.handle, out_path, format);

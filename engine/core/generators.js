@@ -75,6 +75,10 @@ function frame(o, pal) {
     return `<rect x="${f(m)}" y="${f(m)}" width="${f(o.width - 2 * m)}" height="${f(o.height - 2 * m)}" fill="none" stroke="${pal[0]}" stroke-width="${f(m * 0.35)}"/>` +
       `<rect x="${f(m * 1.6)}" y="${f(m * 1.6)}" width="${f(o.width - 3.2 * m)}" height="${f(o.height - 3.2 * m)}" fill="none" stroke="${pal[3]}" stroke-width="${f(m * 0.12)}"/>`;
   }
+  if (o.frame === 'circle') {
+    const R = Math.min(o.width, o.height) / 2 - o.margin * 0.4;
+    return `<circle cx="${f(o.width / 2)}" cy="${f(o.height / 2)}" r="${f(R)}" fill="none" stroke="${pal[0]}" stroke-width="${f(o.margin * 0.3)}"/>`;
+  }
   return '';
 }
 const wrap = (o, pal, body) =>
@@ -261,7 +265,8 @@ function superformulaGen(parts, o, pal, r) {
 export const starInner = (n, k) => Math.cos((Math.PI * k) / n) / Math.cos((Math.PI * (k - 1)) / n);
 function star(parts, o, pal, r) {
   const n = Math.max(5, Math.min(16, parts.length * 2)), k = n >= 8 ? 3 : 2, rho = starInner(n, k);
-  const cx = o.width / 2, cy = o.height / 2, R = Math.min(o.width, o.height) / 2 - o.margin, rot = r() * TAU;
+  // the ring of dots sits at 1.1 R, so R leaves room for it inside the frame (a profile picture's circle, C-059)
+  const cx = o.width / 2, cy = o.height / 2, R = (Math.min(o.width, o.height) / 2 - o.margin) / 1.14, rot = r() * TAU;
   const poly = (Rs, turn) => `M${Array.from({ length: 2 * n }, (_, j) => {
     const a = rot + turn + (j * Math.PI) / n, rr = j % 2 ? Rs * rho : Rs;
     return `${f(cx + rr * Math.cos(a))} ${f(cy + rr * Math.sin(a))}`;
@@ -294,18 +299,328 @@ function truchet(parts, o, pal, r) {
   return bg + arcs;
 }
 
+// ================================================================ curves (C-059)
+// Smooth, moving shapes for the two classes: backgrounds (full-bleed: waves, flowfield, contours, ripples) and profile
+// pictures (one centred figure: harmonograph, spirograph, swirl, agate). Filled bands carry the data as area wherever
+// the construction allows; strokes are kept thick, since crafts lose thin lines (C-030).
+
+// Catmull-Rom through the points, as cubic Béziers: a smooth path, open or closed.
+export function smoothPath(pts, closed = false) {
+  const n = pts.length;
+  if (n < 2) return '';
+  if (n < 3) return `M${f(pts[0][0])} ${f(pts[0][1])}L${f(pts[1][0])} ${f(pts[1][1])}${closed ? 'Z' : ''}`;
+  const P = (i) => (closed ? pts[((i % n) + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]);
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+  for (let i = 0, last = closed ? n : n - 1; i < last; i++) {
+    const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d + (closed ? 'Z' : '');
+}
+
+// A scalar field sampled on a grid one cell wider than the frame on every side, the outer ring set far below any level,
+// so every level line closes inside the grid.
+export function sampleField(fn, x0, y0, w, h, nx) {
+  const ny = Math.max(4, Math.round((nx * h) / w)), sx = w / (nx - 1), sy = h / (ny - 1), NX = nx + 2, NY = ny + 2;
+  const F = new Float64Array(NX * NY).fill(-1e12);
+  let lo = Infinity, hi = -Infinity;
+  const vals = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const v = fn(x0 + i * sx, y0 + j * sy);
+    F[(j + 1) * NX + (i + 1)] = v; vals.push(v);
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  vals.sort((a, b) => a - b);
+  return { F, NX, NY, sx, sy, x0, y0, lo, hi, quantile: (q) => vals[Math.min(vals.length - 1, Math.max(0, Math.floor(q * vals.length)))] };
+}
+
+// Marching squares: the closed loops where the field crosses level t, in frame coordinates. With fill-rule evenodd the
+// loops of one level together fill exactly where the field is above it.
+export function isolines(G, t) {
+  const { F, NX, NY } = G, at = (i, j) => F[j * NX + i];
+  const pt = new Map(), adj = new Map();
+  const edge = (k, x, y) => { if (!pt.has(k)) pt.set(k, [G.x0 + (x - 1) * G.sx, G.y0 + (y - 1) * G.sy]); return k; };
+  const cross = (va, vb) => (t - va) / (vb - va);
+  const link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+    const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1);
+    const code = (a > t ? 8 : 0) | (b > t ? 4 : 0) | (c > t ? 2 : 0) | (d > t ? 1 : 0);
+    if (code === 0 || code === 15) continue;
+    const T = () => edge(`h${i},${j}`, i + cross(a, b), j), R = () => edge(`v${i + 1},${j}`, i + 1, j + cross(b, c));
+    const B = () => edge(`h${i},${j + 1}`, i + cross(d, c), j + 1), L = () => edge(`v${i},${j}`, i, j + cross(a, d));
+    const mid = (a + b + c + d) / 4 > t;
+    switch (code) {
+      case 1: case 14: link(L(), B()); break;
+      case 2: case 13: link(B(), R()); break;
+      case 3: case 12: link(L(), R()); break;
+      case 4: case 11: link(T(), R()); break;
+      case 6: case 9: link(T(), B()); break;
+      case 7: case 8: link(T(), L()); break;
+      case 5: if (mid) { link(T(), L()); link(R(), B()); } else { link(T(), R()); link(L(), B()); } break;
+      case 10: if (mid) { link(T(), R()); link(L(), B()); } else { link(T(), L()); link(R(), B()); } break;
+    }
+  }
+  const loops = [], seen = new Set();
+  for (const start of adj.keys()) {
+    if (seen.has(start)) continue;
+    const loop = [];
+    let prev = null, cur = start;
+    while (cur && !seen.has(cur)) {
+      seen.add(cur); loop.push(pt.get(cur));
+      const next = (adj.get(cur) || []).find((k) => k !== prev && !seen.has(k));
+      prev = cur; cur = next;
+    }
+    if (loop.length > 3) loops.push(loop);
+  }
+  return loops;
+}
+// filled bands: the frame in the lowest band's colour, then each level's region above it in the next colour.
+// Levels at the field's quantiles of the parts' cumulative shares, so each band's area is its part's share.
+function bands(parts, G, pal, shift, line) {
+  let out = '', acc = 0;
+  parts.forEach((p, k) => {
+    if (k === 0) { acc += p.share; return; }
+    const loops = isolines(G, G.quantile(acc));
+    acc += p.share;
+    if (!loops.length) return;
+    out += `<path d="${loops.map((l) => smoothPath(l, true)).join('')}" fill="${tone(pal, k + shift)}" fill-rule="evenodd"${line ? ` stroke="${line}" stroke-width="${f(line === pal[4] ? 3 : 1.6)}"` : ''}/>`;
+  });
+  return `<rect x="${f(G.x0)}" y="${f(G.y0)}" width="${f((G.NX - 3) * G.sx)}" height="${f((G.NY - 3) * G.sy)}" fill="${tone(pal, shift)}"/>` + out;
+}
+
+// ---------------------------------------------------------------- waves (background)
+// Ribbons whose edges are sums of a few sines, tilted so they read as moving, not as a horizon; ribbon width by weight.
+function waves(parts, o, pal, r) {
+  const W = o.width, H = o.height, D = Math.hypot(W, H), cx = W / 2, cy = H / 2;
+  const tilt = (r() < 0.5 ? -1 : 1) * (12 + r() * 16), th = (tilt * Math.PI) / 180;
+  // the ribbons share out what the frame shows across the tilted axis, not the whole rotated square: spread over the
+  // square, a note's widest ribbon could fill the frame alone (C-059's first measurement)
+  const span = W * Math.abs(Math.sin(th)) + H * Math.abs(Math.cos(th));
+  const harm = [1, 2, 3].map((k) => ({ fr: k + r() * 0.6, ph: r() * TAU, amp: (span * 0.09) / k })), drift = harm.map(() => (r() - 0.5) * 1.2);
+  let acc = 0, out = '';
+  parts.forEach((p, k) => {
+    const base = k === 0 ? -D : -span / 2 + span * acc;
+    const edgePts = Array.from({ length: 97 }, (_, s) => {
+      const x = -D / 2 + (D * s) / 96, u = (x + D / 2) / D;
+      const y = base + harm.reduce((a, h, j) => a + h.amp * Math.sin(TAU * h.fr * u + h.ph + k * drift[j]), 0);
+      return [cx + x, cy + y];
+    });
+    const shape = smoothPath(edgePts) + `L${f(cx + D / 2)} ${f(cy + D)}L${f(cx - D / 2)} ${f(cy + D)}Z`;
+    out += `<path d="${shape}" fill="${tone(pal, k)}"/>`;
+    acc += p.share;
+  });
+  return `<g transform="rotate(${f(tilt)} ${f(cx)} ${f(cy)})">${out}</g>`;
+}
+
+// ---------------------------------------------------------------- flowfield (background)
+// A stream function made of one Gaussian vortex per part (strength by weight, turning either way); the velocity is its
+// curl, so the flow neither sources nor sinks. Evenly spaced streamlines (Jobard & Lefer 1997) traced by RK2.
+export function vortexField(parts, o, r) {
+  const W = o.width, H = o.height, S = Math.min(W, H);
+  const vs = parts.map((p) => ({ x: r() * W, y: r() * H, s: (r() < 0.5 ? -1 : 1) * (0.6 + p.share * 2), sig: S * (0.22 + 0.35 * Math.sqrt(p.share)), i: p.i }));
+  const shear = { a: S * 0.15 * (r() - 0.5), k: TAU / (W * (0.6 + r())), ph: r() * TAU };
+  const vel = (x, y) => {
+    let u = 0, v = shear.a * shear.k * Math.cos(shear.k * x + shear.ph); // a gentle shear, ψ = a·sin(kx + φ)
+    for (const q of vs) {
+      const dx = x - q.x, dy = y - q.y, e = Math.exp(-(dx * dx + dy * dy) / (2 * q.sig * q.sig)) * q.s;
+      u += -dy * e; v += dx * e; // curl of s·σ²·exp(−r²/2σ²): (∂ψ/∂y, −∂ψ/∂x)
+    }
+    return [u, v];
+  };
+  const owner = (x, y) => { let best = 0, bv = -1; vs.forEach((q, k) => { const w = Math.abs(q.s) * Math.exp(-((x - q.x) ** 2 + (y - q.y) ** 2) / (2 * q.sig * q.sig)); if (w > bv) { bv = w; best = k; } }); return vs[best].i; };
+  return { vel, owner, vortices: vs };
+}
+export function streamlines(vel, W, H, dsep, r, maxSteps = 400) {
+  const cell = dsep / 2, gw = Math.ceil(W / cell) + 1, grid = new Map(), lines = [], h = dsep / 4, dtest = dsep * 0.5;
+  const key = (x, y) => `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
+  const near = (x, y, d, own) => {
+    const gx = Math.floor(x / cell), gy = Math.floor(y / cell), R = Math.ceil(d / cell);
+    for (let j = gy - R; j <= gy + R; j++) for (let i = gx - R; i <= gx + R; i++) for (const p of grid.get(`${i},${j}`) || []) if (p.l !== own && (p.x - x) ** 2 + (p.y - y) ** 2 < d * d) return true;
+    return false;
+  };
+  const step = (x, y, dir) => {
+    const [u1, v1] = vel(x, y), m1 = Math.hypot(u1, v1);
+    if (m1 < 1e-9) return null;
+    const mx = x + (dir * h * u1) / m1 / 2, my = y + (dir * h * v1) / m1 / 2, [u2, v2] = vel(mx, my), m2 = Math.hypot(u2, v2);
+    if (m2 < 1e-9) return null;
+    return [x + (dir * h * u2) / m2, y + (dir * h * v2) / m2];
+  };
+  const seeds = [];
+  for (let y = dsep / 2; y < H; y += dsep) for (let x = dsep / 2; x < W; x += dsep) seeds.push([x + (r() - 0.5) * dsep * 0.6, y + (r() - 0.5) * dsep * 0.6]);
+  for (let i = seeds.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [seeds[i], seeds[j]] = [seeds[j], seeds[i]]; }
+  for (const [sx, sy] of seeds) {
+    if (near(sx, sy, dsep, -1)) continue;
+    const id = lines.length, halves = [];
+    for (const dir of [1, -1]) {
+      const pts = [];
+      let p = [sx, sy];
+      for (let s = 0; s < maxSteps; s++) {
+        p = step(p[0], p[1], dir);
+        if (!p || p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H || near(p[0], p[1], dtest, id)) break;
+        if (pts.length > 8 && (pts[0][0] - p[0]) ** 2 + (pts[0][1] - p[1]) ** 2 < h * h) break;
+        pts.push(p);
+      }
+      halves.push(pts);
+    }
+    const line = [...halves[1].reverse(), [sx, sy], ...halves[0]];
+    if (line.length < 6) continue;
+    for (const [x, y] of line) { const k = key(x, y); (grid.get(k) || grid.set(k, []).get(k)).push({ x, y, l: id }); }
+    lines.push(line);
+  }
+  return lines;
+}
+function flowfield(parts, o, pal, r) {
+  const { vel, owner } = vortexField(parts, o, r), dsep = Math.min(o.width, o.height) / o.density;
+  const lines = streamlines(vel, o.width, o.height, dsep, r);
+  return lines.map((l) => {
+    const m = l[Math.floor(l.length / 2)], c = tone(pal, owner(m[0], m[1]));
+    return `<path d="${smoothPath(l.filter((_, k) => k % 2 === 0 || k === l.length - 1))}" fill="none" stroke="${c}" stroke-width="${f(dsep * 0.56)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------- contours (background)
+// A terrain of one Gaussian hill per part (height by weight) over a low ripple, cut into filled bands at the quantiles
+// of the parts' cumulative shares, so each band covers its part's share of the frame; level lines drawn between.
+function contours(parts, o, pal, r) {
+  const W = o.width, H = o.height, S = Math.min(W, H);
+  const hills = parts.map((p) => ({ x: r() * W, y: r() * H, h: 0.4 + p.share * 3, sig: S * (0.25 + 0.45 * r()) }));
+  const wav = [0, 1].map(() => ({ kx: (TAU * (1 + r() * 2)) / W, ky: (TAU * (1 + r() * 2)) / H, ph: r() * TAU }));
+  const fn = (x, y) => hills.reduce((a, q) => a + q.h * Math.exp(-((x - q.x) ** 2 + (y - q.y) ** 2) / (2 * q.sig * q.sig)), 0) +
+    0.12 * wav.reduce((a, w) => a + Math.sin(w.kx * x + w.ph) * Math.cos(w.ky * y - w.ph), 0);
+  return bands(parts, sampleField(fn, 0, 0, W, H, o.grid), pal, Math.floor(r() * 3), pal[0]);
+}
+
+// ---------------------------------------------------------------- ripples (background)
+// Circular waves from one source per part (amplitude by weight), added: their interference makes the curls. Banded at
+// the cumulative shares like contours.
+function ripples(parts, o, pal, r) {
+  const W = o.width, H = o.height, S = Math.min(W, H), lam = S * (0.35 + r() * 0.25);
+  const src = parts.map((p) => ({ x: (r() * 1.6 - 0.3) * W, y: (r() * 1.6 - 0.3) * H, a: 0.5 + p.share * 2, ph: r() * TAU, k: (TAU / lam) * (0.8 + r() * 0.4) }));
+  const fn = (x, y) => src.reduce((a, q) => { const d = Math.hypot(x - q.x, y - q.y); return a + (q.a * Math.cos(q.k * d + q.ph)) / (1 + d / (S * 1.5)); }, 0);
+  return bands(parts, sampleField(fn, 0, 0, W, H, o.grid), pal, Math.floor(r() * 3), null);
+}
+
+// ---------------------------------------------------------------- profile pictures: shared frame
+const disc = (o) => ({ cx: o.width / 2, cy: o.height / 2, R: Math.min(o.width, o.height) / 2 - o.margin });
+
+// ---------------------------------------------------------------- harmonograph (profile)
+// Two damped pendulums per axis: x(t) = Σ A sin(f t + p) e^(−d t), frequencies near small whole ratios. The trace is
+// shared out among the parts in time, each part a stretch of the curve by its weight.
+function harmonograph(parts, o, pal, r) {
+  const { cx, cy, R } = disc(o), [fa, fb] = [[2, 3], [3, 4], [1, 2], [2, 5], [3, 5], [1, 3]][Math.floor(r() * 6)];
+  // each y pendulum a quarter turn after its x partner, so the trace turns round instead of swinging along a diagonal
+  const d = 0.016 + r() * 0.01, T = Math.log(1 / 0.12) / d, p1 = r() * TAU, p2 = r() * TAU, det = () => (r() - 0.5) * 0.03;
+  const xs = [{ fr: fa + det(), ph: p1, a: 1 }, { fr: fb + det(), ph: p2, a: 0.55 + r() * 0.4 }];
+  const ys = [{ fr: fa + det(), ph: p1 + Math.PI / 2 + (r() - 0.5) * 0.3, a: 1 }, { fr: fb + det(), ph: p2 + Math.PI / 2 + (r() - 0.5) * 0.3, a: xs[1].a }];
+  const N = 9000, pts = [];
+  for (let s = 0; s <= N; s++) {
+    const t = (s / N) * T, e = Math.exp(-d * t), sum = (qs) => qs.reduce((acc, q) => acc + q.a * Math.sin(q.fr * t + q.ph), 0) * e;
+    pts.push([sum(xs), sum(ys)]);
+  }
+  const mx = Math.max(...pts.map((q) => Math.max(Math.abs(q[0]), Math.abs(q[1])))) || 1;
+  const P = pts.map(([x, y]) => [cx + (x / mx) * R, cy + (y / mx) * R]);
+  // the trace decays inward, so the parts run from the outside in, each a stretch of time by its weight
+  let acc = 0, out = '';
+  parts.forEach((p, k) => {
+    const lo = Math.floor(acc * N), hi = Math.min(N, Math.floor((acc + p.share) * N) + 1);
+    acc += p.share;
+    if (hi - lo > 2) out += `<path d="M${P.slice(lo, hi).map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}" fill="none" stroke="${tone(pal, k)}" stroke-width="${f(R * o.weight)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  });
+  return out;
+}
+
+// ---------------------------------------------------------------- spirograph (profile)
+// One hypotrochoid per part, outer to inner: x = (R−r)cos t + d cos((R−r)t/r), y = (R−r)sin t − d sin((R−r)t/r).
+// With r/R = p/q in lowest terms the curve closes after t = 2πp.
+// r/R = p/q in lowest terms; d as a fraction of r. Returns the closed curve sampled over its full period, t in [0, 2πp).
+export function hypotrochoid(p, q, dOverR, steps) {
+  const rr = p / q, d = dOverR * rr, k = (1 - rr) / rr;
+  return Array.from({ length: steps }, (_, s) => { const t = (s / steps) * TAU * p; return [(1 - rr) * Math.cos(t) + d * Math.cos(k * t), (1 - rr) * Math.sin(t) - d * Math.sin(k * t)]; });
+}
+const RATIOS = [[2, 5], [3, 7], [3, 8], [4, 9], [5, 12], [2, 7], [3, 10], [5, 13], [4, 11], [3, 11]];
+function spirograph(parts, o, pal, r) {
+  const { cx, cy, R } = disc(o);
+  let scale = 1, out = '';
+  parts.slice(0, 10).forEach((p, k) => {
+    const [pn, qn] = RATIOS[Math.floor(r() * RATIOS.length)];
+    const raw = hypotrochoid(pn, qn, 0.7 + r() * 0.45, 260 * qn), mx = Math.max(...raw.map(([x, y]) => Math.hypot(x, y)));
+    const rot = r() * TAU, cs = Math.cos(rot), sn = Math.sin(rot);
+    const pts = raw.map(([x, y]) => [cx + ((x * cs - y * sn) / mx) * R * scale, cy + ((x * sn + y * cs) / mx) * R * scale]);
+    // drawn as a line, not filled: a curve that crosses itself, filled, leaves thin shards (C-059's first gallery)
+    out += `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="none" stroke="${tone(pal, k)}" stroke-width="${f(R * o.weight)}" stroke-linejoin="round"/>`;
+    scale = Math.max(0.2, scale - Math.max(0.08, p.share * 0.7));
+  });
+  return out;
+}
+
+// ---------------------------------------------------------------- swirl (profile)
+// A disc in rings, one per part, ring area by weight (radius √ of the cumulative share), cut by m arms that wind as
+// θ = θ0 + 2πj/m + τ(ρ/R)^1.2: a pinwheel vortex. Arms alternate between the ring's value and the next.
+function swirl(parts, o, pal, r) {
+  const { cx, cy, R } = disc(o), m = 5 + Math.floor(r() * 5), tau = (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2.4), th0 = r() * TAU, S = 14;
+  const arm = (j, rho) => th0 + (TAU * j) / m + tau * Math.pow(rho / R, 1.2);
+  const at = (rho, th) => [cx + rho * Math.cos(th), cy + rho * Math.sin(th)];
+  let out = '', inner = 0, acc = 0;
+  parts.forEach((p, k) => {
+    acc += p.share;
+    const outer = R * Math.sqrt(Math.min(1, acc));
+    for (let j = 0; j < m; j++) {
+      const pts = [];
+      for (let s = 0; s <= S; s++) { const rho = inner + ((outer - inner) * s) / S; pts.push(at(rho, arm(j, rho))); }
+      for (let s = 1; s <= S; s++) pts.push(at(outer, arm(j, outer) + ((TAU / m) * s) / S));
+      for (let s = S - 1; s >= 0; s--) { const rho = inner + ((outer - inner) * s) / S; pts.push(at(rho, arm(j + 1, rho))); }
+      for (let s = S - 1; s >= 1; s--) pts.push(at(inner, arm(j, inner) + ((TAU / m) * s) / S));
+      out += `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${tone(pal, k + (j % 2))}"/>`;
+    }
+    inner = outer;
+  });
+  return out + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R * 0.06)}" fill="${pal[3]}"/>`;
+}
+
+// ---------------------------------------------------------------- agate (profile)
+// Nested closed curves ρ(θ) = Rk(1 + Σ a sin(kθ + φ)), outer to inner, the harmonics drifting a little from layer to
+// layer like the bands of a cut agate; layer area by weight (Rk = R√ of the share still inside).
+function agate(parts, o, pal, r) {
+  const { cx, cy, R } = disc(o), harm = [2, 3, 5].map((k) => ({ k, a: 0.025 + r() * 0.05, ph: r() * TAU, drift: (r() - 0.5) * 0.9 }));
+  let out = '', left = 1;
+  parts.forEach((p, n) => {
+    const Rk = R * 0.92 * Math.sqrt(left);
+    const pts = Array.from({ length: 160 }, (_, s) => {
+      const th = (s / 160) * TAU, rho = Rk * (1 + harm.reduce((a, h) => a + h.a * Math.sin(h.k * th + h.ph + n * h.drift), 0));
+      return [cx + rho * Math.cos(th), cy + rho * Math.sin(th)];
+    });
+    out += `<path d="${smoothPath(pts, true)}" fill="${tone(pal, n)}" stroke="${pal[4]}" stroke-width="${f(R * 0.008 + 1)}"/>`;
+    left -= p.share;
+  });
+  return out + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R * 0.05)}" fill="${pal[3]}"/>`;
+}
+
 export const GENERATORS = {
-  treemap: { about: 'Squarified treemap: one tile per part, area by weight, a mark in each tile.', defaults: { gap: 14 }, make: treemap },
-  rosette: { about: 'Polar petals: one petal per part, length by the square root of its weight.', defaults: {}, make: rosette },
-  phyllotaxis: { about: "Vogel's sunflower model: discs on the golden angle, consecutive runs coloured by part.", defaults: { count: 160 }, make: phyllotaxis },
-  voronoi: { about: 'Lloyd-relaxed Voronoi cells grouped by angle into one region per part, area by weight.', defaults: { count: 90, relax: 2, gap: 5 }, make: voronoi },
-  circlepack: { about: 'One circle per part, area by weight, packed by a spiral search.', defaults: { gap: 8 }, make: circlepack },
-  superformula: { about: "Gielis's superformula: nested rings, the part count as symmetry, ring width by weight.", defaults: {}, make: superformulaGen },
-  star: { about: 'An n-fold star rosette as in girih: nested stars, one layer per part, band width by weight.', defaults: {}, make: star },
-  truchet: { about: "Smith's quarter-circle Truchet tiles, the grid shared out among the parts in reading order.", defaults: { count: 96 }, make: truchet },
+  // backgrounds: fill the frame edge to edge, nothing in the middle asking for attention
+  treemap: { class: 'background', about: 'Squarified treemap: one tile per part, area by weight, a mark in each tile.', defaults: { gap: 14 }, make: treemap },
+  voronoi: { class: 'background', about: 'Lloyd-relaxed Voronoi cells grouped by angle into one region per part, area by weight.', defaults: { count: 90, relax: 2, gap: 5 }, make: voronoi },
+  truchet: { class: 'background', about: "Smith's quarter-circle Truchet tiles, the grid shared out among the parts in reading order.", defaults: { count: 96 }, make: truchet },
+  waves: { class: 'background', about: 'Tilted ribbons whose edges are sums of sines; ribbon width by weight.', defaults: {}, make: waves },
+  flowfield: { class: 'background', about: 'Evenly spaced streamlines round one vortex per part (strength by weight), the flow being the curl of a stream function.', defaults: { density: 16 }, make: flowfield },
+  contours: { class: 'background', about: 'A terrain of one hill per part cut into filled bands at the parts\' cumulative shares, so each band covers its share; level lines between.', defaults: { grid: 150 }, make: contours },
+  ripples: { class: 'background', about: 'Circular waves from one source per part, added; their interference banded so each band covers its part\'s share.', defaults: { grid: 150 }, make: ripples },
+  // profile pictures: one centred figure, square by default
+  rosette: { class: 'profile', about: 'Polar petals: one petal per part, length by the square root of its weight.', defaults: {}, make: rosette },
+  phyllotaxis: { class: 'profile', about: "Vogel's sunflower model: discs on the golden angle, consecutive runs coloured by part.", defaults: { count: 160 }, make: phyllotaxis },
+  circlepack: { class: 'profile', about: 'One circle per part, area by weight, packed by a spiral search.', defaults: { gap: 8 }, make: circlepack },
+  superformula: { class: 'profile', about: "Gielis's superformula: nested rings, the part count as symmetry, ring width by weight.", defaults: {}, make: superformulaGen },
+  star: { class: 'profile', about: 'An n-fold star rosette as in girih: nested stars, one layer per part, band width by weight.', defaults: {}, make: star },
+  harmonograph: { class: 'profile', about: 'The trace of two damped pendulums per axis, each y a quarter turn after its x; the parts share the trace in time by weight, outside in.', defaults: { weight: 0.016 }, make: harmonograph },
+  spirograph: { class: 'profile', about: 'Nested hypotrochoids, one per part, drawn as lines; each closes after 2πp turns for r/R = p/q.', defaults: { weight: 0.018 }, make: spirograph },
+  swirl: { class: 'profile', about: 'A pinwheel vortex: rings by weight (area), cut by winding arms that alternate in value.', defaults: {}, make: swirl },
+  agate: { class: 'profile', about: 'Nested wavy rings like a cut agate, the harmonics drifting layer to layer; layer area by weight.', defaults: {}, make: agate },
 };
+export const CLASSES = { background: [1500, 500], profile: [1080, 1080] };
+export const generatorsOf = (cls) => Object.keys(GENERATORS).filter((g) => GENERATORS[g].class === cls);
 export const GENERATOR_NAMES = Object.keys(GENERATORS);
-export const COMMON_DEFAULTS = { width: 1100, height: 770, margin: 24, frame: 'none' };
+// size: the class's (a 1500 x 500 banner for backgrounds, a 1080 x 1080 square for profile pictures) unless given
+export const COMMON_DEFAULTS = { margin: 24, frame: 'none' };
 
 // generate(name, items, opts) -> { svg, recipe }; opts: width, height, margin, frame ('none' | 'border'), palette
 // (a name or five colours), seed (number or string), and the generator's own (gap, count, relax).
@@ -314,10 +629,11 @@ export function generate(name, items, given = {}) {
   const g = GENERATORS[name];
   if (!g) throw new Error(`Unknown generator "${name}". Generators: ${GENERATOR_NAMES.join(', ')}.`);
   const parts = partsOf(items), seed = opts.seed ?? parts.map((p) => p.label).join('|');
-  const o = { ...COMMON_DEFAULTS, ...g.defaults, ...opts };
+  const [cw, ch] = CLASSES[g.class];
+  const o = { width: cw, height: ch, ...COMMON_DEFAULTS, ...g.defaults, ...opts };
   for (const k of ['width', 'height']) if (!(o[k] >= 16 && o[k] <= 4096)) throw new Error(`${k} must be 16 to 4096.`);
-  if (!['none', 'border'].includes(o.frame)) throw new Error('frame is "none" or "border".');
+  if (!['none', 'border', 'circle'].includes(o.frame)) throw new Error('frame is "none", "border" or "circle" (a ring round a profile picture).');
   const pal = paletteOf(opts.palette, seed);
   const svg = wrap(o, pal, g.make(parts, o, pal, rng(seed)));
-  return { svg, recipe: { generator: name, seed: typeof seed === 'number' ? seed : String(seed), palette: pal, ...Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'palette' && k !== 'seed')), parts: parts.map((p) => ({ label: p.label, weight: p.weight })) } };
+  return { svg, recipe: { generator: name, class: g.class, seed: typeof seed === 'number' ? seed : String(seed), palette: pal, ...Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'palette' && k !== 'seed')), parts: parts.map((p) => ({ label: p.label, weight: p.weight })) } };
 }

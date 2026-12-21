@@ -35,7 +35,7 @@ or with one command: `claude mcp add patternbook -- node <path to>/service/mcp.m
 | `render` | a source (`{ svg }`, `{ image_path }` or `{ handle }`) through one style at a size; saves it, returns a preview and a handle. Style `source` shows the source itself |
 | `explore` | the same source through several very different styles at once (from many sections, the most different of a larger trial), as a contact sheet with a handle each; `sections`, `exclude`, `seed`, and `min_likeness` (0.3 keeps the scene recognisable) narrow it |
 | `chain` | one craft printed through another, in turn |
-| `generate` | a source drawn from data, not by hand: `parts` (a list of `{ label, weight }`) laid out by a geometric generator (`treemap`, `rosette`, `phyllotaxis`, `voronoi`, `circlepack`, `superformula`, `star`, `truchet`) and rendered through a `style`; or `batch`, many items each with its own parts, saved to `out_dir` with a contact sheet (C-058, `docs/generators.md`) |
+| `generate` | a source drawn from data, not by hand: `parts` (a list of `{ label, weight }`) laid out by one of sixteen geometric generators in two classes, backgrounds (`treemap`, `voronoi`, `truchet`, `waves`, `flowfield`, `contours`, `ripples`; default 1500 x 500) and profile pictures (`rosette`, `phyllotaxis`, `circlepack`, `superformula`, `star`, `harmonograph`, `spirograph`, `swirl`, `agate`; default 1080 x 1080), and rendered through a `style`; or `batch`, many items each with its own parts, saved to `out_dir` with a contact sheet (C-058, C-059, `docs/generators.md`) |
 | `save` | an earlier result to a file, at another size if asked |
 
 Sizes: `cover` 1100 x 770 (a post's cover), `square` 1080 x 1080, `portrait` 1080 x 1350, `story` 1080 x 1920,

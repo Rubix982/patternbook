@@ -11,14 +11,14 @@
 //
 // Any default can be overridden per item: generator, style ("source" for the drawing itself), dials, seed (the
 // generator's; the item's name when not given), craft_seed (the style's own seed dial), palette (a name or five
-// colours), frame, margin, preset or width and height, format (webp or png), quality. Every picture is saved as
+// colours), frame, margin, preset or width and height (default: the generator's class size), format (webp or png), quality. Every picture is saved as
 // <out>/<name>.<format>; --svg also saves each source; the report gives each picture's time and likeness (how far the
 // result's brightness follows its source's, Pearson r over 48 x 48 thumbnails, as explore's min_likeness).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Renderer, PRESETS } from './renderer.mjs';
-import { generate } from '../engine/core/generators.js';
+import { generate, GENERATORS, CLASSES } from '../engine/core/generators.js';
 
 export function likeness(a, b) {
   const la = [], lb = [];
@@ -32,7 +32,8 @@ export function likeness(a, b) {
 export const dist = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length * 0.75 * 255); };
 
 const SAFE = /^[A-Za-z0-9._-]+$/;
-const sizeOf = (o) => (o.width || o.height ? [o.width, o.height] : PRESETS[o.preset || 'cover']);
+// a size given, or a preset, or the generator's class (a 1500 x 500 banner for backgrounds, a 1080 x 1080 square for profiles)
+const sizeOf = (o) => (o.width || o.height ? [o.width, o.height] : o.preset ? PRESETS[o.preset] : GENERATORS[o.generator] ? CLASSES[GENERATORS[o.generator].class] : PRESETS.cover);
 
 // runBatch(manifest, { out, sheet, svg, keep }, renderer) -> report; with keep, results carry their handles and
 // 48 x 48 pixels so a caller can measure them, and the caller drops the handles.

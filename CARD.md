@@ -14,6 +14,85 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-059 · Do generators built from curves, in two classes (backgrounds and profile pictures), make sets as C-058's did?
+
+**Status:** closed
+**Opened:** 2026-12-21
+**From:** Saif, on C-058's 57 notes: "These are geometric, but polygonish, more sine wavy, moving, curlish art possible
+as a template? Like two classes, one background, one profile picture."
+
+**1. Where we are.**
+C-058's eight generators are built from straight edges and arcs. All eight passed on the 57 notes through parchin-kari;
+the frame-filling ones kept notes about ten times further apart than one note cut twice, the centred figures only just
+apart.
+
+**2. What we are doing.**
+Measure eight generators built from curves, four backgrounds (`waves`, `flowfield`, `contours`, `ripples`) and four
+profile pictures (`harmonograph`, `spirograph`, `swirl`, `agate`), on the same 57 notes through parchin-kari, by C-058's
+two conditions, with every generator given a class that sets its default size.
+
+**3. Why.**
+We don't know whether curves keep a set apart as the frame-filling polygons did, or whether a craft that cuts stone
+pieces keeps thin curved lines at all.
+
+**4. What is affected.**
+- `engine/core/generators.js` (eight generators, `CLASSES`, `generatorsOf`, class sizes, frame `circle`, and the shared
+  `smoothPath`, `sampleField`, `isolines`, `vortexField`, `streamlines`, `hypotrochoid`), `engine/check/generators.mjs`,
+  `engine/generate.mjs`, `service/batch.mjs` and the `generate` tool (class sizes), `docs/generators.md`, the READMEs,
+  `runs/c059/`.
+
+**5. Conclusion.**
+- **If** a generator passes both C-058 conditions → it joins its class as a way to make sets.
+- **If** a line-drawn one (harmonograph, spirograph, flowfield) fails likeness → stone inlay loses lines; mark it for
+  stitch and print crafts, not inlay.
+- **If** a pair of notes comes out closer than one note cut twice → the layout does not carry the parts' differences.
+
+**6. If not done.**
+Sets stay angular: every page header and every badge built from tiles, cells or polygons.
+
+**Result (2026-12-21):** all eight pass both conditions, three of them after a fix found while making them
+(`runs/c059/measure-background.json` at 600 x 200, `measure-profile.json` at 400 x 400, `measure-waves-after-fix.json`;
+parchin-kari, measures as in C-058):
+
+| class | generator | likeness, median (min) | closest pair of notes | one note cut twice | ratio |
+| --- | --- | --- | --- | --- | --- |
+| background | flowfield | 0.962 (0.837) | 0.1185 | 0.0111 | 10.7 |
+| background | contours | 0.958 (0.703) | 0.0973 | 0.0128 | 7.6 |
+| background | ripples | 0.947 (0.667) | 0.0715 | 0.0135 | 5.3 |
+| background | waves | 0.970 (0.673) | 0.0368 | 0.0120 | 3.1 |
+| profile | agate | 0.977 (0.813) | 0.0626 | 0.0096 | 6.5 |
+| profile | swirl | 0.976 (0.924) | 0.0613 | 0.0101 | 6.1 |
+| profile | spirograph | 0.976 (0.942) | 0.0465 | 0.0108 | 4.3 |
+| profile | harmonograph | 0.968 (0.822) | 0.0378 | 0.0098 | 3.9 |
+
+**So curves make sets as the polygons did: the flow field keeps notes as far apart as C-058's Voronoi and treemap
+(10.7 times one note cut twice), and the curved centred figures keep them 3.9 to 6.5 times apart, against 1.2 to 2.6 for
+C-058's.** A single centred figure is not the limit T-068 feared; what separates notes is how much of the figure's
+shape the parts move. The line-drawn ones kept their likeness through stone inlay (spirograph's lowest 0.942,
+harmonograph's 0.822), so the second branch did not happen.
+
+Faults found while making them, each fixed before the numbers above:
+- `harmonograph` drew a diagonal smear: its x and y pendulums swung in step. Each y now runs a quarter turn after its
+  x, and the trace decays in about 50 turns instead of 330, so each turn has some 120 samples.
+- `spirograph` drew spikes: the period was computed from r/R rounded to thousandths (3/7 became 429/1000, so 429 turns
+  in 660 samples). The ratios are kept as whole numbers, and each curve closes after p turns (checked to 3e-15).
+- `waves` shared its ribbons over the whole rotated square, far taller than the frame, so one note's widest ribbon
+  could fill the frame alone: one picture came out flat (likeness 0) and one pair of notes closer than one note cut
+  twice. The ribbons now share what the frame shows across the tilt; measured again, it passes (ratio 3.1).
+- `star` (C-058) put its ring of dots outside a profile picture's circle frame; its radius is now 1/1.14 of the
+  frame's, so the dots stay inside. C-058's star numbers were measured before this.
+
+`engine/check/generators.mjs` passes with the new checks: a level line of a cone is its circle (within 0.007 px),
+filled bands cover their shares (within 0.0001), streamlines keep 0.51 of their spacing apart, every hypotrochoid
+closes, a bad frame is refused, and every generator's default size is its class's. Galleries:
+`runs/c059/gallery-backgrounds.webp`, `runs/c059/gallery-profiles.webp` (source, parchin-kari and aari).
+
+**Limits:** one craft and one set of data, as C-058. The profile pictures were measured at 400 x 400 and the
+backgrounds at 600 x 200; their full sizes were looked at, not measured. Rosette and phyllotaxis themselves are
+unchanged, so T-068 stays open for them.
+
+---
+
 ## C-058 · Can a generator turn weighted parts into sources that a style renders as a set, every picture its own?
 
 **Status:** closed

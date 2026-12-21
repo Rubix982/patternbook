@@ -5,11 +5,11 @@
 //   node engine/generate.mjs list
 //   node engine/generate.mjs <generator> (--parts <parts.json> | --weights 5,3,2) --out <file.svg> [key=value ...]
 //
-// parts.json is a list of { "label": ..., "weight": ... }. Keys: width, height, margin, frame (none | border), palette
+// parts.json is a list of { "label": ..., "weight": ... }. Keys: width, height, margin, frame (none | border | circle), palette
 // (a name), seed, and the generator's own (gap, count, relax). Writes <file.svg> and <file>.json (the recipe).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { generate, GENERATORS, GENERATOR_NAMES, PALETTE_NAMES } from './core/generators.js';
+import { generate, GENERATORS, PALETTE_NAMES, CLASSES, generatorsOf } from './core/generators.js';
 
 const args = process.argv.slice(2), opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null), [name] = args;
 if (!name || name === 'help' || name === '--help') {
@@ -17,7 +17,10 @@ if (!name || name === 'help' || name === '--help') {
   process.exit(0);
 }
 if (name === 'list') {
-  for (const g of GENERATOR_NAMES) console.log(`${g.padEnd(13)} ${GENERATORS[g].about}`);
+  for (const cls of Object.keys(CLASSES)) {
+    console.log(`${cls === 'background' ? 'Backgrounds' : 'Profile pictures'} (default ${CLASSES[cls].join(' x ')}):`);
+    for (const g of generatorsOf(cls)) console.log(`  ${g.padEnd(13)} ${GENERATORS[g].about}`);
+  }
   console.log(`\npalettes: ${PALETTE_NAMES.join(', ')}`);
   process.exit(0);
 }
