@@ -1,0 +1,161 @@
+{
+ "user": "Rubix982",
+ "read": "2026-12-21",
+ "repos": 50,
+ "languages": {
+  "HTML": 5,
+  "JavaScript": 6,
+  "Python": 18,
+  "Kotlin": 1,
+  "Go": 4,
+  "Lua": 1,
+  "TypeScript": 1,
+  "Shell": 2,
+  "C++": 1,
+  "Smali": 1,
+  "Rust": 1,
+  "Makefile": 1
+ },
+ "months": [
+  {
+   "month": "2026-01",
+   "contributions": 34
+  },
+  {
+   "month": "2026-02",
+   "contributions": 30
+  },
+  {
+   "month": "2026-03",
+   "contributions": 49
+  },
+  {
+   "month": "2026-04",
+   "contributions": 91
+  },
+  {
+   "month": "2026-05",
+   "contributions": 110
+  },
+  {
+   "month": "2026-06",
+   "contributions": 73
+  },
+  {
+   "month": "2026-07",
+   "contributions": 297
+  },
+  {
+   "month": "2026-08",
+   "contributions": 227
+  },
+  {
+   "month": "2026-09",
+   "contributions": 394
+  },
+  {
+   "month": "2026-10",
+   "contributions": 1405
+  },
+  {
+   "month": "2026-11",
+   "contributions": 1556
+  },
+  {
+   "month": "2026-12",
+   "contributions": 1258
+  }
+ ],
+ "total": 5540,
+ "palette": "indigo",
+ "parts": {
+  "profile": [
+   {
+    "label": "Python",
+    "weight": 18
+   },
+   {
+    "label": "JavaScript",
+    "weight": 6
+   },
+   {
+    "label": "HTML",
+    "weight": 5
+   },
+   {
+    "label": "Go",
+    "weight": 4
+   },
+   {
+    "label": "Shell",
+    "weight": 2
+   },
+   {
+    "label": "Kotlin",
+    "weight": 1
+   },
+   {
+    "label": "Lua",
+    "weight": 1
+   },
+   {
+    "label": "TypeScript",
+    "weight": 1
+   },
+   {
+    "label": "other",
+    "weight": 4
+   }
+  ],
+  "banner": [
+   {
+    "label": "Jan 2026",
+    "weight": 35
+   },
+   {
+    "label": "Feb 2026",
+    "weight": 31
+   },
+   {
+    "label": "Mar 2026",
+    "weight": 50
+   },
+   {
+    "label": "Apr 2026",
+    "weight": 92
+   },
+   {
+    "label": "May 2026",
+    "weight": 111
+   },
+   {
+    "label": "Jun 2026",
+    "weight": 74
+   },
+   {
+    "label": "Jul 2026",
+    "weight": 298
+   },
+   {
+    "label": "Aug 2026",
+    "weight": 228
+   },
+   {
+    "label": "Sep 2026",
+    "weight": 395
+   },
+   {
+    "label": "Oct 2026",
+    "weight": 1406
+   },
+   {
+    "label": "Nov 2026",
+    "weight": 1557
+   },
+   {
+    "label": "Dec 2026",
+    "weight": 1259
+   }
+  ]
+ }
+}

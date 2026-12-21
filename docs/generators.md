@@ -98,7 +98,7 @@ C-058 measured every generator on the 57 notes through `parchin-kari`: whether e
 apart (closest pair against one note cut twice: Voronoi 12.6 times, treemap 10.2, Truchet 8.7, circle packing 5.5),
 and the ones that draw one centred figure only just clear it (superformula 2.6, star 1.8, rosette 1.3, phyllotaxis 1.2).
 **For a set where every picture should look like its own, use `voronoi`, `treemap` or `truchet`.** C-059 measured the
-curves the same way and all eight pass: as backgrounds, `flowfield` (10.7), `contours` (7.6), `ripples` (5.3) and
+curves the same way and all eight pass: as backgrounds, `flowfield` (13.5 since its lines dropped the light value), `contours` (7.6), `ripples` (5.3) and
 `waves` (3.1); as profile pictures, `agate` (6.5), `swirl` (6.1), `spirograph` (4.3) and `harmonograph` (3.9), well
 clear of the polygonal centred figures. Galleries of both classes are in `runs/c059/`. The numbers are in
 `runs/c058/measure.json` and the card; `runs/c058/gallery.webp` shows all eight through three crafts, and

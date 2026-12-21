@@ -773,4 +773,4 @@ Ghibli-style portraits of March 2025) or the person's data made into a picture t
 one banner in one craft and palette, drawn from a person's public data (GitHub languages and commit year, say), is the
 smallest version. The cheap test is behaviour, not opinion: make kits for ten people and count how many set the picture
 as their profile within a week. None is a real answer too.
-**Answer:** —
+**Answer:** — (being tested in C-060)

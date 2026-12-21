@@ -14,6 +14,49 @@ Closes with a number, or a sentence that could have come out the other way.
 
 ---
 
+## C-060 · Will people set a profile picture and banner drawn from their own GitHub data as their own?
+
+**Status:** open
+**Opened:** 2026-12-21
+**From:** T-069; Saif: "what kind of art styles combined with profile pictures and backgrounds do you think would go
+viral on social media? we have a cool project on our hands".
+
+**1. Where we are.**
+C-058 and C-059 make both classes from data, and every generator keeps a set of 57 pictures apart. Nobody outside the
+project has been asked to use one.
+
+**2. What we are doing.**
+Make a kit for each of ten people from their public GitHub data, in three crafts (aari, parchin-kari, kantha): a profile
+picture (`agate`, one band per language, area by how many of their own repositories it is the main language of) and a banner
+(`flowfield`, one vortex per month of the past year, strength by contributions), with a preview of the two in place;
+send each person theirs; count how many set one as their profile picture within seven days. `service/kit.mjs`.
+
+**3. Why.**
+We don't know whether a portrait of someone's data in a craft is something people want to wear, or only something
+pleasant to look at once.
+
+**4. What is affected.**
+- New: `service/kit.mjs`, `runs/c060/` (each kit's data, and previews where the person agrees to it being kept).
+- Nothing in the engine; if it comes out yes, a kit page or tool follows on its own card.
+
+**5. Conclusion.**
+- **If** three or more of the ten set one within seven days → people wear it; the next card builds a kit anyone can
+  make for themselves. T-069 answered yes.
+- **If** one or two → some pull; ask the others what stopped them before building anything more.
+- **If** none → people look at it but don't wear it; the generators stay a tool for pages, and T-069 is answered no.
+
+**6. If not done.**
+"Would this go viral" stays a guess that shapes what gets built next.
+
+**Pilot (2026-12-21):** the kit made on the author's own account before anyone else's (`runs/c060/pilot/`). It tests
+the pipeline, not the question; the author does not count among the ten. It changed two things before anyone else
+sees a kit: languages were first weighted by bytes of code, and one repository of decompiled Android code (Smali,
+54 MB) outweighed everything written by hand, so they are now weighted by how many repositories each is the main
+language of; and the banner's busiest months (October to December) drew its faintest lines, because flowfield gave
+some lines the palette's light value, so its lines now take dark, mid or accent only (re-measured under C-059).
+
+---
+
 ## C-059 · Do generators built from curves, in two classes (backgrounds and profile pictures), make sets as C-058's did?
 
 **Status:** closed
@@ -86,6 +129,10 @@ Faults found while making them, each fixed before the numbers above:
 filled bands cover their shares (within 0.0001), streamlines keep 0.51 of their spacing apart, every hypotrochoid
 closes, a bad frame is refused, and every generator's default size is its class's. Galleries:
 `runs/c059/gallery-backgrounds.webp`, `runs/c059/gallery-profiles.webp` (source, parchin-kari and aari).
+
+**Changed after closing (2026-12-21, C-060's pilot):** flowfield's lines no longer take the light value, which had drawn
+a kit's busiest months faintest. Measured again (`runs/c059/measure-flowfield-after-c060.json`): likeness 0.965
+(0.869), closest pair 0.1444 against 0.0107, ratio 13.5 (was 10.7).
 
 **Limits:** one craft and one set of data, as C-058. The profile pictures were measured at 400 x 400 and the
 backgrounds at 600 x 200; their full sizes were looked at, not measured. Rosette and phyllotaxis themselves are

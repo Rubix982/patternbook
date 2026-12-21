@@ -50,6 +50,10 @@ picture's time and likeness to its source. `node service/check-batch.mjs <items.
 every generator on a set: likeness, each picture's nearest other picture, and the style's own variation between two
 cuttings of one picture as the baseline (C-058). The format and the generators are in `docs/generators.md`.
 
+`node service/kit.mjs <github-user> --out <dir>` makes a matching profile picture and banner from a person's public
+GitHub data (languages by repositories, contributions by month), in three crafts, with a preview of the two in place
+(C-060).
+
 ## Drawing scenes that survive a craft
 
 A craft keeps strong tones and large shapes and loses small ones: in C-030's trial a small walking figure and the

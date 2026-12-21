@@ -474,7 +474,9 @@ function flowfield(parts, o, pal, r) {
   const { vel, owner } = vortexField(parts, o, r), dsep = Math.min(o.width, o.height) / o.density;
   const lines = streamlines(vel, o.width, o.height, dsep, r);
   return lines.map((l) => {
-    const m = l[Math.floor(l.length / 2)], c = tone(pal, owner(m[0], m[1]));
+    // lines take the dark, mid or accent value, never the light one: a light line on the pale ground all but vanishes,
+    // and it was the busiest months that did (C-060's pilot)
+    const m = l[Math.floor(l.length / 2)], c = [pal[0], pal[1], pal[3]][owner(m[0], m[1]) % 3];
     return `<path d="${smoothPath(l.filter((_, k) => k % 2 === 0 || k === l.length - 1))}" fill="none" stroke="${c}" stroke-width="${f(dsep * 0.56)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }).join('');
 }
