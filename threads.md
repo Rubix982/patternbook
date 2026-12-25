@@ -774,3 +774,14 @@ one banner in one craft and palette, drawn from a person's public data (GitHub l
 smallest version. The cheap test is behaviour, not opinion: make kits for ten people and count how many set the picture
 as their profile within a week. None is a real answer too.
 **Answer:** — (being tested in C-060)
+
+### T-070 · Does the survey generator's thin margin come from its low value contrast?
+
+**Status:** open
+**Parent:** T-068
+**Opened:** 2026-12-25
+**Question:** `survey`'s whole terrain moves with the parts, the thing T-068's partial answer found keeps centred figures
+apart, yet on the 57 notes through parchin-kari its closest pair is only 1.4 times further apart than one note cut twice
+(`runs/c059/measure-survey.json`). Its bands lift from the dark value only toward the mid, on purpose, for a calm
+blueprint look. Would lifting the top bands to the light value open the gap, and would it still read as calm?
+**Answer:** —

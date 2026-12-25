@@ -8,7 +8,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { generate, GENERATOR_NAMES, GENERATORS, CLASSES, squarify, packCircles, voronoiCells, superformula, starInner, partsOf, rng, GOLDEN_ANGLE,
-  sampleField, isolines, streamlines, vortexField, hypotrochoid } from '../core/generators.js';
+  sampleField, isolines, streamlines, vortexField, hypotrochoid, discLevels } from '../core/generators.js';
 
 const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : null;
 const R = { generators: {}, maths: {}, refusals: {} };
@@ -96,6 +96,25 @@ for (const g of GENERATOR_NAMES) {
   R.maths.hypotrochoidGap = +open.toExponential(2);
   R.maths.hypotrochoidOk = open < 1e-9;
 }
+// survey: levels taken over the disc, not its square, so each band covers its part's share of the disc
+{
+  const r = rng(11), cx = 300, cy = 300, Rd = 260, hills = Array.from({ length: 4 }, () => [cx + (r() - 0.5) * Rd, cy + (r() - 0.5) * Rd, 40 + r() * 90]);
+  const fn = (x, y) => hills.reduce((a, [hx, hy, s]) => a + Math.exp(-((x - hx) ** 2 + (y - hy) ** 2) / (2 * s * s)), 0);
+  const shares = [0.35, 0.3, 0.2, 0.15], { G, levels } = discLevels(fn, cx, cy, Rd, 161, shares);
+  let worst = 0, acc = 0;
+  levels.forEach((t, k) => {
+    acc += shares[k];
+    let above = 0, n = 0;
+    for (let j = 1; j < G.NY - 1; j++) for (let i = 1; i < G.NX - 1; i++) {
+      const x = G.x0 + (i - 1) * G.sx, y = G.y0 + (j - 1) * G.sy;
+      if ((x - cx) ** 2 + (y - cy) ** 2 > Rd * Rd) continue;
+      n++; if (G.F[j * G.NX + i] > t) above++;
+    }
+    worst = Math.max(worst, Math.abs(above / n - (1 - acc)));
+  });
+  R.maths.surveyShareError = +worst.toFixed(4);
+  R.maths.surveyOk = worst < 0.01 && generate('survey', parts(3), { label: 'AB' }).svg.includes('>AB</text>');
+}
 // bad input is refused with a message that says what to give
 for (const [name, fn] of [
   ['unknownGenerator', () => generate('spiral', parts(3))],
@@ -104,10 +123,11 @@ for (const [name, fn] of [
   ['badPalette', () => generate('treemap', parts(3), { palette: ['#000'] })],
   ['badSize', () => generate('treemap', parts(3), { width: 5 })],
   ['badFrame', () => generate('swirl', parts(3), { frame: 'oval' })],
+  ['badLabel', () => generate('survey', parts(3), { label: 'ABCDE' })],
 ]) { try { fn(); R.refusals[name] = 'accepted'; } catch (e) { R.refusals[name] = e.message.length > 15 ? 'refused' : 'refused without a message'; } }
 
 R.pass = Object.values(R.generators).every((g) => g.ok && g.classSize) && R.maths.treemapOk && R.maths.circlepackOk && R.maths.voronoiOk && R.maths.formulasOk &&
-  R.maths.isolineOk && R.maths.bandsOk && R.maths.streamlinesOk && R.maths.hypotrochoidOk &&
+  R.maths.isolineOk && R.maths.bandsOk && R.maths.streamlinesOk && R.maths.hypotrochoidOk && R.maths.surveyOk &&
   Object.values(R.refusals).every((v) => v === 'refused');
 console.log(JSON.stringify(R, null, 1));
 process.exit(R.pass ? 0 : 1);

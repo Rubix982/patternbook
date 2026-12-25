@@ -190,9 +190,9 @@ Need poppler (`pdffonts`, `pdftoppm`) and ImageMagick (`magick`): `brew install 
 - `node service/mcp.mjs` — the engine as an MCP server (find crafts and knowledge, render scenes and pictures, explore
   very different styles at once); set up and hook-up in `service/README.md`.
 - `node service/batch.mjs <manifest.json> --out <dir> --sheet <sheet.png>` — many pictures from data in one run: each
-  item's parts (a document's sections by length, say) drawn by one of sixteen geometric generators in two classes,
+  item's parts (a document's sections by length, say) drawn by one of seventeen geometric generators in two classes,
   backgrounds (treemap, Voronoi, Truchet, waves, flow field, contours, ripples) and profile pictures (rosette,
-  phyllotaxis, circle packing, superformula, star rosette, harmonograph, spirograph, swirl, agate), and rendered through
+  phyllotaxis, circle packing, superformula, star rosette, harmonograph, spirograph, swirl, agate, survey), and rendered through
   a style; `node engine/generate.mjs list` shows them. See `docs/generators.md` (C-058, C-059).
 - `node engine/cli.mjs <style> <in.png> --out <out.png> [key=value ...]` — the engine as a service, for PNG files
   (`list` and `describe <style>` show what there is; see `engine/README.md`, "The service").

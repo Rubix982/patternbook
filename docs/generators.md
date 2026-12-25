@@ -18,7 +18,7 @@ Since C-059 every generator belongs to one of two classes, which also sets its d
   `ripples`.
 - **Profile pictures** are one centred figure on the ground: an avatar, a project's mark, a note's badge. Default
   1080 x 1080; `frame: "circle"` rings it. `rosette`, `phyllotaxis`, `circlepack`, `superformula`, `star`,
-  `harmonograph`, `spirograph`, `swirl`, `agate`.
+  `harmonograph`, `spirograph`, `swirl`, `agate`, `survey`.
 
 The first eight (C-058) are built from straight edges and arcs; the second eight (C-059) from curves: sums of sines,
 flow, level lines, pendulums and rolling circles.
@@ -46,14 +46,16 @@ large shapes and strong value contrast, the two things C-030 found crafts keep. 
 | `spirograph` | nested rolling-circle curves, drawn as lines | hypotrochoids *x* = (*R*−*r*) cos *t* + *d* cos((*R*−*r*)*t*/*r*), *y* = (*R*−*r*) sin *t* − *d* sin((*R*−*r*)*t*/*r*); with *r*/*R* = *p*/*q* in lowest terms each closes after *t* = 2π*p* |
 | `swirl` | a pinwheel vortex | rings by weight (radius by the square root of the cumulative share, so area follows weight), cut by arms winding as θ = θ₀ + 2π*j*/*m* + τ(ρ/*R*)^1.2, alternating in value |
 | `agate` | nested wavy rings, like a cut stone | closed curves ρ(θ) = *R*ₖ(1 + Σ *a* sin(*k*θ + φ)) whose phases drift from layer to layer; layer area by weight |
+| `survey` | a contour survey drawn as a blueprint, with an optional monogram | one Gaussian hill per part (height by weight) in a disc of the dark value; bands cut at the quantiles of the cumulative shares taken over the disc only, so each band covers its part's share of the disc; bands lift from the dark value toward the mid, level lines in the light value, the disc clipping the terrain to a clean edge; `label` (up to three letters) set on top in the ground colour |
 
 Curves are drawn through their samples as Catmull–Rom splines (Catmull & Rom 1974), converted to cubic Béziers.
 
 `engine/check/generators.mjs` checks the constructions against their maths: treemap areas equal their shares
 (error 10⁻¹⁷), packed circles never overlap, Voronoi cells tile the frame exactly, the superformula with *m* = 4 and
 *n*₁ = *n*₂ = *n*₃ = 2 is the unit circle, the {5/2} star's inner radius is 1/φ², a level line of a cone is its circle
-(within 0.007 px), filled bands cover their shares (within 0.0001), streamlines keep at least half their spacing apart,
-every hypotrochoid closes on itself, and bad input is refused with a message.
+(within 0.007 px), filled bands cover their shares (within 0.0001), the survey's bands cover their shares of the disc,
+streamlines keep at least half their spacing apart, every hypotrochoid closes on itself, and bad input is refused with
+a message.
 
 ### Options
 
@@ -62,8 +64,9 @@ picture), `palette` (one of `indigo`, `madder`,
 `forest`, `plum`, `teal`, `slate`, `wine`, `harbour`, `ochre`, `moss`, `umber`, or five colours: dark, mid, light,
 accent, ground), `seed` (a number or a string; by default the parts' labels), and each generator's own: `gap`
 (treemap, voronoi, circlepack), `count` (phyllotaxis discs, Voronoi sites, Truchet cells), `relax` (Lloyd passes),
-`density` (flowfield: streamlines across the short side), `grid` (contours, ripples: samples across), `weight` (line
-width as a share of the radius: harmonograph, spirograph).
+`density` (flowfield: streamlines across the short side), `grid` (contours, ripples, survey: samples across), `weight`
+(line width as a share of the radius: harmonograph, spirograph, survey), `label` (survey: a monogram of up to three
+letters, such as initials).
 
 A palette's three values of one hue are given out in the order dark, mid, light, mid, dark, light, so neighbouring
 parts always differ in value: a craft that keeps only tones still tells them apart.
@@ -100,7 +103,12 @@ and the ones that draw one centred figure only just clear it (superformula 2.6, 
 **For a set where every picture should look like its own, use `voronoi`, `treemap` or `truchet`.** C-059 measured the
 curves the same way and all eight pass: as backgrounds, `flowfield` (13.5 since its lines dropped the light value), `contours` (7.6), `ripples` (5.3) and
 `waves` (3.1); as profile pictures, `agate` (6.5), `swirl` (6.1), `spirograph` (4.3) and `harmonograph` (3.9), well
-clear of the polygonal centred figures. Galleries of both classes are in `runs/c059/`. The numbers are in
+clear of the polygonal centred figures. `survey`, added after C-059 and measured the same way (`runs/c059/measure-survey.json`,
+with `agate` re-run beside it at its published 6.5), passes but only just: its pictures follow their sources closely
+(likeness median 0.992, lowest 0.976), and its closest pair of notes is 1.4 times further apart than one note cut twice,
+down with rosette and phyllotaxis. Its blueprint look is the cause we suspect: a dark disc whose bands lift only toward
+the mid has little value contrast for a craft to keep (T-070). **Use it where a calm, professional mark matters more than
+telling a large set apart; a monogram helps people tell it apart.** Galleries of both classes are in `runs/c059/`. The numbers are in
 `runs/c058/measure.json` and the card; `runs/c058/gallery.webp` shows all eight through three crafts, and
 `runs/c058/notes-treemap-parchin-kari.webp` the 57 notes.
 

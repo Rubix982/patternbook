@@ -598,6 +598,45 @@ function agate(parts, o, pal, r) {
   return out + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R * 0.05)}" fill="${pal[3]}"/>`;
 }
 
+// ---------------------------------------------------------------- survey (profile)
+// A contour survey drawn as a blueprint. The disc is the dark value; under it, one Gaussian hill per part (height by
+// weight) over a low ripple, cut into bands at the quantiles of the parts' cumulative shares taken over the disc only, so
+// each band covers its part's share of the disc. The bands lift from the dark value toward the mid; every level line is
+// drawn in the light value; the disc clips the terrain, so its edge stays a clean circle. `label`, up to three letters
+// (a monogram), is set on top in the ground colour.
+const hexMix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+// the field sampled over the disc's square, and the levels that cut the disc (not the square) at the cumulative shares
+export function discLevels(fn, cx, cy, R, nx, shares) {
+  const G = sampleField(fn, cx - R, cy - R, 2 * R, 2 * R, nx), inside = [];
+  for (let j = 1; j < G.NY - 1; j++) for (let i = 1; i < G.NX - 1; i++) {
+    const x = G.x0 + (i - 1) * G.sx, y = G.y0 + (j - 1) * G.sy;
+    if ((x - cx) ** 2 + (y - cy) ** 2 <= R * R) inside.push(G.F[j * G.NX + i]);
+  }
+  inside.sort((a, b) => a - b);
+  const q = (t) => inside[Math.min(inside.length - 1, Math.max(0, Math.floor(t * inside.length)))];
+  let acc = 0;
+  return { G, levels: shares.slice(0, -1).map((sh) => q((acc += sh))) };
+}
+function survey(parts, o, pal, r) {
+  const { cx, cy, R } = disc(o);
+  const hills = parts.map((p) => { const a = r() * TAU, d = Math.sqrt(r()) * R * 0.7; return { x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), h: 0.4 + p.share * 3, sig: R * (0.2 + 0.3 * r()) }; });
+  const wav = [0, 1].map(() => ({ k: (TAU * (1 + r() * 1.5)) / (2 * R), ph: r() * TAU }));
+  const fn = (x, y) => hills.reduce((a, q) => a + q.h * Math.exp(-((x - q.x) ** 2 + (y - q.y) ** 2) / (2 * q.sig * q.sig)), 0) +
+    0.1 * Math.sin(wav[0].k * x + wav[0].ph) * Math.cos(wav[1].k * y - wav[1].ph);
+  const { G, levels } = discLevels(fn, cx, cy, R, o.grid, parts.map((p) => p.share));
+  const lift = (k) => hexMix(pal[0], pal[1], Math.min(1, (0.85 * (k + 1)) / Math.max(1, levels.length)));
+  const line = f(R * o.weight);
+  let body = '';
+  levels.forEach((t, k) => {
+    const loops = isolines(G, t);
+    if (loops.length) body += `<path d="${loops.map((l) => smoothPath(l, true)).join('')}" fill="${lift(k)}" fill-rule="evenodd" stroke="${pal[2]}" stroke-width="${line}" stroke-opacity="0.75"/>`;
+  });
+  const esc = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const mono = o.label ? `<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="central" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="600" font-size="${f(R * 0.62)}" fill="${pal[4]}">${esc(o.label)}</text>` : '';
+  return `<defs><clipPath id="survey-disc"><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}"/></clipPath></defs>` +
+    `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="${pal[0]}"/><g clip-path="url(#survey-disc)">${body}</g>${mono}`;
+}
+
 export const GENERATORS = {
   // backgrounds: fill the frame edge to edge, nothing in the middle asking for attention
   treemap: { class: 'background', about: 'Squarified treemap: one tile per part, area by weight, a mark in each tile.', defaults: { gap: 14 }, make: treemap },
@@ -617,6 +656,7 @@ export const GENERATORS = {
   spirograph: { class: 'profile', about: 'Nested hypotrochoids, one per part, drawn as lines; each closes after 2πp turns for r/R = p/q.', defaults: { weight: 0.018 }, make: spirograph },
   swirl: { class: 'profile', about: 'A pinwheel vortex: rings by weight (area), cut by winding arms that alternate in value.', defaults: {}, make: swirl },
   agate: { class: 'profile', about: 'Nested wavy rings like a cut agate, the harmonics drifting layer to layer; layer area by weight.', defaults: {}, make: agate },
+  survey: { class: 'profile', about: 'A contour survey drawn as a blueprint: one hill per part in a dark disc, cut into bands that each cover their part\'s share of the disc, level lines in the light value; an optional monogram (label).', defaults: { grid: 140, weight: 0.012, label: '' }, make: survey },
 };
 export const CLASSES = { background: [1500, 500], profile: [1080, 1080] };
 export const generatorsOf = (cls) => Object.keys(GENERATORS).filter((g) => GENERATORS[g].class === cls);
@@ -635,6 +675,8 @@ export function generate(name, items, given = {}) {
   const o = { width: cw, height: ch, ...COMMON_DEFAULTS, ...g.defaults, ...opts };
   for (const k of ['width', 'height']) if (!(o[k] >= 16 && o[k] <= 4096)) throw new Error(`${k} must be 16 to 4096.`);
   if (!['none', 'border', 'circle'].includes(o.frame)) throw new Error('frame is "none", "border" or "circle" (a ring round a profile picture).');
+  if (o.label != null && (typeof o.label !== 'string' || [...o.label.trim()].length > 3)) throw new Error('label is a monogram: up to three letters, such as initials.');
+  if (typeof o.label === 'string') o.label = o.label.trim();
   const pal = paletteOf(opts.palette, seed);
   const svg = wrap(o, pal, g.make(parts, o, pal, rng(seed)));
   return { svg, recipe: { generator: name, class: g.class, seed: typeof seed === 'number' ? seed : String(seed), palette: pal, ...Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'palette' && k !== 'seed')), parts: parts.map((p) => ({ label: p.label, weight: p.weight })) } };
