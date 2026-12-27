@@ -41,6 +41,25 @@
   // n equal jumps: a counter, a stamp coming down, a page turned in steps
   const steps = (u, n) => Math.min(n, Math.floor(clamp(u) * n)) / n;
 
+  // How a hand moves a thing: slow, fast, slow, with no jolt at either end (Flash and Hogan 1985). 0 before a, 1 after b.
+  const glide = (t, a, b) => { const u = ramp(t, a, b); return u * u * u * (10 - 15 * u + 6 * u * u); };
+
+  // ---- handing over ------------------------------------------------------------------------------------------------
+  // One scene should grow out of the one before it, not replace it. Rectangles are { x, y, w, h } in the frame's pixels:
+  // place(sheet, between(CARD, PAGE, glide(t, 5, 6))) opens a card into a page; start from the rectangle of the thing
+  // that caused the next scene (a button, a row, a word), found with rectOf.
+  const between = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), w: lerp(a.w, b.w, u), h: lerp(a.h, b.h, u) });
+  const rectOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+  const place = (el, r) => { el.style.left = r.x + "px"; el.style.top = r.y + "px"; el.style.width = r.w + "px"; el.style.height = r.h + "px"; };
+  // The story's sentences in one place: [[0, "…"], [5, "…"]]. Each goes before the next comes in; start a sentence about
+  // 0.4 s after the picture starts to move, so the eye is led and then told.
+  function captions(el, says, t) {
+    let i = 0; while (i + 1 < says.length && t >= says[i + 1][0]) i++;
+    const next = i + 1 < says.length ? says[i + 1][0] : Infinity;
+    el.textContent = says[i][1];
+    show(el, Math.min(i ? ramp(t, says[i][0], says[i][0] + 0.35) : 1, 1 - ramp(t, next - 0.25, next)));
+  }
+
   // ---- motion from a process ---------------------------------------------------------------------------------------
   // Time held for n frames at a time, as drawn animation is "on twos": hand-made texture changes every second frame.
   const held = (t, fps, n = 2) => Math.floor(t * fps / n) * n / fps;
@@ -114,5 +133,5 @@
     return { frames, fps, get ready() { return ready; } };
   }
 
-  window.Timeline = { film, filming, clamp, ramp, lerp, seeded, cubicOut, cubicInOut, steps, held, pen, penTime, typedCount, show, $, $$ };
+  window.Timeline = { film, filming, clamp, ramp, lerp, seeded, cubicOut, cubicInOut, steps, glide, between, rectOf, place, captions, held, pen, penTime, typedCount, show, $, $$ };
 })();

@@ -18,6 +18,9 @@
 //   controls        text in the bottom 140 px, where the feed's own controls may sit over it (assumed, not measured)
 //   scenes          the sentences on screen at each scene, to read for the two lessons a script can't judge: the
 //                   first scene says what was found and why, and every term is defined where it first appears
+//   handovers       hard cuts, where one picture is swapped for the next in a single frame. Not wrong in themselves, but
+//                   the first prmap video had one at every change of scene, and its viewer found it abrupt
+//   story           every sentence in order, to read aloud against four questions a script can't answer
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -113,12 +116,17 @@ const scenes = sceneStarts.map((s) => {
   return { at: s, text: smp.items.filter((it) => it.opacity >= 0.6 && isSentence(it.text)).map((it) => it.text) };
 });
 
+// The sentences in the order they appear, leaving out ones that only sit in a page or a file being shown (small type).
+const script = all.filter((e) => isSentence(e.text) && e.px >= 40 && !/[{};=]/.test(e.text)).sort((a, b) => a.first - b.first);
+const cutsAt = profile.cuts_at_s;
+
 // ---- report ----
 const ok = (b) => (b ? "✓" : "✗");
 const short = (s, n = 90) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 let md = `# Video report — ${path.relative(root, video)}\n\nMade ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC by video/make.mjs from \`${path.relative(root, path.resolve(page))}\`. Contact sheet: \`${path.basename(profile.contact_sheet)}\`.\n\n`;
 md += `## Format\n\n| | | |\n|---|---|---|\n${format.map(([k, v, b]) => `| ${ok(b)} | ${k} | ${v} |`).join("\n")}\n\n`;
 md += `## The video default checklist: ${defScore}/6\n\nWhat an unguided agent makes (METHOD.md, C-044). Each ✓ is a trait of that default; lower is further from it.\n\n| | trait | here |\n|---|---|---|\n${def.map(([k, v, b]) => `| ${b ? "✓" : "·"} | ${k} | ${v} |`).join("\n")}\n\n`;
+md += `## Handovers\n\n${cutsAt.length ? `Hard cuts at ${cutsAt.map((s) => s + " s").join(", ")}. For each: what in the picture before could the next one grow out of? Keep a cut only if the jump is the point.` : "No hard cuts."}\n\n`;
 if (!audit) md += `## Text\n\nNo text audit (the page draws on a canvas, or the render ran with --audit 0), so type size and reading time weren't checked.\n\n`;
 else {
   md += `## Type size\n\n${all.length} texts seen. Sentences under 48 px: ${smallSent.length}. Labels under 39 px: ${smallLabel.length}.\n\n`;
@@ -127,13 +135,14 @@ else {
   for (const e of tooShort) md += `- ${e.had} s, needs ${e.need} s — “${short(e.text)}”\n`;
   md += `\n## Thumbnail (frame 0)\n\n${first.length ? first.map((t) => `- “${short(t, 120)}”`).join("\n") : "- **no text**: the feed shows this frame before anything plays"}\n\n`;
   md += `## Bottom 140 px (may sit under the feed's controls)\n\n${bottom.length ? bottom.map((e) => `- “${short(e.text)}” (top at ${e.top} px)`).join("\n") : "- nothing"}\n\n`;
+  md += `## The story, to read aloud\n\n${script.map((e) => `- ${e.first.toFixed(1)} s: “${short(e.text, 140)}”`).join("\n")}\n\nWho has the problem? Does something go wrong for them? Would a viewer say "that has happened to me"? Does the ending answer the opening?\n\n`;
   md += `## Scenes, to read for what a script can't judge\n\nDoes the first scene say what was found and why? Is every term defined where it first appears?\n\n`;
   for (const s of scenes) md += `- **${s.at.toFixed(1)} s**: ${s.text.length ? s.text.map((t) => `“${short(t, 140)}”`).join(" / ") : "(no sentences)"}\n`;
 }
 md += `\n## Motion\n\n${m.scenes} scenes (median ${m.median_scene_s} s), ${profile.cuts_at_s.length} cuts; still ${(m.still_share * 100).toFixed(0)}% of frames, large motion ${(m.large_motion_share * 100).toFixed(0)}%; ${m.holds_over_1s} holds over 1 s (${m.hold_seconds_total} s, longest ${m.longest_hold_s} s).\n`;
 fs.writeFileSync(path.join(dir, "report.md"), md);
 fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ format, default: { score: defScore, traits: def }, type: { sentences_under_48: smallSent, labels_under_39: smallLabel },
-  reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
+  handovers: { hard_cuts_at_s: cutsAt }, story: script.map((e) => ({ t: e.first, text: e.text })), reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
 console.log(`\n${path.relative(process.cwd(), path.join(dir, "report.md"))}`);
-console.log(`  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · ` +
+console.log(`  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · ` +
   (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit"));

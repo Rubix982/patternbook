@@ -2,6 +2,39 @@
 
 Short explainer videos for a feed (LinkedIn, 4:5, no sound), made from a scene page and checked in one command.
 
+## Write the story first
+
+Before any scene, write down four things in plain sentences. If one is missing, the video will be a tour of features.
+
+1. **Who has a problem**, at a moment the viewer knows: "Friday, 4:40 pm. One more pull request to review."
+2. **What goes wrong**, shown happening to a person before it is explained: a shopper presses "Add to cart" twice and
+   nothing is added, and only then does the error come up.
+3. **What they missed**, and why anyone would have: the call sat two lines above where the diff starts.
+4. **What is different the second time**, ending where the story began: the same Friday, and the fix is asked for.
+
+Use the real thing's own facts: a real error, a real file, a real screen. A moment like "Friday, 4:40 pm" is a frame for
+them and may be made up; an event the author is said to have lived through may not.
+
+Then plan how the scenes hand over:
+
+- **Open gently.** One line on its own for about 3 s, then it moves off as the first scene comes up under it.
+- **Every scene grows out of the one before it.** A card opens into the page it was about; an error comes out of the
+  button that caused it; a word lifts off one page and lands on the same word in the next. `Timeline.between`, `rectOf`
+  and `place` do this. Hiding one scene and showing the next is a cut, and needs a reason.
+- **The parts take turns.** The pointer arrives, then the thing it pressed reacts, then the camera moves, and the
+  sentence comes in about 0.4 s after the picture starts to move. All of it uses one kind of motion (`Timeline.glide`).
+- **No blank frames on the way.** What is on a sheet appears while the sheet is still growing, and the old words are gone
+  before the new ones come in, so two texts never lie over each other.
+
+And spend the time where the story turns:
+
+- **Find the one moment the video is for, and slow down there.** Move closer, label what is being seen, and hold. The
+  scenes that only lead up to it (scrolling, an overview, the end card) are where to save seconds.
+- **Stay close enough to read.** Show a whole screen for about a second, to say what it is, then go back in. To show how
+  two things are connected, move along the line between them instead of pulling out until both fit.
+
+`docs/video/` in [prmap](https://github.com/Rubix982/prmap) is made this way.
+
 ## Make one
 
 1. Copy `video/template/` to where the video belongs (for a card, `runs/<card>/<name>/`), and point its script tag at
@@ -95,6 +128,8 @@ reading-time checks.
 | Reading time | every text of 3+ words readable for at least words ÷ 3 + 0.5 s | about 180 words a minute, the rate subtitle guidelines allow |
 | Thumbnail | the text in frame 0 | the feed shows frame 0 before anything plays |
 | Bottom strip | text in the bottom 140 px | the feed's controls may sit there (assumed, not measured) |
+| Handovers | hard cuts, each with its time | the first prmap video, 2026-12-27: a cut at every change of scene |
+| Story | every sentence in order, with four questions to ask of them | the same |
 | Scenes | the sentences in each scene, listed | to read by eye: does the first scene say what was found and why, and is every term defined where it first appears? |
 
 ## Lessons
@@ -157,6 +192,20 @@ Dated, with the run each came from.
   down it as a reader's would; the page under it is marked `data-audit-skip`, since it is meant to be seen whole, and
   the lens's copy is what the text audit reads. The tape first ran 47.6 s; a line every 0.2 s and shorter holds
   brought it to 44 s.
+
+- **2026-12-27, a product demo (prmap's README).** The first version passed by eye and failed with its viewer: "The frames
+  immediately switch from one to the next. There is no easy intro to it. It is not telling a story, or a problem you
+  yourself might have faced, the transitions and animations need collaboration." It showed the feature working, in the
+  order of the features. Measured: 3 hard cuts, one at each change of scene, and 88% of frames still. The template
+  taught the cuts: it hid one scene and showed the next. So the story and the handovers are now steps before building
+  ("Write the story first"), the template opens and hands over, and the report lists cuts and prints the script.
+- **The same video, second version.** The story was in the material: running the demo's code gave the error, and its
+  diff turned out to start two lines below the broken call. Look for what the material does to someone before
+  writing captions. The viewer: "this is pretety cool! I love the structure now. Its a good story."
+- **The same video, third version.** Asked what else would improve it, the agent named five things and the viewer agreed
+  to all of them: show the failure to a shopper before the error, slow down where the hidden lines open, keep the map
+  close enough to read, cut 63 s to 49, and fill a card that sat empty while it grew. They are in "Write the story
+  first" now. The viewer has not judged this version yet.
 
 ## Motion from the process
 

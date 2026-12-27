@@ -1,10 +1,13 @@
 <!doctype html>
 <!--
-  A starter scene page for video/make.mjs. Copy this folder, then:
+  A starter for video/make.mjs. Before copying it, write the story (video/README.md, "Write the story first"): who has
+  the problem, what goes wrong, what they missed, what changes. Then:
     1. set the look's colours and type below from the look's own process (T-062; video/README.md), not the
        unguided default (METHOD.md, the video default checklist);
-    2. build the DOM in setup(), and set every element for time t in draw(t): nothing may depend on the clock;
-    3. node video/make.mjs <your>/index.html --secs 30-45
+    2. put the story's sentences in SAY, and set every element for time t in draw(t): nothing may depend on the clock;
+    3. give each scene something to grow out of: here the opening line moves off as a card comes up, and the card opens
+       into the page. Don't hide one scene and show the next;
+    4. node video/make.mjs <your>/index.html --secs 30-60, and read "Handovers" and "The story" in report.md.
   Keep text in the DOM or SVG, not on a canvas: the text audit (type size, reading time, thumbnail) can only read DOM.
   Open the file in a browser to preview it: space pauses, the arrow keys step a frame, ?t=4.5 opens at 4.5 s.
 -->
@@ -20,38 +23,47 @@
   }
   html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--ground); color: var(--ink); }
   body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  .scene { position: absolute; inset: 0; visibility: hidden; }
-  .say { position: absolute; left: 96px; right: 96px; top: 180px; font-size: 64px; line-height: 1.18; }
-  .note { position: absolute; left: 96px; right: 96px; top: 520px; font-size: 48px; line-height: 1.3; }
-  svg { position: absolute; left: 0; top: 0; }
+  #title { position: absolute; left: 96px; right: 96px; top: 420px; font-size: 104px; line-height: 1.08; font-weight: 700; }
+  #say { position: absolute; left: 96px; right: 96px; top: 96px; font-size: 56px; line-height: 1.2; }
+  #sheet { position: absolute; overflow: hidden; background: #fff; }
+  #ask { position: absolute; left: 48px; top: 44px; width: 600px; font-size: 48px; line-height: 1.3; }
+  #sheet svg { position: absolute; left: 0; top: 0; }
   .label { font-size: 48px; fill: var(--ink); }
 </style>
 </head>
 <body>
-<section class="scene" id="s1">
-  <div class="say">A starter scene: the first frame already says the finding.</div>
-  <div class="note" id="typed"></div>
-</section>
-<section class="scene" id="s2">
-  <svg width="1080" height="1350" viewBox="0 0 1080 1350">
-    <path id="line" d="M120 1000 C 320 980, 420 640, 560 700 S 820 420, 960 380" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"/>
-    <text class="label" id="lab" x="120" y="1080">drawn at a pen's speed, 240 px a second</text>
+<div id="title">The bill that doubled</div>
+<div id="say"></div>
+<div id="sheet">
+  <div id="ask">March: 212 kWh<br>April: 431 kWh</div>
+  <svg width="888" height="800" viewBox="0 0 888 800">
+    <path id="line" d="M60 620 C 220 610, 330 600, 440 590 S 640 250, 820 170" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"/>
+    <text class="label" id="lab" x="60" y="720">the week the heater came on</text>
   </svg>
-</section>
+</div>
 <script src="../lib/timeline.js"></script>
 <script>
-const { film, ramp, show, pen, penTime, typedCount, $ } = Timeline;
-const NOTE = "The next line is written in at a hand's pace, and stays long enough to read.";
+const { film, ramp, glide, between, place, captions, show, pen, penTime, $ } = Timeline;
+const SAY = [
+  [0, "Your electricity bill arrives, and it has doubled."],
+  [5.4, "Nothing in the flat has changed. So what used the power?"],
+  [12, "One heater, left on for a week."],
+];
+const OPEN = 3, BELOW = { x: 96, y: 1360, w: 700, h: 220 }, CARD = { x: 96, y: 420, w: 700, h: 220 }, PAGE = { x: 96, y: 420, w: 888, h: 800 };
 film({
-  secs: 20,
+  secs: 18,
   setup: async () => { /* fetch or inline the data here */ },
-  draw: (t) => {
-    show($("#s1"), t < 10.5 ? 1 : 0);
-    $("#typed").textContent = NOTE.slice(0, typedCount(NOTE, t, 1, 24, 7));
-    show($("#s2"), t >= 10.5 ? 1 : 0);
-    const line = $("#line");
-    pen(line, t, 10.8, 240);
-    show($("#lab"), ramp(t, 10.8 + penTime(line, 240), 11 + penTime(line, 240)));
+  draw: (time) => {
+    // The opening: a title alone long enough to read, then it moves off as the first card comes up under it.
+    const up = glide(time, OPEN - 0.8, OPEN + 0.6), t = Math.max(0, time - OPEN);
+    $("#title").style.top = 420 - 600 * up + "px"; show($("#title"), 1 - ramp(time, OPEN - 0.3, OPEN + 0.2));
+    captions($("#say"), SAY, t);
+    if (time < OPEN + 0.6) show($("#say"), ramp(time, OPEN + 0.2, OPEN + 0.6));
+    // The card opens into the page: the same sheet, so nothing is swapped.
+    place($("#sheet"), t < 5 ? between(BELOW, CARD, up) : between(CARD, PAGE, glide(t, 5, 6)));
+    show($("#ask"), 1 - ramp(t, 5.1, 5.6));
+    const line = $("#line"); pen(line, t, 5.8, 240);
+    show($("#lab"), ramp(t, 11.8, 12.2));
   },
 });
 </script>
