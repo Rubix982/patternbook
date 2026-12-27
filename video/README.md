@@ -205,7 +205,20 @@ Dated, with the run each came from.
 - **The same video, third version.** Asked what else would improve it, the agent named five things and the viewer agreed
   to all of them: show the failure to a shopper before the error, slow down where the hidden lines open, keep the map
   close enough to read, cut 63 s to 49, and fill a card that sat empty while it grew. They are in "Write the story
-  first" now. The viewer has not judged this version yet.
+  first" now. The viewer: "This is really great. I am happy".
+
+- **2026-12-27, the same video made tall for LinkedIn.** One page makes both: opened at 1080 wide it takes a second set of
+  sizes and resting places, and the story and its timing stay shared, so a fix to one reaches the other. Shrinking the
+  wide frame would not have done. What changed for a phone: the captions moved to the top, the camera went closer so the
+  key line can be read, and the wide panels are cropped to the part being talked about.
+- **A phone's reader needs more time, in a few places.** Five pauses, 3.8 s in all, went in where the reading-time check
+  or the eye asked for them. They are a list of (when, how long) that only the tall layout uses, so nothing else in the
+  schedule moved.
+- **Show your own example, not other people's open work.** The page around the video first listed six real pull requests
+  by strangers. The author: "feels exploitative a bit". They came off, and the made-up shop, whose bug is real and can be
+  run, carries the story alone.
+- **No music.** A quiet piano piece, composed in code to follow the story, was tried on this video. The viewer: "cringe. xD
+  keep the music out". The captions carry it in silence.
 
 ## Motion from the process
 
