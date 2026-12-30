@@ -122,8 +122,13 @@ const SHEETS = `(() => {
   const shown = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return 0; o *= +cs.opacity; } return o; };
   const out = [];
   for (const sh of document.querySelectorAll(".sheet, [data-sheet]")) {
-    const r = sh.getBoundingClientRect();
-    if (r.width * r.height < 0.02 * innerWidth * innerHeight || r.bottom < 0 || r.top > innerHeight || shown(sh) < 0.6) continue;
+    // only the part that shows: cut by the frame and by every box around it that hides its overflow (a stage)
+    let r = sh.getBoundingClientRect(), [l, t, rt, b] = [Math.max(0, r.left), Math.max(0, r.top), Math.min(innerWidth, r.right), Math.min(innerHeight, r.bottom)];
+    for (let e = sh.parentElement; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e); if (!/hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+      const c = e.getBoundingClientRect(); l = Math.max(l, c.left); t = Math.max(t, c.top); rt = Math.min(rt, c.right); b = Math.min(b, c.bottom);
+    }
+    if (rt <= l || b <= t || (rt - l) * (b - t) < 0.02 * innerWidth * innerHeight || shown(sh) < 0.6) continue;
     let filled = [...sh.querySelectorAll("canvas, svg, img, video")].some((e) => { const b = e.getBoundingClientRect(); return b.width > 20 && b.height > 20 && shown(e) > 0.3; });
     if (!filled) {
       const w = document.createTreeWalker(sh, NodeFilter.SHOW_TEXT);

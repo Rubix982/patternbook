@@ -45,6 +45,7 @@ if (r.status === 0) {
   expect("text that fits its sheet is not", !has(rep.clipped, "A second line"));
   expect("a sheet on screen with nothing on it is reported", has(rep.empty_sheets, "b"));
   expect("a sheet with text on it is not", !has(rep.empty_sheets, "a"));
+  expect("a sheet parked out of sight behind its stage's edge is not", !has(rep.empty_sheets, "parked"));
   expect("mostly still frames are reported", rep.still_over_60 === true);
   expect("text typed in is read once, finished", !rep.reading_time.some((e) => e.text.startsWith("When two")) || rep.reading_time.filter((e) => e.text.startsWith("When two")).length === 1);
   expect("a counter is one text, not one per number", !has(rep.reading_time, "0 of 50") && !has(rep.reading_time, "1"));
