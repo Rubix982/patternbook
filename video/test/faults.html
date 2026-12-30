@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- A 6-second page with one of each fault video/make.mjs checks for, planted, beside things that are fine.
+     video/test/check.mjs films it and fails if any planted fault goes unreported or a fine thing is reported. -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#0c0e13;color:#eee;font:52px/1.2 sans-serif}
+.sheet{position:absolute;left:60px;width:960px;background:#1a1f2b;overflow:hidden;border-radius:12px}
+#a{top:100px;height:220px} #b{top:600px;height:130px} #cap{position:absolute;left:60px;top:1000px;width:960px}
+#a p{margin:30px;font-size:48px} #a #small{font-size:36px}
+#c{top:760px;height:200px} #c p{margin:20px 30px;font-size:48px} #c .in{transform-origin:0 0}
+</style></head><body>
+<div class="sheet" id="a">
+  <p id="small">A label with more than four words here</p>
+  <p>A second line that fits inside its sheet</p>
+  <p>third line</p>
+</div>
+<div class="sheet" id="b"></div>
+<div class="sheet" id="c"><div class="in"><p><span id="ty"></span> <b>Sal</b></p><p><span id="cnt"></span> of 50</p></div></div>
+<div id="cap"></div>
+<script src="../lib/timeline.js"></script>
+<script>
+const { place, show, captions, glide, ramp, $ } = Timeline;
+const SAY = [[0, "This first caption has quite a few words in it, too many for its time."], [1.5, "Then a second one that has its own time."]];
+Timeline.film({ secs: 6, draw: (t) => {
+  captions($("#cap"), SAY, t);
+  // fine: text typed in before a fixed word, a counter, and a sheet whose text is small only while it grows in
+  Timeline.typed($("#ty"), "When two friends met at the park, one waved to", t, 0, 30);
+  Timeline.count($("#cnt"), 0, 50, glide(t, 1, 3));
+  $("#c .in").style.transform = `scale(${0.3 + 0.7 * glide(t, 0, 1)})`;
+  // sheet b grows with nothing on it
+  show($("#b"), ramp(t, 1, 1.2)); place($("#b"), { x: 60, y: 600, w: 960, h: 130 + 300 * glide(t, 1, 3) });
+}});
+</script></body></html>

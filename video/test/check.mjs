@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+// node video/test/check.mjs — tests the pipeline's own checks and the timing helpers.
+// Films faults.html through video/make.mjs and fails if a planted fault goes unreported or a fine thing is reported;
+// then runs Timeline.holds and Timeline.clock on known inputs. About 30 seconds.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import vm from "node:vm";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url)), video = path.dirname(here);
+const out = fs.mkdtempSync(path.join(os.tmpdir(), "video-check-"));
+let failed = 0;
+const expect = (what, ok) => { console.log(`${ok ? "  ok  " : "  FAIL"} ${what}`); if (!ok) failed++; };
+
+// The timing helpers, without a browser.
+const box = { URLSearchParams, window: {}, location: { search: "" }, document: {}, addEventListener() {}, requestAnimationFrame() {}, performance: { now: () => 0 } };
+vm.runInNewContext(fs.readFileSync(path.join(video, "lib/timeline.js"), "utf8"), box);
+const T = box.window.Timeline;
+const SAY = [[0, "one two three four five six seven eight nine"], [2, "short"], [6, "a b c d e f"]];
+const h = T.holds(SAY, { end: 8, at: { 2: 7.5 } });
+expect("holds: a 9-word caption with 2 s gets 2.2 s more, just before the next one", JSON.stringify(h[0]) === "[1.55,2.2]");
+expect("holds: a caption long enough gets none", h.length === 2);
+expect("holds: `at` moves a hold", h[1][0] === 7.5);
+const c = T.clock(h);
+expect("clock: story time stops during a hold", c.story(1.55) === 1.55 && c.story(3.0) === 1.55 && Math.abs(c.story(4.0) - 1.8) < 1e-9);
+const B = T.beats([{ id: "a", say: "one two three four five six" }, { id: "b", say: "short", moves: 3 }, { id: "c", min: 2 }]);
+expect("beats: a beat lasts as long as its caption needs, after its lead", Math.abs(B.at.a.d - (0.4 + 6 / 3 + 0.5 + 0.7)) < 1e-9 && B.says[0][0] === 0.4);
+expect("beats: or as long as its moves take", B.at.b.d === 3 && B.when("b", 0.5) === B.at.a.d + 0.5);
+const flags = [1, 0, 1, 1, 0], stub = {};
+expect("tally: nothing face up before it starts, all of it after", T.tally(stub, flags, 0.9, 1) === 0 && T.tally(stub, flags, 5, 1) === 3);
+expect("beats: captions and end follow", B.says.length === 2 && Math.abs(B.end - (B.at.a.d + 3 + 2)) < 1e-9);
+
+// The pipeline's checks, on a page with each fault planted.
+const r = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", out, "--secs", "5-7"], { encoding: "utf8" });
+expect("make.mjs runs", r.status === 0);
+if (r.status === 0) {
+  const rep = JSON.parse(fs.readFileSync(path.join(out, "report.json"), "utf8"));
+  const has = (list, text) => list.some((e) => (e.text || e.sheet || e).startsWith(text));
+  expect("a 5+ word label under 48 px is reported", has(rep.type.sentences_under_48, "A label with more than four words"));
+  expect("a caption on screen too briefly is reported", has(rep.reading_time, "This first caption"));
+  expect("a caption with its time is not", !has(rep.reading_time, "Then a second one"));
+  expect("text cut off by its sheet is reported", has(rep.clipped, "third line"));
+  expect("text that fits its sheet is not", !has(rep.clipped, "A second line"));
+  expect("a sheet on screen with nothing on it is reported", has(rep.empty_sheets, "b"));
+  expect("a sheet with text on it is not", !has(rep.empty_sheets, "a"));
+  expect("mostly still frames are reported", rep.still_over_60 === true);
+  expect("text typed in is read once, finished", !rep.reading_time.some((e) => e.text.startsWith("When two")) || rep.reading_time.filter((e) => e.text.startsWith("When two")).length === 1);
+  expect("a counter is one text, not one per number", !has(rep.reading_time, "0 of 50") && !has(rep.reading_time, "1"));
+  expect("type is measured at rest, not while its sheet grows in", !has(rep.type.sentences_under_48, "When two") && !has(rep.type.labels_under_39, "50 of 50"));
+  expect("every fault has a line in To fix", rep.to_fix.length >= 5);
+}
+fs.rmSync(out, { recursive: true, force: true });
+console.log(failed ? `${failed} failed` : "all passed");
+process.exit(failed ? 1 : 0);

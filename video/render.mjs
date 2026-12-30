@@ -16,7 +16,9 @@
 // The page is opened with ?render&w=W&h=H&fps=F, so it can tell filming from a preview in a browser.
 // video/lib/timeline.js keeps the contract for you.
 //
-// --stills writes PNGs of the given seconds to <out dir>/stills/ and makes no video.
+// --stills writes PNGs of the given seconds to <out dir>/stills/ and makes no video. "poster" is the moment the page
+// names as its picture (window.__poster, in seconds), written as poster.png: the card and post images come from the
+// video's own page, not from a separate screenshot script.
 // --audit S records the text on screen every S seconds (what it says, its size in pixels, how visible it is) to
 // <out>.audit.json; video/make.mjs turns that into the type-size and reading-time checks. 0 turns it off.
 import fs from "node:fs";
@@ -32,7 +34,7 @@ if (!page) { console.log("usage: node video/render.mjs <page.html> [--size 1080x
 const [W, H] = flag("size", "1080x1350").split("x").map(Number);
 const fps = +flag("fps", 30), auditEvery = +flag("audit", 0.5);
 const out = path.resolve(flag("out", path.join(path.dirname(page), "video.mp4")));
-const stills = flag("stills", null)?.split(",").map(Number);
+const stills = flag("stills", null)?.split(",").map((x) => (x === "poster" ? x : Number(x)));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
 const cache = path.join(os.homedir(), "Library/Caches/ms-playwright");
@@ -99,21 +101,54 @@ const AUDIT = `(() => {
     if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) px *= Math.hypot(m.a, m.b); }
     else if (el.offsetWidth > 0) { const s = el.getBoundingClientRect().width / el.offsetWidth; if (s > 0) px *= s; }
     const b = blockOf(el);
-    const it = items.get(b) || { text: b.textContent.replace(/\\s+/g, " ").trim(), px: [], opacity: 0, top: Math.round(box.top) };
-    it.px.push(Math.round(px)); it.opacity = Math.max(it.opacity, Math.round(o * 100) / 100); items.set(b, it);
+    const it = items.get(b) || { text: b.textContent.replace(/\\s+/g, " ").trim(), px: [], opacity: 0, top: Math.round(box.top), clipped: false };
+    it.px.push(Math.round(px)); it.opacity = Math.max(it.opacity, Math.round(o * 100) / 100);
+    // cut off by a box smaller than the frame that hides its overflow (a sheet): the frame's own edge is not counted
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (!/hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+      const c = e.getBoundingClientRect();
+      if (c.width * c.height > 0.9 * innerWidth * innerHeight) continue;
+      if (box.left < c.left - 2 || box.right > c.right + 2 || box.top < c.top - 2 || box.bottom > c.bottom + 2) { it.clipped = true; break; }
+    }
+    items.set(b, it);
   }
-  return [...items.values()].map((it) => ({ text: it.text, px: Math.min(...it.px), opacity: it.opacity, top: it.top }));
+  return [...items.values()].map((it) => ({ text: it.text, px: Math.min(...it.px), opacity: it.opacity, top: it.top, clipped: it.clipped }));
+})()`;
+
+// Sheets on screen with nothing on them: a box marked .sheet or [data-sheet], at least 2% of the frame, visible, with
+// no visible text, picture or canvas inside. A sheet that grows empty and fills afterwards reads as a blank box.
+const SHEETS = `(() => {
+  const shown = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return 0; o *= +cs.opacity; } return o; };
+  const out = [];
+  for (const sh of document.querySelectorAll(".sheet, [data-sheet]")) {
+    const r = sh.getBoundingClientRect();
+    if (r.width * r.height < 0.02 * innerWidth * innerHeight || r.bottom < 0 || r.top > innerHeight || shown(sh) < 0.6) continue;
+    let filled = [...sh.querySelectorAll("canvas, svg, img, video")].some((e) => { const b = e.getBoundingClientRect(); return b.width > 20 && b.height > 20 && shown(e) > 0.3; });
+    if (!filled) {
+      const w = document.createTreeWalker(sh, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const n = w.currentNode; if (n.textContent.trim() && shown(n.parentElement) > 0.3) { filled = true; break; } }
+    }
+    if (!filled) out.push(sh.id || sh.className || "sheet");
+  }
+  return out;
 })()`;
 
 const audits = [];
 const t0 = Date.now();
 if (stills) {
   const dir = path.join(path.dirname(out), "stills"); fs.mkdirSync(dir, { recursive: true });
-  for (const s of stills) {
+  for (let s of stills) {
+    let name = null;
+    if (s === "poster") {
+      s = await evaluate("window.__poster");
+      if (typeof s !== "number") { console.log("  the page sets no window.__poster"); await quit(1); }
+      name = "poster.png";
+    }
     const i = Math.min(info.frames - 1, Math.round(s * fps));
     await evaluate(`window.__frame(${i})`);
     const shot = await send("Page.captureScreenshot", { format: "png" });
-    const f = path.join(dir, `t${s.toFixed(1).padStart(5, "0")}.png`);
+    const f = path.join(dir, name || `t${s.toFixed(1).padStart(5, "0")}.png`);
     fs.writeFileSync(f, Buffer.from(shot.result.data, "base64"));
     console.log(`  ${f}`);
   }
@@ -127,7 +162,7 @@ const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-fr
 const auditStep = auditEvery > 0 ? Math.max(1, Math.round(auditEvery * fps)) : 0;
 for (let i = 0; i < info.frames; i++) {
   await evaluate(`window.__frame(${i})`);
-  if (auditStep && i % auditStep === 0) audits.push({ t: +(i / fps).toFixed(3), items: await evaluate(AUDIT) });
+  if (auditStep && i % auditStep === 0) audits.push({ t: +(i / fps).toFixed(3), items: await evaluate(AUDIT), empty_sheets: await evaluate(SHEETS) });
   const shot = await send("Page.captureScreenshot", { format: "png" });
   if (!ff.stdin.write(Buffer.from(shot.result.data, "base64"))) await new Promise((r) => ff.stdin.once("drain", r));
   if (i % 60 === 0 || i === info.frames - 1) {

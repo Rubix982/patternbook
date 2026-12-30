@@ -48,8 +48,18 @@ And spend the time where the story turns:
 node video/make.mjs runs/<card>/<name>/index.html --secs 30-45     # → video.mp4 and report.md beside the page
 node video/make.mjs <page.html> --out <dir> --skip-render           # re-check a video already made
 node video/render.mjs <page.html> --stills 0,5.5,12                 # single frames, to look at a layout quickly
+node video/render.mjs <page.html> --stills poster                   # the page's own picture (window.__poster)
 node video/blind.mjs runs/<card> <a.mp4> <b.mp4>                    # two videos in random order at phone size, key kept
+node video/test/check.mjs                                           # tests the checks themselves on a page of planted faults
 ```
+
+Write the story as beats with `Timeline.beats([{ id, say, moves }])`: each beat lasts as long as its caption needs to
+be read or its moves take, so no time is typed in, and every scene is written against its beat (`B.when("ask", 0.4)`).
+For a page timed by hand, `Timeline.holds(SAY, { end, at })` and `Timeline.clock(holds)` add the waits a caption
+needs. What is on a sheet
+moves with what is said: `Timeline.count` (a number counting), `bar` (a bar filling), `flip` (a sheet turned over in 3D
+to the next one), `hinge` (a sheet swung up from lying flat), `typed`, and `link` (a URL that breaks only after a
+slash).
 
 `make.mjs` writes, beside the page (or in `--out`): `video.mp4` (1080×1350, 30 fps, H.264 in yuv420p, no audio),
 `video.audit.json` (the text on screen every half second), `profile.json` and a contact sheet (from
@@ -109,6 +119,7 @@ The judge liked the strip first and the loupe second (2026-12-09).
 | `window.__frame = async (i) => …` | draw frame `i` (time `i / fps`) and resolve once it's on screen |
 | `window.__ready = true` | after data, fonts (`document.fonts.ready`) and the first frame |
 | `window.__error = "…"` | if it can't run |
+| `window.__poster = seconds` | optional: the moment that is the video's picture; `render.mjs --stills poster` writes it as `poster.png`, for a card image or a post |
 
 The page is opened with `?render&w=…&h=…&fps=…`. Nothing in it may depend on the clock: the same frame number always
 draws the same picture, so a slow machine only takes longer. WebGPU is switched on, so a shader page can be filmed the
@@ -131,6 +142,10 @@ reading-time checks.
 | Handovers | hard cuts, each with its time | the first prmap video, 2026-12-27: a cut at every change of scene |
 | Story | every sentence in order, with four questions to ask of them | the same |
 | Scenes | the sentences in each scene, listed | to read by eye: does the first scene say what was found and why, and is every term defined where it first appears? |
+| Clipped | text cut off by its sheet for 1.5 s or more | 2026-12-30: two sheets hid their last line once the labels went up to 48 px |
+| Empty sheets | a sheet on screen with nothing on it | 2026-12-30: a tally sheet grew as an empty box |
+| Stillness | still frames over 60% | the prmap videos the viewer liked were 52–56% still; a 75% still video drew "make the animations actually animations" |
+| To fix | every failed check, with the helper that fixes it | printed at the end of the report and in the console |
 
 ## Lessons
 
