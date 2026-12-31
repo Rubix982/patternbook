@@ -49,6 +49,8 @@ const port = 9300 + Math.floor(Math.random() * 600), profile = fs.mkdtempSync(pa
 const proc = spawn(chrome, ["--headless", "--enable-unsafe-webgpu", "--use-angle=metal", "--hide-scrollbars", "--force-device-scale-factor=1",
   "--allow-file-access-from-files", "--font-render-hinting=none", `--window-size=${W},${H}`, `--remote-debugging-port=${port}`,
   `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+// a render that is stopped takes its browser with it (2026-12-31: a stopped film left a headless Chrome running)
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => { proc.kill(); process.exit(130); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const quit = async (code) => {
   try { ws?.close(); } catch {}
