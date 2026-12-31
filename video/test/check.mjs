@@ -28,6 +28,7 @@ expect("clock: story time stops during a hold", c.story(1.55) === 1.55 && c.stor
 const B = T.beats([{ id: "a", say: "one two three four five six" }, { id: "b", say: "short", moves: 3 }, { id: "c", min: 2 }]);
 expect("beats: a beat lasts as long as its caption needs, after its lead", Math.abs(B.at.a.d - (0.4 + 6 / 3 + 0.5 + 0.7)) < 1e-9 && B.says[0][0] === 0.4);
 expect("beats: or as long as its moves take", B.at.b.d === 3 && B.when("b", 0.5) === B.at.a.d + 0.5);
+expect("crossfade: two contents hand over as exact complements, clamped", JSON.stringify(T.crossfade(0.25)) === "[0.75,0.25]" && JSON.stringify(T.crossfade(1.4)) === "[0,1]");
 const flags = [1, 0, 1, 1, 0], stub = {};
 expect("tally: nothing face up before it starts, all of it after", T.tally(stub, flags, 0.9, 1) === 0 && T.tally(stub, flags, 5, 1) === 3);
 expect("beats: captions and end follow", B.says.length === 2 && Math.abs(B.end - (B.at.a.d + 3 + 2)) < 1e-9);
@@ -70,6 +71,7 @@ if (r.status === 0) {
   expect("plain story: no main point and no limits are reported", ["turn", "limits"].every((r) => pf.some((f) => f.kind === "roles" && f.term === r)));
   expect("plain story: an opening marked why is not", !pf.some((f) => f.term === "why"));
   expect("plain story: its failures are in To fix", rep.to_fix.some((x) => x.startsWith("plain story")));
+  expect("plain story: a teaser title is reported, and named as the title in To fix", pf.some((f) => f.kind === "title" && f.text === "The page that hid a label") && rep.to_fix.some((x) => x.startsWith("plain story, title:")));
   expect("every fault has a line in To fix", rep.to_fix.length >= 5);
 }
 // --text: the same text checks without filming, quicker
@@ -79,6 +81,17 @@ if (r.status === 0) {
   const rep = rt.status === 0 ? JSON.parse(fs.readFileSync(path.join(tout, "report.json"), "utf8")) : null;
   expect("make.mjs --text runs the text checks without a film", rep && !fs.existsSync(path.join(tout, "video.mp4")) && rep.hidden.some((e) => e.text === "hidden label") && rep.to_fix.some((x) => x.startsWith("plain story")));
   console.log(`        (--text took ${((Date.now() - t1) / 1000).toFixed(0)} s)`);
+}
+// The template every new video starts from passes every text check, its title and story included (2026-12-31: it
+// opened on a teaser title, hid its counter under its own drawing, and set no story, so nothing read its words).
+{
+  const tout = path.join(out, "template");
+  const rt = spawnSync("node", [path.join(video, "make.mjs"), path.join(video, "template/index.html"), "--size", "1080x1350", "--out", tout, "--secs", "5-40", "--text"], { encoding: "utf8" });
+  const rep = rt.status === 0 ? JSON.parse(fs.readFileSync(path.join(tout, "report.json"), "utf8")) : null;
+  const clean = rep && rep.plain_story && !rep.plain_story.fails.length && !rep.hidden.length && !rep.outside.length && !rep.overlaps.length
+    && !rep.clipped.length && !rep.waiting_at_zero.length && !rep.empty_sheets.length && !rep.reading_time.length;
+  expect("the template passes every text check, its title and story included", clean);
+  if (rep && !clean) console.log("        " + rep.to_fix.join("\n        "));
 }
 // The engines: three.js through lib/scene3d.js, and CSS / Web Animations put at the video's time by film().
 const eo = path.join(out, "engines.mp4");

@@ -66,6 +66,32 @@ with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
 case("a story's own terms are checked", found(cs.check(cs.load_story(f.name)[0] + [{"say": "Take swap 8 now."}],
                                                        TERMS + cs.load_story(f.name)[1]), "term", "swap 8"))
 
+# titles (2026-12-31: a hook title survived the story's rewrite, because nothing read it)
+turned = [{"say": "Why it matters.", "role": "why"}, {"say": "Most of it comes from how the score is counted.", "role": "turn"},
+          {"say": "Limits.", "role": "limits"}]
+title = lambda t: cs.check(turned, TERMS + ["GPT-2"], titles=[t])
+case("title: a teaser fails", found(title("The swap that hurt, then helped"), "title", "a teaser (“The X that …”)"))
+case("title: a twist fails", found(title("It hurt, then helped"), "title", "a twist (“…, then …”)"))
+case("title: a question fails", found(title("Is it the score?"), "title", "a question"))
+case("title: a field word fails", found(title("Most of the epistasis comes from how the score is counted."), "title", "epistasis"))
+case("title: no word from the main point fails", found(title("A careful look at a recent paper."), "title", "point"))
+case("title: the finding in everyday words passes",
+     not title("In a small AI model, most of what looks like connections depending on each other comes from how the score is counted.")["fails"])
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+    json.dump({"beats": turned, "titles": ["The swap that hurt, then helped"]}, f)
+case("title: a story file's titles are read", len(cs.load_story(f.name)[2]) == 1)
+
+# counted fragment lists (2026-12-31: "GPT-2 small, one task, 162 connections kept, three search runs.")
+case("list: counted fragments in a caption fail", found(one("GPT-2 small, one task, 162 connections kept, three search runs."), "list"))
+case("list: 'one model, one task and three runs' fails", found(one("This is one model, one task and three runs."), "list"))
+case("list: the same said as a sentence passes", not one("I tested only one model on one task, and ran the search three times.")["fails"])
+case("list: two counted parts and a 1,000 pass",
+     not one("Swap 8 weakened the answer both times: on 955 of the 1,000 sentences at the start, and on 952 where it was kept.")["fails"])
+case("list: a label ending in a full stop is read as prose",
+     found(cs.check(beats, TERMS, [{"text": "One model (GPT-2 small), one task, three search runs.", "at": 25}]), "list"))
+case("list: a chart label without a full stop is left alone",
+     not cs.check(beats, TERMS, [{"text": "887 further, 113 closer, 0 the same", "at": 25}])["fails"])
+
 for name, ok in results:
     print(("ok  " if ok else "FAIL") + "  " + name)
 bad = [n for n, ok in results if not ok]

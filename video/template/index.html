@@ -28,16 +28,16 @@
   }
   html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--ground); color: var(--ink); }
   body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  #title { position: absolute; left: 96px; right: 96px; top: 420px; font-size: 104px; line-height: 1.08; font-weight: 700; }
+  #title { position: absolute; left: 96px; right: 96px; top: 420px; font-size: 96px; line-height: 1.1; font-weight: 700; text-wrap: balance; }
   #say { position: absolute; left: 96px; right: 96px; top: 96px; font-size: 56px; line-height: 1.2; }
   #sheet { position: absolute; overflow: hidden; background: #fff; }
-  #ask { position: absolute; left: 48px; top: 44px; width: 600px; font-size: 48px; line-height: 1.3; }
+  #ask { position: absolute; left: 48px; top: 44px; width: 600px; font-size: 48px; line-height: 1.3; z-index: 1; }   /* text above the drawing */
   #sheet svg { position: absolute; left: 0; top: 0; }
   .label { font-size: 48px; fill: var(--ink); }
 </style>
 </head>
 <body>
-<div id="title">The bill that doubled</div>
+<div id="title">One heater, left on for a week, doubled this electricity bill.</div>
 <div id="say"></div>
 <div id="sheet">
   <div id="ask">March: <span id="m1"></span> kWh<br>April: <span id="m2"></span> kWh</div>
@@ -48,14 +48,20 @@
 </div>
 <script src="../lib/timeline.js"></script>
 <script>
-const { film, ramp, glide, between, place, captions, show, pen, penTime, beats, count, $ } = Timeline;
+const { film, ramp, glide, between, place, captions, show, pen, penTime, beats, story, readFor, count, $ } = Timeline;
 const PEN = 240;   // px a second: the line is drawn at a hand's speed, and the beat lasts as long as that takes
 const B = beats([
-  { id: "bill", say: "Your electricity bill arrives, and it has doubled.", moves: 2.4, lead: 0 },
-  { id: "why", say: "Nothing in the flat has changed. So what used the power?", moves: 1.2 + penTime($("#line"), PEN) },
-  { id: "heater", say: "One heater, left on for a week.", min: 3 },
+  { id: "bill", role: "why", say: "Your electricity bill arrives, and it has doubled.", moves: 2.4, lead: 0 },
+  { id: "why", say: "Nothing in the flat has changed, so something used far more power than usual.", moves: 1.2 + penTime($("#line"), PEN) },
+  { id: "heater", role: "turn", say: "One heater, left on for a week, used the extra power.", min: 3 },
+  { id: "limits", role: "limits", say: "The meter covers one month, so another month's rise could have another cause." },
 ]);
-const OPEN = 3, BELOW = { x: 96, y: 1360, w: 700, h: 220 }, CARD = { x: 96, y: 420, w: 700, h: 220 }, PAGE = { x: 96, y: 420, w: 888, h: 800 };
+// The title states the finding and stays up for its reading time; the tab shows the same words. window.__story feeds
+// the plain-story check (make.mjs), which also reads the title.
+const TITLE = $("#title").textContent, OPEN = readFor(TITLE);
+document.title = TITLE;
+window.__story = story(B, OPEN);
+const BELOW = { x: 96, y: 1360, w: 700, h: 220 }, CARD = { x: 96, y: 420, w: 700, h: 220 }, PAGE = { x: 96, y: 420, w: 888, h: 800 };
 film({
   secs: OPEN + B.end,
   setup: async () => { /* fetch or inline the data here */ },
@@ -67,7 +73,7 @@ film({
     if (time < OPEN + 0.6) show($("#say"), ramp(time, OPEN + 0.2, OPEN + 0.6));
     // The card opens into the page: the same sheet, so nothing is swapped.
     place($("#sheet"), t < w("why") ? between(BELOW, CARD, up) : between(CARD, PAGE, glide(t, w("why"), w("why", 1))));
-    show($("#ask"), 1 - ramp(t, w("why", 0.1), w("why", 0.6)));
+    show($("#ask"), ramp(t, 0.2, 0.4) * (1 - ramp(t, w("why", 0.1), w("why", 0.6))));   // in as it starts to count
     count($("#m1"), 0, 212, glide(t, 0.4, 1.4)); count($("#m2"), 0, 431, glide(t, 1.2, 2.4));
     pen($("#line"), t, w("why", 0.8), PEN);
     show($("#lab"), ramp(t, w("heater"), w("heater", 0.4)));

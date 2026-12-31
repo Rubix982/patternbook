@@ -1,6 +1,6 @@
 ---
 name: plain-story
-description: Sketch the story of a piece of work so that someone new to the field can follow it, then check it before anything is drawn, filmed or published. Use when explaining research, a result, a system or a tool to people outside the area — a video script, a post, a talk, a page's opening, a README's first paragraph, a thread — and whenever the user says it should be simple, a story, a narrative, readable by anyone, "explain it like I'm new to this", or that a draft "assumes too much", "is full of jargon" or "has no story". Writes the story as beats (one idea each, why first, the running example followed through, every term explained where it first appears, the main point said in words, the limits kept), then runs check_story.py, which fails on field words used before they are explained, internal names, numbers with nothing to compare to, and a missing why, main point or limits. patternbook's video kit runs the same check on every video page.
+description: Sketch the story of a piece of work so that someone new to the field can follow it, then check it before anything is drawn, filmed or published. Use when explaining research, a result, a system or a tool to people outside the area — a video script, a post, a talk, a page's opening, a README's first paragraph, a thread — and whenever the user says it should be simple, a story, a narrative, readable by anyone, "explain it like I'm new to this", or that a draft "assumes too much", "is full of jargon" or "has no story". Writes the story as beats (one idea each, why first, the running example followed through, every term explained where it first appears, the main point said in words, the limits kept), then runs check_story.py, which fails on field words used before they are explained, internal names, numbers with nothing to compare to, a missing why, main point or limits, titles that tease instead of stating the finding, and lists of counted fragments. patternbook's video kit runs the same check on every video page.
 ---
 
 # Plain story
@@ -28,20 +28,36 @@ second.
 4. **Explain each word where it first appears, meaning beside the name.** "Biologists call this epistasis: one
    gene's effect depends on which other genes are there." Better still, avoid the word: "connections", not "edges";
    "the small part", not "the circuit". Internal names (ticket ids, model addresses like head 10.7, file names)
-   never appear; say what the thing does ("a part of the model that holds the answer back").
-5. **Give every number something to compare with**, in the same beat: "887 of the 1,000 dots", "41%. The paper found
-   14%". A bare "6.48" means nothing to a newcomer. If the number has no everyday unit, show it as a length.
-6. **Follow one example all the way through.** The same sentence (April and Sal), the same swap (swap 8). A
+   never appear; say what the thing does ("a connection that was holding the answer back").
+5. **Call each thing by one name, given with its meaning before it is used.** "keeps the swap if it lowers the
+   score", then "The score is the dots' average distance from the line." A second name makes the reader think it is a
+   second thing, and a word already taken can't be reused: once "the small part" is the kept connections, a head of
+   the model is not "a part of the model". On 2026-12-31 "score" was used for two different measures in the post.
+6. **Give every number something to compare with**, in the same beat: "887 of the 1,000 dots", "41%, against the 14%
+   the paper found". A bare "6.48" means nothing to a newcomer. If the number has no everyday unit, show it as a
+   length, and say what it is a share of: "90% of the flip" read as 90% of the swaps; "90% of the change from hurting
+   to helping" doesn't.
+7. **Write sentences, not lists of fragments.** A scope or summary line has a subject and a verb, in the order things
+   happened: "I tested only one model on one task, and ran the search three times", never "GPT-2 small, one task, 162
+   connections kept, three search runs." If the same thing is said nearby, cut the repeat instead of compressing it.
+8. **Follow one example all the way through.** The same sentence (April and Sal), the same swap (swap 8). A
    newcomer can hold one case; a second one makes them start over.
-7. **Find the everyday comparison only after the mechanism is shown**, and only if it maps exactly ("throwing softer
+9. **Find the everyday comparison only after the mechanism is shown**, and only if it maps exactly ("throwing softer
    hurts when you land short and helps when you land long"). If it maps only partly, leave it out.
-8. **Keep the limits.** Simple is not fewer qualifications: "That alone gives 90% of the flip, or 61% measured the
-   other way round." A hedge the evidence needs stays (CLAUDE.md, the plain-words test).
-9. **Mark three beats**: `role: why` on the opening (in the first two beats), `role: turn` on the main point,
+10. **Keep the limits.** Simple is not fewer qualifications: "That alone accounts for 90% of the change from hurting
+    to helping, or 61% done the other way round." A hedge the evidence needs stays (CLAUDE.md, the plain-words test).
+11. **Mark three beats**: `role: why` on the opening (in the first two beats), `role: turn` on the main point,
    `role: limits` on what the claim does not cover.
-10. **Run the check and read the narration aloud.** Fix every FAIL. Then read the paragraph it prints straight
+12. **Write the title last: the main point, in everyday words.** It is read first, so it states the finding and shares
+    the turn beat's words. Never a teaser ("The swap that hurt, then helped" opened a video whose finding was that the
+    swap did the same thing both times), a twist, a question or a topic.
+13. **Run the check and read the narration aloud.** Fix every FAIL. Then read the paragraph it prints straight
     through: could the newcomer from step 1 retell the story after hearing it once?
-11. **Only then make the pictures**, one per beat, moving with what the beat says.
+14. **Read it against the writing brain** (agentic-crafter's writing-brain skill): one name per thing
+    (write.one-name-per-thing), old information before new (write.old-before-new), the point in the title
+    (write.point-in-the-title). On 2026-12-31 that reading found what the check can't: one word for two measures, a
+    word ("flip") never named, sentences that start with what's new.
+15. **Only then make the pictures**, one per beat, moving with what the beat says.
 
 ## The spine for a research result
 
@@ -71,17 +87,21 @@ words, what they do today, the tool doing it on their example, the turn (what it
 python3 check_story.py STORY.md            # one beat per line; "{role: why; defines: x}" at a line's end marks it
 python3 check_story.py POST.md --prose     # a post or a page's opening: split into sentences, roles not asked for
 python3 check_story.py STORY.json --labels LABELS.json   # with on-screen labels, checked against the beat playing
+python3 check_story.py POST.md --prose --title "TITLE"    # and a title, which must state the main point
 python3 test_check.py                      # the rules on planted cases and on the before/after captions
 ```
 
 `terms.txt` is the list of field words; a story adds its own (`--terms`, or `terms` in the JSON). patternbook's
-video kit (`video/make.mjs`) runs this check on every page that sets `window.__story`, with the page's labels, and
-puts each failure in the report's "To fix". interp-writeup runs it on the post and the page's opening.
+video kit (`video/make.mjs`) runs this check on every page that sets `window.__story`, with the page's labels and its
+titles (the tab, h1, #title), and puts each failure in the report's "To fix". interp-writeup runs it on the post and the page's opening.
 
 ## Limits
 
 - Built from one video and one viewer's reaction (2026-12-30/31). The spine is that story's; the other two are
   untested.
-- The check catches words, labels, bare numbers and missing roles. It can't tell whether the beats are in the order a
-  newcomer would ask for them, or whether the comparison maps; step 10's reading aloud is for that.
+- The check catches words, labels, bare numbers, missing roles, teaser titles and lists of counted fragments. It
+  can't see two names for one thing, new information before old, whether the beats are in the order a newcomer would
+  ask for them, or whether the comparison maps; steps 13 and 14 are for that.
+- The list rule is narrow on purpose: three or more parts, two of them short and led by a count. Other lists without
+  a verb pass it.
 - The field-word list is for AI research. Another field needs its own list.
