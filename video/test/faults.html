@@ -17,10 +17,13 @@ html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#0c0e13
 <div style="position:absolute;left:0;top:1100px;width:1080px;height:200px;overflow:hidden"><div class="sheet" id="parked" style="top:220px;height:200px"></div></div>
 <div class="sheet" id="c"><div class="in"><p><span id="ty"></span> <b>Sal</b></p><p><span id="cnt"></span> of 50</p></div></div>
 <div id="cap"></div>
+<div id="jar" style="position:absolute;left:60px;top:20px">the logit</div>
 <script src="../lib/timeline.js"></script>
 <script>
 const { place, show, captions, glide, ramp, $ } = Timeline;
 const SAY = [[0, "This first caption has quite a few words in it, too many for its time."], [1.5, "Then a second one that has its own time."]];
+// the narration, opening on why but with no main point or limits marked, and a field word on screen before any explanation
+window.__story = { beats: [{ say: SAY[0][1], at: 0, role: "why" }, { say: SAY[1][1], at: 1.5 }], terms: [] };
 Timeline.film({ secs: 6, draw: (t) => {
   captions($("#cap"), SAY, t);
   // fine: text typed in before a fixed word, a counter, and a sheet whose text is small only while it grows in

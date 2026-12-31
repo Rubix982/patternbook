@@ -61,6 +61,11 @@ moves with what is said: `Timeline.count` (a number counting), `bar` (a bar fill
 to the next one), `hinge` (a sheet swung up from lying flat), `typed`, and `link` (a URL that breaks only after a
 slash).
 
+Write the story before the scenes, with the plain-story skill (`skill/plain-story`): why first, one idea a beat,
+every field word explained where it first appears, one example followed through, the main point said in words, the
+limits kept. `make.mjs` runs that skill's check on `window.__story` and on every label on screen, and lists each
+failure in To fix (2026-12-31: a video that passed every other check here was unreadable outside the field).
+
 `make.mjs` writes, beside the page (or in `--out`): `video.mp4` (1080×1350, 30 fps, H.264 in yuv420p, no audio),
 `video.audit.json` (the text on screen every half second), `profile.json` and a contact sheet (from
 `tools/video-profile.py`), and `report.md` / `report.json`. A 40-second page films in under two minutes on the M2 Pro
@@ -120,6 +125,7 @@ The judge liked the strip first and the loupe second (2026-12-09).
 | `window.__ready = true` | after data, fonts (`document.fonts.ready`) and the first frame |
 | `window.__error = "…"` | if it can't run |
 | `window.__poster = seconds` | optional: the moment that is the video's picture; `render.mjs --stills poster` writes it as `poster.png`, for a card image or a post |
+| `window.__story = { beats, terms }` | the narration as beats, for the plain-story check: `{ beats: B.story }` from `Timeline.beats` (shift each `at` by any opening). Mark the beats `role: "why"`, `"turn"` and `"limits"`; `defines` lists the field words a beat explains. Without it, `make.mjs` puts "the page sets no window.__story" in To fix |
 
 The page is opened with `?render&w=…&h=…&fps=…`. Nothing in it may depend on the clock: the same frame number always
 draws the same picture, so a slow machine only takes longer. WebGPU is switched on, so a shader page can be filmed the

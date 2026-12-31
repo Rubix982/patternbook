@@ -19,6 +19,8 @@
 // --stills writes PNGs of the given seconds to <out dir>/stills/ and makes no video. "poster" is the moment the page
 // names as its picture (window.__poster, in seconds), written as poster.png: the card and post images come from the
 // video's own page, not from a separate screenshot script.
+// window.__story = { beats: [{ say, at, role, defines }], terms } is the narration as beats (Timeline.beats returns it as
+// B.story); it goes into the audit, and video/make.mjs checks it with patternbook's plain-story skill.
 // --audit S records the text on screen every S seconds (what it says, its size in pixels, how visible it is) to
 // <out>.audit.json; video/make.mjs turns that into the type-size and reading-time checks. 0 turns it off.
 import fs from "node:fs";
@@ -177,7 +179,8 @@ for (let i = 0; i < info.frames; i++) {
 }
 ff.stdin.end();
 await new Promise((r) => ff.on("close", r));
-if (auditStep) fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: auditStep / fps, size: [W, H], samples: audits }));
+const story = auditStep ? await evaluate("window.__story || null").catch(() => null) : null;
+if (auditStep) fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: auditStep / fps, size: [W, H], story, samples: audits }));
 if (logs.length) console.log(`\n  page errors:\n  ${logs.slice(0, 10).join("\n  ")}`);
 console.log(`\n  done in ${((Date.now() - t0) / 1000).toFixed(0)} s → ${out}`);
 await quit(0);

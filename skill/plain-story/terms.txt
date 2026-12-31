@@ -1,0 +1,93 @@
+# Words a newcomer to AI research would not know. check_story.py reports each one used before the story explains it.
+# One term per line; plurals are listed where they differ. A project adds its own with --terms or, in a video page,
+# window.__story = { beats, terms }.
+
+# inside a language model
+logit
+logits
+logit difference
+softmax
+token
+tokens
+embedding
+embeddings
+residual stream
+attention
+attention head
+head
+heads
+layer
+layers
+neuron
+neurons
+MLP
+transformer
+activation
+activations
+weights
+parameters
+checkpoint
+forward pass
+
+# interpretability
+circuit
+circuits
+edge
+edges
+node
+nodes
+ablation
+ablate
+ablated
+patching
+attribution
+EAP
+EAP-IG
+faithfulness
+feature
+features
+SAE
+sparse autoencoder
+probe
+probes
+probing
+superposition
+polysemantic
+monosemantic
+steering vector
+IOI
+name mover
+induction head
+
+# training and search
+loss
+loss function
+gradient
+gradients
+fine-tuning
+fine-tune
+reward model
+warm start
+mutation
+mutations
+fitness
+evolutionary search
+epistasis
+epistatic
+hyperparameter
+hyperparameters
+seed
+seeds
+benchmark
+held-out
+
+# statistics
+standard error
+standard errors
+confidence interval
+p-value
+statistically significant
+variance
+correlation
+regression
+distribution

@@ -24,6 +24,11 @@
 //   handovers       hard cuts, where one picture is swapped for the next in a single frame. Not wrong in themselves, but
 //                   the first prmap video had one at every change of scene, and its viewer found it abrupt
 //   story           every sentence in order, to read aloud against four questions a script can't answer
+//   plain story     the page's narration (window.__story, from Timeline.beats) and its labels, through
+//                   skill/plain-story/check_story.py: field words before they are explained, internal names, numbers
+//                   with nothing to compare to, and no why, main point or limits (2026-12-31: the epistasis video
+//                   passed every check here, and its viewer said "it assumes vast built knowledge ... no one can read
+//                   this outside of mechanistics")
 //   clipped         text cut off by the sheet it sits on, for 1.5 s or more (2026-12-30: the last line of two sheets
 //                   was hidden once their labels went up to 48 px, and nothing else noticed)
 //   empty sheets    a sheet on screen with nothing on it (2026-12-30: a tally sheet grew as an empty box before its
@@ -151,6 +156,17 @@ const scenes = sceneStarts.map((s) => {
 const script = all.filter((e) => isSentence(e.text) && e.px >= 40 && !/[{};=]/.test(e.text)).sort((a, b) => a.first - b.first);
 const cutsAt = profile.cuts_at_s;
 
+// The plain-story check (skill/plain-story), on the narration and on every other text on screen.
+let plain = null;
+if (audit?.story?.beats?.length) {
+  const says = new Set(audit.story.beats.map((b) => b.say));
+  const labels = all.filter((e) => !says.has(e.text)).map((e) => ({ text: e.text, at: e.first }));
+  const sf = path.join(dir, "story.json"), lf = path.join(dir, "labels.json");
+  fs.writeFileSync(sf, JSON.stringify(audit.story, null, 1)); fs.writeFileSync(lf, JSON.stringify(labels, null, 1));
+  const pc = spawnSync(py, ["-I", path.join(root, "skill/plain-story/check_story.py"), sf, "--labels", lf, "--json"], { encoding: "utf8" });
+  try { plain = JSON.parse(pc.stdout); } catch { console.log(`  the plain-story check failed to run: ${pc.stderr}`); }
+}
+
 // ---- report ----
 const ok = (b) => (b ? "✓" : "✗");
 const short = (s, n = 90) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
@@ -168,7 +184,14 @@ else {
   md += `\n## Sheets with nothing on them\n\n${empty.length ? empty.map((e) => `- ${e.sheet} at ${e.at.map((t) => t.toFixed(1) + " s").join(", ")}`).join("\n") : "- none"}\n`;
   md += `\n## Thumbnail (frame 0)\n\n${first.length ? first.map((t) => `- “${short(t, 120)}”`).join("\n") : "- **no text**: the feed shows this frame before anything plays"}\n\n`;
   md += `## Bottom 140 px (may sit under the feed's controls)\n\n${bottom.length ? bottom.map((e) => `- “${short(e.text)}” (top at ${e.top} px)`).join("\n") : "- nothing"}\n\n`;
-  md += `## The story, to read aloud\n\n${script.map((e) => `- ${e.first.toFixed(1)} s: “${short(e.text, 140)}”`).join("\n")}\n\nWho has the problem? Does something go wrong for them? Would a viewer say "that has happened to me"? Does the ending answer the opening?\n\n`;
+  if (plain) {
+    const st = plain.stats;
+    md += `## Plain story (skill/plain-story)\n\n${st.beats} beats, ${st.words} words, ${st.words_per_sentence} words a sentence, reading ease ${st.reading_ease} (60+ is plain English).\n\nRead it aloud, as someone new to the field would hear it:\n\n> ${plain.narration}\n\n`;
+    md += plain.fails.length || plain.warnings.length
+      ? [...plain.fails.map((f) => `- ✗ ${f.kind}, beat ${f.beat}: ${f.fix}${f.text ? ` — “${short(f.text, 100)}”` : ""}`),
+         ...plain.warnings.map((f) => `- · ${f.kind}, beat ${f.beat}: ${f.fix}`)].join("\n") + "\n\n"
+      : "Nothing to fix: no field word before it is explained, no internal names, no bare numbers; the why, the main point and the limits are marked.\n\n";
+  } else md += `## The story, to read aloud\n\n${script.map((e) => `- ${e.first.toFixed(1)} s: “${short(e.text, 140)}”`).join("\n")}\n\nThe page sets no window.__story, so the plain-story check didn't run.\n\n`;
   md += `## Scenes, to read for what a script can't judge\n\nDoes the first scene say what was found and why? Is every term defined where it first appears?\n\n`;
   for (const s of scenes) md += `- **${s.at.toFixed(1)} s**: ${s.text.length ? s.text.map((t) => `“${short(t, 140)}”`).join(" / ") : "(no sentences)"}\n`;
 }
@@ -185,13 +208,15 @@ const fixes = [
   ...empty.map((e) => `${e.sheet} is on screen empty at ${e.at[0].toFixed(1)} s: show its contents while it grows, or hand over with Timeline.flip`),
   ...(still ? [`${(m.still_share * 100).toFixed(0)}% of frames are still: move what's on the sheets with what is said (Timeline.count, bar, flip, hinge, typed)`] : []),
   ...(first.length ? [] : ["frame 0 has no text: the feed shows it before anything plays"]),
+  ...(plain ? plain.fails.map((f) => `plain story, beat ${f.beat}: ${f.fix}${f.text ? ` (“${short(f.text, 60)}”)` : ""}`)
+    : audit ? ["the page sets no window.__story: set window.__story = { beats: B.story } (Timeline.beats) so the plain-story check runs"] : []),
 ];
 md += `\n## To fix\n\n${fixes.length ? fixes.map((x) => `- ${x}`).join("\n") : "- nothing"}\n`;
 fs.writeFileSync(path.join(dir, "report.md"), md);
 fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ format, default: { score: defScore, traits: def }, type: { sentences_under_48: smallSent, labels_under_39: smallLabel },
-  handovers: { hard_cuts_at_s: cutsAt }, clipped, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
+  handovers: { hard_cuts_at_s: cutsAt }, clipped, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), plain_story: plain, reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
 console.log(`\n${path.relative(process.cwd(), path.join(dir, "report.md"))}`);
 console.log(`  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · ` +
   (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +
-  ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}`);
+  ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}` + ` · plain story ${plain ? `${plain.fails.length} to fix` : "not checked"}`);
 if (fixes.length) { console.log(`  to fix (${fixes.length}):`); for (const x of fixes) console.log(`   - ${x}`); }

@@ -161,20 +161,23 @@
   // The story as a list of beats, timed from their content, so no time is typed in by hand: each beat lasts as long as
   // its caption needs (readFor), coming in `lead` s after the beat's picture starts to move (the README's handover
   // rule), or its moves take (`moves`, seconds from the beat's start), whichever is longer, and at least `min`.
+  // A beat can carry role ("why", "turn" or "limits") and defines (the field words it explains), for the plain-story
+  // check that video/make.mjs runs on B.story.
   // Scenes are written against beats: B.when("ask", 0.4) is 0.4 s into beat "ask". Returns the captions
   // for captions(), the beats' times, and the story's end. (The 2026-12-30 video had about 80 typed-in times, and
   // re-timing it took several rounds.)
   function beats(list, { gap = 0, margin = 0.7, lead = 0.4 } = {}) {
     let t = 0;
-    const at = {}, says = [];
+    const at = {}, says = [], story = [];
     for (const b of list) {
       const l = b.lead ?? lead, d = Math.max(b.say ? l + readFor(b.say, margin) : 0, b.moves || 0, b.min || 0);
       at[b.id] = { t0: t, t1: t + d, d };
-      if (b.say) says.push([t + l, b.say]);
+      if (b.say) { says.push([t + l, b.say]); story.push({ id: b.id, say: b.say, at: t + l, role: b.role, defines: b.defines }); }
       t += d + gap;
     }
     const when = (id, dt = 0) => { if (!at[id]) throw new Error(`no beat "${id}"`); return at[id].t0 + dt; };
-    return { at, says, end: t, when };
+    // story: the narration for the plain-story check (window.__story = { beats: shifted by any opening, terms })
+    return { at, says, end: t, when, story };
   }
 
   // ---- things that move inside a scene ---------------------------------------------------------------------------

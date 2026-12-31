@@ -31,6 +31,8 @@ expect("beats: or as long as its moves take", B.at.b.d === 3 && B.when("b", 0.5)
 const flags = [1, 0, 1, 1, 0], stub = {};
 expect("tally: nothing face up before it starts, all of it after", T.tally(stub, flags, 0.9, 1) === 0 && T.tally(stub, flags, 5, 1) === 3);
 expect("beats: captions and end follow", B.says.length === 2 && Math.abs(B.end - (B.at.a.d + 3 + 2)) < 1e-9);
+const S = T.beats([{ id: "a", say: "why", role: "why" }, { id: "b", moves: 1 }, { id: "c", say: "x", defines: ["edge"] }]).story;
+expect("beats: the story carries each caption with its time, role and the words it explains", S.length === 2 && S[0].role === "why" && S[1].defines[0] === "edge" && S[1].at > S[0].at);
 
 // The pipeline's checks, on a page with each fault planted.
 const r = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", out, "--secs", "5-7"], { encoding: "utf8" });
@@ -50,6 +52,11 @@ if (r.status === 0) {
   expect("text typed in is read once, finished", !rep.reading_time.some((e) => e.text.startsWith("When two")) || rep.reading_time.filter((e) => e.text.startsWith("When two")).length === 1);
   expect("a counter is one text, not one per number", !has(rep.reading_time, "0 of 50") && !has(rep.reading_time, "1"));
   expect("type is measured at rest, not while its sheet grows in", !has(rep.type.sentences_under_48, "When two") && !has(rep.type.labels_under_39, "50 of 50"));
+  const pf = rep.plain_story?.fails || [];
+  expect("plain story: a field word on screen before the story explains it is reported", pf.some((f) => f.kind === "term" && f.term === "logit"));
+  expect("plain story: no main point and no limits are reported", ["turn", "limits"].every((r) => pf.some((f) => f.kind === "roles" && f.term === r)));
+  expect("plain story: an opening marked why is not", !pf.some((f) => f.term === "why"));
+  expect("plain story: its failures are in To fix", rep.to_fix.some((x) => x.startsWith("plain story")));
   expect("every fault has a line in To fix", rep.to_fix.length >= 5);
 }
 fs.rmSync(out, { recursive: true, force: true });
