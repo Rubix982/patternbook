@@ -52,6 +52,14 @@ if (r.status === 0) {
   expect("text typed in is read once, finished", !rep.reading_time.some((e) => e.text.startsWith("When two")) || rep.reading_time.filter((e) => e.text.startsWith("When two")).length === 1);
   expect("a counter is one text, not one per number", !has(rep.reading_time, "0 of 50") && !has(rep.reading_time, "1"));
   expect("type is measured at rest, not while its sheet grows in", !has(rep.type.sentences_under_48, "When two") && !has(rep.type.labels_under_39, "50 of 50"));
+  expect("text under another element the whole time is reported", has(rep.hidden, "hidden label"));
+  expect("text on top is not", !has(rep.hidden, "the logit") && !has(rep.hidden, "This first caption"));
+  expect("text running outside the frame is reported", has(rep.outside, "spills below"));
+  expect("text inside the frame is not", !has(rep.outside, "This first caption") && !has(rep.outside, "the logit"));
+  expect("two labels on top of each other are reported", rep.overlaps.some((e) => [e.a, e.b].sort().join("|") === "first label|second label"));
+  expect("labels apart are not", !rep.overlaps.some((e) => [e.a, e.b].includes("the logit")));
+  expect("a number waiting at zero for 3 s is reported", has(rep.waiting_at_zero, "0%"));
+  expect("a counter that starts after 1 s is not", !has(rep.waiting_at_zero, "0 of 50"));
   const pf = rep.plain_story?.fails || [];
   expect("plain story: a field word on screen before the story explains it is reported", pf.some((f) => f.kind === "term" && f.term === "logit"));
   expect("plain story: no main point and no limits are reported", ["turn", "limits"].every((r) => pf.some((f) => f.kind === "roles" && f.term === r)));
@@ -67,10 +75,25 @@ if (re.status === 0) {
   const ea = JSON.parse(fs.readFileSync(eo.replace(/\.mp4$/, ".audit.json"), "utf8"));
   const op = (text, t) => ea.samples.find((x) => Math.abs(x.t - t) < 1e-6)?.items.find((i) => i.text === text)?.opacity ?? 0;
   expect("three.js draws in the headless browser, on every frame once the graph has started", ea.samples.filter((x) => x.t >= 0.5).every((x) => x.items.some((i) => i.text === "webgl ok")));
+  const said = (text) => ea.samples.some((x) => x.items.some((i) => i.text === text));
+  expect("S.fit frames the points inside the margin, and tightly", said("fit ok"));
+  expect("a graph on a transparent stage is refused", said("transparent refused"));
+  expect("S.label shows a label inside the canvas and hides one whose point is off it", said("label in view") && !said("label out of view"));
   const built = (t) => ea.samples.find((x) => Math.abs(x.t - t) < 1e-6)?.items.find((i) => / built$/.test(i.text))?.text;
   expect("grow: one connection alone first, then all of them", built(0) === "0 built" && built(0.5) === "1 built" && built(2) === "8 built");
   expect("a CSS animation is at the video's time: a quarter at 0.5 s, half at 1 s of 2", Math.abs(op("css fade", 0.5) - 0.25) < 0.05 && Math.abs(op("css fade", 1) - 0.5) < 0.05);
   expect("Timeline.animate keeps the CSS before it starts, then runs on the video's time", op("animate fade", 0.5) < 0.05 && Math.abs(op("animate fade", 1.5) - 0.5) < 0.05 && op("animate fade", 2.5) > 0.95);
+}
+// A render that is stopped part way takes its browser with it.
+{
+  const { spawn } = await import("node:child_process");
+  const kid = spawn("node", [path.join(video, "render.mjs"), path.join(here, "engines.html"), "--size", "320x240", "--fps", "2000", "--out", path.join(out, "stop.mp4"), "--audit", "0"], { stdio: "ignore" });
+  const chrome = () => spawnSync("pgrep", ["-f", "window-size=320,240"], { encoding: "utf8" }).stdout.trim();
+  let before = ""; for (let k = 0; k < 80 && !before; k++) { await new Promise((r) => setTimeout(r, 100)); before = chrome(); }   // until its browser is up
+  await new Promise((r) => setTimeout(r, 500));
+  kid.kill("SIGTERM"); await new Promise((r) => setTimeout(r, 1500));
+  const after = chrome();
+  expect("a stopped render closes its headless Chrome", before !== "" && after === "");
 }
 fs.rmSync(out, { recursive: true, force: true });
 console.log(failed ? `${failed} failed` : "all passed");

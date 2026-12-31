@@ -8,6 +8,7 @@
 //   const S = Scene3D.stage(canvas, { background })         a renderer, scene and camera on a canvas sized in pixels
 //   S.path([[t, { az, el, dist, at }], ...], t)               the camera at time t: degrees round, degrees up, distance
 //   S.label(el, [x, y, z], { dx, dy })                        put a page element over a 3D point
+//   S.fit(points, { az, el }, { margin })                     a camera view that frames those points, for keyframes
 //   const net = Scene3D.network(S, { nodes, edges, kept })   a transformer's graph, layers stacked bottom to top
 //   net.draw(t, { reveal, hint, off, lit, cut, camera })     what is lit at time t, then render; see network() below
 (function () {
@@ -46,14 +47,34 @@
       }
       look(mix);
     };
-    // a page element over a 3D point, in the canvas's pixels (give it position: absolute in the canvas's parent)
-    const label = (el, [x, y, z], { dx = 0, dy = 0 } = {}) => {
+    // a page element over a 3D point, in the canvas's pixels (give it position: absolute in the canvas's parent). With
+    // show, it is also shown at that opacity, but only while all of it is inside the canvas: a label whose point has
+    // left the frame (the camera moving) is hidden, not cut off (2026-12-31: "answer out" cut off while the camera
+    // pulled back). Returns whether it is inside.
+    const label = (el, [x, y, z], { dx = 0, dy = 0, show } = {}) => {
       v.set(x, y, z).project(camera);
       el.style.left = ((v.x + 1) / 2 * canvas.width + dx) + "px"; el.style.top = ((1 - v.y) / 2 * canvas.height + dy) + "px";
-      return v.z < 1;
+      const e = el.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+      const inside = v.z < 1 && e.left >= c.left - 1 && e.right <= c.right + 1 && e.top >= c.top - 1 && e.bottom <= c.bottom + 1;
+      if (show !== undefined) { const o = inside ? show : 0; el.style.opacity = String(o); el.style.visibility = o > 0.001 ? "visible" : "hidden"; }
+      return inside;
+    };
+    // the view that frames these points: the distance at which all of them sit inside the frame with `margin` (a share of
+    // the frame) to spare on every side, for this canvas's shape; `at` defaults to their middle. Use it for camera keys
+    // instead of distances tuned by hand for each layout (2026-12-31: tuned four times for one video's two layouts).
+    const fit = (points, view = {}, { margin = 0.08 } = {}) => {
+      const lo = [0, 1, 2].map((i) => Math.min(...points.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...points.map((p) => p[i])));
+      const at = view.at ?? lo.map((x, i) => (x + hi[i]) / 2);
+      const inside = (dist) => {
+        look({ ...view, at, dist }); camera.updateMatrixWorld();
+        return points.every(([x, y, z]) => { v.set(x, y, z).project(camera); return v.z < 1 && Math.abs(v.x) <= 1 - 2 * margin && Math.abs(v.y) <= 1 - 2 * margin; });
+      };
+      let a = 0.01, b = 1; while (!inside(b) && b < 1e5) b *= 2;
+      for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (inside(m)) b = m; else a = m; }
+      return { ...view, at, dist: b };
     };
     look({});
-    return { THREE: T, renderer, scene, camera, look, path, label, render: () => renderer.render(scene, camera) };
+    return { THREE: T, renderer, scene, camera, look, path, label, fit, opaque: background !== null, render: () => renderer.render(scene, camera) };
   }
 
   // A transformer's graph as its layers stacked from the input (bottom, or left with axis "x") to the output: each layer a ring of its
@@ -77,6 +98,7 @@
   // each other make full brightness (GPT-2 small's 32,491 edges get 0.002; at 0.007 its middle layers were solid white)
   function network(S, { nodes, edges, kept = [], gap = 2.0, radius = 4.4, axis = "y", seed = 7, base = Math.min(0.5, Math.max(0.0015, 65 / edges.length)),
                         colors = { line: [0.42, 0.62, 0.66], kept: 0x3fd9b8, node: 0x9fb2bf, ring: 0x2a3446 } } = {}) {
+    if (!S.opaque) throw new Error("Scene3D.network needs an opaque stage: Scene3D.stage(canvas, { background: <the sheet's colour> }); on a transparent canvas its lines paint black over the sheet");
     const layerOf = (n) => n === "input" ? -1 : n === "logits" ? Infinity : +n.slice(1).split(".")[0];
     const L = Math.max(...nodes.map(layerOf).filter(Number.isFinite)) + 1;
     const heads = Math.max(...nodes.filter((n) => /^a\d+\.h\d+$/.test(n)).map((n) => +n.split(".h")[1])) + 1;
@@ -195,7 +217,8 @@
     // a point just outside a node's ring, below it on screen: where a label for that end of the stack can sit
     const below = (name, k = 1.35) => { const p = xyz[byName.get(name)]; return axis === "x" ? [p[0], p[1] - radius * k, p[2]] : [p[0] + radius * k, p[1], p[2]]; };
     const count = (t, o) => (o.grow ? started(growTimes(o.grow[0], o.grow[1], o.from), t) : n);
-    return { draw, count, first, mid: edgeMid, xyz: (name) => xyz[byName.get(name)], below, layers: L, heads, group };
+    const ends = (k) => [xyz[edges[k][0]], xyz[edges[k][1]]];
+    return { draw, count, first, mid: edgeMid, ends, points: xyz, xyz: (name) => xyz[byName.get(name)], below, layers: L, heads, group };
   }
 
   window.Scene3D = { stage, network };

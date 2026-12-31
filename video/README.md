@@ -67,6 +67,11 @@ every field word explained where it first appears, one example followed through,
 limits kept. `make.mjs` runs that skill's check on `window.__story` and on every label on screen, and lists each
 failure in To fix (2026-12-31: a video that passed every other check here was unreadable outside the field).
 
+Before filming, look at the whole video in a minute: `node video/storyboard.mjs <page.html> --size 1080x1350` takes
+a still at the end of every beat (from `window.__story`) and tiles them, with `storyboard.md` listing each beat's
+caption, into `storyboard/<size>/` beside the page. It is for what no check judges: a sheet dimmed until it reads as
+empty, a picture that doesn't match its caption.
+
 `make.mjs` writes, beside the page (or in `--out`): `video.mp4` (1080×1350, 30 fps, H.264 in yuv420p, no audio),
 `video.audit.json` (the text on screen every half second), `profile.json` and a contact sheet (from
 `tools/video-profile.py`), and `report.md` / `report.json`. A 40-second page films in under two minutes on the M2 Pro
@@ -80,8 +85,10 @@ Two engines a page can use besides drawing on a canvas, both filmed frame by fra
 - **three.js, through `lib/scene3d.js`.** Load `lib/vendor/three.js` (three.js as one plain script, so the page still
   opens from disk; rebuild it with `sh video/tools/vendor-three.sh`, pinned to 0.188.0), then `lib/timeline.js` and
   `lib/scene3d.js`. `Scene3D.stage(canvas, { background })` gives a renderer, scene and camera; `S.path(keys, t)` moves
-  the camera between keyframes `[t, { az, el, dist, at }]`; `S.label(el, point)` puts a page element over a 3D point,
-  so words stay HTML and the text checks still read them. `Scene3D.network(S, { nodes, edges, kept, axis })` draws a
+  the camera between keyframes `[t, { az, el, dist, at }]`, and `S.fit(points, { az, el }, { margin })` makes such a
+  view framing the given points for the canvas's shape, so no distance is tuned by hand; `S.label(el, point, { show })`
+  puts a page element over a 3D point, so words stay HTML and the text checks still read them, and hides it while its
+  point is outside the canvas. `Scene3D.network(S, { nodes, edges, kept, axis })` draws a
   transformer's graph (TransformerLens / MIB node names: `input`, `a3.h7`, `m3`, `logits`) as its layers stacked from
   input to output, every connection a line, the kept ones (a circuit) as tubes; `net.draw(t, { reveal, hint, off, lit,
   cut, camera })` lights it for time t from beat times, like `Strip`. `grow` builds it in front of the viewer instead of

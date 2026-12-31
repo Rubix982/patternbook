@@ -31,6 +31,11 @@
 //                   this outside of mechanistics")
 //   clipped         text cut off by the sheet it sits on, for 1.5 s or more (2026-12-30: the last line of two sheets
 //                   was hidden once their labels went up to 48 px, and nothing else noticed)
+//   hidden          text that is shown but under another element in every frame it is shown in (2026-12-31: a label
+//                   under the sheet in front of it, and one under a 3D canvas, both found only by eye)
+//   outside         text running outside the frame (2026-12-31: a four-line caption cut off at the top of its bar)
+//   overlaps        two visible texts on top of each other (2026-12-31: a sketch's label on the line's label)
+//   waiting at 0    a number sitting at zero for 2 s or more before it counts (2026-12-31: "0%" for 9 s)
 //   empty sheets    a sheet on screen with nothing on it (2026-12-30: a tally sheet grew as an empty box before its
 //                   numbers came in; the README already said not to, and it happened anyway)
 //   stillness       still frames over 60%. The prmap videos the viewer called "really great" were 52-56% still; the
@@ -119,8 +124,10 @@ const isSentence = (s) => words(s) >= 5 || /[.!?:]$/.test(s);
 // A counter (0 of 197, 3 of 197, … 81 of 197) is one text whose number changes: grouped by its words, shown as the last.
 const shape = (t) => t.replace(/\d+(?:[.,]\d+)*/g, "#");
 const texts = new Map();
+// Read only where it can be read: shown, and not behind a sheet (2026-12-31: labels on a sheet that had stepped back,
+// a little smaller, behind another were measured at 38 px; nobody reads them there)
 for (const smp of audit?.samples || []) for (const it of smp.items) {
-  if (it.opacity < 0.6) continue;
+  if (it.opacity < 0.6 || (it.covered && !it.underText)) continue;
   const key = shape(it.text), e = texts.get(key) || { text: it.text, sizes: [], first: smp.t, seen: 0, top: it.top };
   e.text = it.text; e.sizes.push(it.px); e.seen += 1; e.top = Math.max(e.top, it.top); texts.set(key, e);
 }
@@ -142,6 +149,40 @@ const clipCount = new Map();
 for (const smp of audit?.samples || []) for (const it of smp.items) if (it.clipped && it.opacity >= 0.6) clipCount.set(it.text, (clipCount.get(it.text) || 0) + 1);
 const clipped = [...clipCount].filter(([, n]) => n >= 3).map(([text, n]) => ({ text, seconds: +(n * every).toFixed(1) }));
 // empty sheets: when each sheet was on screen with nothing on it
+// Text never seen: shown (opacity 0.6+) in 3 or more samples and under another element in every one of them. Text that
+// is visible first and covered later (a sheet coming forward) is ordinary layering and is not counted.
+const cover = new Map();
+for (const smp of audit?.samples || []) for (const it of smp.items) {
+  if (it.opacity < 0.6 || it.clipped || it.covered === undefined) continue;
+  const e = cover.get(shape(it.text)) || { text: it.text, shown: 0, covered: 0, first: smp.t }; e.shown += 1; e.covered += it.covered ? 1 : 0; cover.set(shape(it.text), e);
+}
+const hidden = [...cover.values()].filter((e) => e.shown >= 3 && e.covered === e.shown);
+// Text running outside the frame (a caption too long for its bar) in 3 or more samples.
+const outCount = new Map();
+for (const smp of audit?.samples || []) for (const it of smp.items) if (it.outside && it.opacity >= 0.6) outCount.set(shape(it.text), { text: it.text, n: (outCount.get(shape(it.text))?.n || 0) + 1 });
+const outside = [...outCount.values()].filter((e) => e.n >= 3);
+// Two visible texts on top of each other (more than a fifth of the smaller one's box) in 3 or more samples.
+const pairs = new Map();
+for (const smp of audit?.samples || []) {
+  const vis = smp.items.filter((it) => it.box && it.opacity >= 0.6 && (!it.covered || it.underText));   // not text behind a sheet
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+    const [a, b] = [vis[i].box, vis[j].box], w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+    const small = Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
+    if (w <= 0 || h <= 0 || w * h < 0.2 * small) continue;
+    const key = [shape(vis[i].text), shape(vis[j].text)].sort().join(" | ");
+    const e = pairs.get(key) || { a: vis[i].text, b: vis[j].text, n: 0, first: smp.t }; e.n += 1; pairs.set(key, e);
+  }
+}
+const overlaps = [...pairs.values()].filter((e) => e.n >= 3);
+// A number waiting at zero ("0%", "0 of 197") for 2 s or more before it counts: show it when it starts to move.
+const zeros = new Map();
+for (const smp of audit?.samples || []) for (const it of smp.items) {
+  const nums = it.text.match(/\d[\d,.]*/g);
+  if (!nums || it.opacity < 0.6 || !nums.every((x) => +x.replace(/,/g, "") === 0)) continue;
+  const e = zeros.get(it.text) || { text: it.text, n: 0, first: smp.t }; e.n += 1; zeros.set(it.text, e);
+}
+const waiting = [...zeros.values()].filter((e) => e.n * (audit?.every_s || 0.5) >= 2);
+
 const empties = new Map();
 for (const smp of audit?.samples || []) for (const id of smp.empty_sheets || []) empties.set(id, [...(empties.get(id) || []), smp.t]);
 const empty = [...empties].map(([sheet, at]) => ({ sheet, at }));
@@ -181,6 +222,8 @@ else {
   md += `\n## Reading time\n\nTexts of 3 or more words on screen for less than words / 3 + 0.5 s: ${tooShort.length}.\n\n`;
   for (const e of tooShort) md += `- ${e.had} s, needs ${e.need} s — “${short(e.text)}”\n`;
   md += `\n## Clipped by its sheet\n\n${clipped.length ? clipped.map((e) => `- ${e.seconds} s — “${short(e.text)}”`).join("\n") : "- nothing"}\n`;
+  md += `\n## Hidden, outside the frame, on top of each other, waiting at zero\n\n${[...hidden.map((e) => `- never visible: “${short(e.text)}”`), ...outside.map((e) => `- outside the frame: “${short(e.text)}”`),
+    ...overlaps.map((e) => `- on top of each other: “${short(e.a, 50)}” / “${short(e.b, 50)}”`), ...waiting.map((e) => `- waits at zero: “${short(e.text)}”`)].join("\n") || "- nothing"}\n`;
   md += `\n## Sheets with nothing on them\n\n${empty.length ? empty.map((e) => `- ${e.sheet} at ${e.at.map((t) => t.toFixed(1) + " s").join(", ")}`).join("\n") : "- none"}\n`;
   md += `\n## Thumbnail (frame 0)\n\n${first.length ? first.map((t) => `- “${short(t, 120)}”`).join("\n") : "- **no text**: the feed shows this frame before anything plays"}\n\n`;
   md += `## Bottom 140 px (may sit under the feed's controls)\n\n${bottom.length ? bottom.map((e) => `- “${short(e.text)}” (top at ${e.top} px)`).join("\n") : "- nothing"}\n\n`;
@@ -205,6 +248,10 @@ const fixes = [
   ...smallLabel.map((e) => `“${short(e.text, 60)}” is a label at ${e.px} px: set it at ${LABEL_PX} px or more`),
   ...tooShort.map((e) => `“${short(e.text, 60)}” needs ${(e.need - e.had).toFixed(1)} s more: build the holds with Timeline.holds(SAY, { end }) and Timeline.clock()`),
   ...clipped.map((e) => `“${short(e.text, 60)}” is cut off by its sheet: make the sheet taller or the text shorter`),
+  ...hidden.map((e) => `“${short(e.text, 60)}” is never visible: it is under another element from ${e.first.toFixed(1)} s on (raise its z-index, or check which sheet is in front)`),
+  ...outside.map((e) => `“${short(e.text, 60)}” runs outside the frame: shorten it (a caption: split the beat) or give its box room`),
+  ...overlaps.map((e) => `“${short(e.a, 40)}” and “${short(e.b, 40)}” sit on top of each other from ${e.first.toFixed(1)} s: move one of them`),
+  ...waiting.map((e) => `“${short(e.text, 40)}” waits at zero for ${(e.n * (audit?.every_s || 0.5)).toFixed(1)} s from ${e.first.toFixed(1)} s: show it when it starts to count`),
   ...empty.map((e) => `${e.sheet} is on screen empty at ${e.at[0].toFixed(1)} s: show its contents while it grows, or hand over with Timeline.flip`),
   ...(still ? [`${(m.still_share * 100).toFixed(0)}% of frames are still: move what's on the sheets with what is said (Timeline.count, bar, flip, hinge, typed)`] : []),
   ...(first.length ? [] : ["frame 0 has no text: the feed shows it before anything plays"]),
@@ -214,7 +261,7 @@ const fixes = [
 md += `\n## To fix\n\n${fixes.length ? fixes.map((x) => `- ${x}`).join("\n") : "- nothing"}\n`;
 fs.writeFileSync(path.join(dir, "report.md"), md);
 fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ format, default: { score: defScore, traits: def }, type: { sentences_under_48: smallSent, labels_under_39: smallLabel },
-  handovers: { hard_cuts_at_s: cutsAt }, clipped, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), plain_story: plain, reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
+  handovers: { hard_cuts_at_s: cutsAt }, clipped, hidden, outside, overlaps, waiting_at_zero: waiting, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), plain_story: plain, reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
 console.log(`\n${path.relative(process.cwd(), path.join(dir, "report.md"))}`);
 console.log(`  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · ` +
   (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +

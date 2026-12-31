@@ -16,7 +16,8 @@
 // The page is opened with ?render&w=W&h=H&fps=F, so it can tell filming from a preview in a browser.
 // video/lib/timeline.js keeps the contract for you.
 //
-// --stills writes PNGs of the given seconds to <out dir>/stills/ and makes no video. "poster" is the moment the page
+// --stills writes PNGs of the given seconds to <out dir>/stills/ and makes no video. "beats" is the end of every beat
+// of window.__story (video/storyboard.mjs tiles them). "poster" is the moment the page
 // names as its picture (window.__poster, in seconds), written as poster.png: the card and post images come from the
 // video's own page, not from a separate screenshot script.
 // window.__story = { beats: [{ say, at, role, defines }], terms } is the narration as beats (Timeline.beats returns it as
@@ -36,7 +37,7 @@ if (!page) { console.log("usage: node video/render.mjs <page.html> [--size 1080x
 const [W, H] = flag("size", "1080x1350").split("x").map(Number);
 const fps = +flag("fps", 30), auditEvery = +flag("audit", 0.5);
 const out = path.resolve(flag("out", path.join(path.dirname(page), "video.mp4")));
-const stills = flag("stills", null)?.split(",").map((x) => (x === "poster" ? x : Number(x)));
+const stills = flag("stills", null)?.split(",").map((x) => (x === "poster" || x === "beats" ? x : Number(x)));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
 const cache = path.join(os.homedir(), "Library/Caches/ms-playwright");
@@ -105,8 +106,18 @@ const AUDIT = `(() => {
     if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) px *= Math.hypot(m.a, m.b); }
     else if (el.offsetWidth > 0) { const s = el.getBoundingClientRect().width / el.offsetWidth; if (s > 0) px *= s; }
     const b = blockOf(el);
-    const it = items.get(b) || { text: b.textContent.replace(/\\s+/g, " ").trim(), px: [], opacity: 0, top: Math.round(box.top), clipped: false };
+    const it = items.get(b) || { text: b.textContent.replace(/\\s+/g, " ").trim(), px: [], opacity: 0, top: Math.round(box.top), clipped: false,
+      l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, outside: false, covered: true };
     it.px.push(Math.round(px)); it.opacity = Math.max(it.opacity, Math.round(o * 100) / 100);
+    it.l = Math.min(it.l, box.left); it.t = Math.min(it.t, box.top); it.r = Math.max(it.r, box.right); it.b = Math.max(it.b, box.bottom);
+    // partly outside the frame (a caption too long for its bar, a label pushed off the edge)
+    if (box.top < -2 || box.bottom > innerHeight + 2 || box.left < -2 || box.right > innerWidth + 2) it.outside = true;
+    // on top where it is drawn? The element at the middle of its visible part should be it, or inside it
+    const cx = (Math.max(box.left, 0) + Math.min(box.right, innerWidth)) / 2, cy = (Math.max(box.top, 0) + Math.min(box.bottom, innerHeight)) / 2;
+    const hit = document.elementFromPoint(cx, cy);
+    if (hit && (el.contains(hit) || hit.contains(el))) it.covered = false;
+    // under another text (two labels on top of each other), not under a sheet: the covering block has text of its own
+    else if (hit) { const hb = blockOf(hit); it.underText = [...hb.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()); }
     // cut off by a box smaller than the frame that hides its overflow (a sheet): the frame's own edge is not counted
     for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
       const cs = getComputedStyle(e);
@@ -117,7 +128,8 @@ const AUDIT = `(() => {
     }
     items.set(b, it);
   }
-  return [...items.values()].map((it) => ({ text: it.text, px: Math.min(...it.px), opacity: it.opacity, top: it.top, clipped: it.clipped }));
+  return [...items.values()].map((it) => ({ text: it.text, px: Math.min(...it.px), opacity: it.opacity, top: it.top, clipped: it.clipped,
+    box: [Math.round(it.l), Math.round(it.t), Math.round(it.r), Math.round(it.b)], outside: it.outside, covered: it.covered, underText: !!it.underText }));
 })()`;
 
 // Sheets on screen with nothing on them: a box marked .sheet or [data-sheet], at least 2% of the frame, visible, with
@@ -147,8 +159,18 @@ const audits = [];
 const t0 = Date.now();
 if (stills) {
   const dir = path.join(path.dirname(out), "stills"); fs.mkdirSync(dir, { recursive: true });
+  // "beats": the end of every beat of window.__story, named by beat, with beats.json saying which file is which
+  if (stills.includes("beats")) {
+    const st = await evaluate("window.__story || null"), secs = info.frames / fps;
+    if (!st?.beats?.length) { console.log("  the page sets no window.__story"); await quit(1); }
+    const B = st.beats, shots = B.map((b, k) => ({ t: Math.max(b.at + 0.3, (k + 1 < B.length ? B[k + 1].at : secs) - 0.35),
+      name: `beat${String(k + 1).padStart(2, "0")}-${String(b.id || "").replace(/[^\w-]/g, "")}.png`, id: b.id, say: b.say, at: b.at }));
+    fs.writeFileSync(path.join(dir, "beats.json"), JSON.stringify(shots, null, 1));
+    stills.splice(stills.indexOf("beats"), 1, ...shots);
+  }
   for (let s of stills) {
     let name = null;
+    if (typeof s === "object") { name = s.name; s = s.t; }
     if (s === "poster") {
       s = await evaluate("window.__poster");
       if (typeof s !== "number") { console.log("  the page sets no window.__poster"); await quit(1); }
