@@ -84,7 +84,10 @@ Two engines a page can use besides drawing on a canvas, both filmed frame by fra
   so words stay HTML and the text checks still read them. `Scene3D.network(S, { nodes, edges, kept, axis })` draws a
   transformer's graph (TransformerLens / MIB node names: `input`, `a3.h7`, `m3`, `logits`) as its layers stacked from
   input to output, every connection a line, the kept ones (a circuit) as tubes; `net.draw(t, { reveal, hint, off, lit,
-  cut, camera })` lights it for time t from beat times, like `Strip`. Each line's brightness comes from how many there
+  cut, camera })` lights it for time t from beat times, like `Strip`. `grow` builds it in front of the viewer instead of
+  `reveal`: one connection draws itself alone, then the rest spread out from it, a few and then thousands, while
+  `net.count(t, o)` gives the number so far for a label, and `net.first` / `net.mid(k)` aim the camera at the start
+  (2026-12-31: all at once, "it looks just like a clear mesh"). Each line's brightness comes from how many there
   are, so a dense graph doesn't wash out. Give the stage the sheet's colour as its background. Use depth where it shows
   the subject (a model's layers, a route through them), not as a look.
 - **CSS and the Web Animations API.** `film()` pauses every animation on the page and puts it at the video's time

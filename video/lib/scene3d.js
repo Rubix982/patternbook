@@ -64,6 +64,10 @@
   //
   // draw(t, o) lights the graph for time t, every field optional, times in video seconds:
   //   reveal [a, b]          layers light from the bottom up
+  //   grow [a, b]            the graph is built in front of the viewer instead: one connection draws itself alone (the
+  //                          `from` edge, a kept one from the input by default), then the rest spread out from it,
+  //                          a few at a time and then by thousands, each line dimming as more arrive. count(t, o) says
+  //                          how many have started, for a label that counts with it; first and mid(k) aim a camera
   //   hint [a, b, c, d]      the kept connections glow up over a..b and fade over c..d (pointing at them before they matter)
   //   off [a, b]             every connection not kept goes dark, each at its own moment in a..b
   //   lit [a, b]             the kept connections come up and stay
@@ -101,11 +105,14 @@
       const a = xyz[p], b = xyz[c], d = P(q ? (q - 2) * 0.14 : 0, 0, 0);   // q, k, v end a little apart along the stack
       pos.set([a[0], a[1], a[2], b[0] + d[0], b[1] + d[1], b[2] + d[2]], k * 6); lev[k] = level(nodes[p]);
     });
+    const full = pos.slice();   // where each line ends when fully drawn
+    const edgeMid = (k) => [0, 1, 2].map((i) => (full[k * 6 + i] + full[k * 6 + 3 + i]) / 2);
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.BufferAttribute(pos, 3)); geo.setAttribute("color", new T.BufferAttribute(col, 3));
     group.add(new T.LineSegments(geo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false })));
     // the kept connections: two half tubes each, so a cut can open in the middle
     const keptList = [...kept], tubeGeo = new T.CylinderGeometry(1, 1, 1, 8, 1, true);
+    const first = keptList.find((k) => nodes[edges[k][0]] === "input") ?? keptList[0] ?? 0;   // grow's first connection
     const tubeMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
     const tubes = new T.InstancedMesh(tubeGeo, tubeMat, keptList.length * 2); group.add(tubes);
     const nodeMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true });
@@ -128,6 +135,22 @@
       offCache.set(key, out); return out;
     };
 
+    const growCache = new Map();
+    const growTimes = (a, b, from = first) => {   // when each line starts: the first alone, then outward by distance
+      const key = a + ":" + b + ":" + from; if (growCache.has(key)) return growCache.get(key);
+      const r = seeded(seed + 1), m0 = edgeMid(from);
+      const d = Float32Array.from({ length: n }, (_, k) => k === from ? -1 : Math.hypot(...edgeMid(k).map((x, i) => x - m0[i])) + 0.6 * gap * r());
+      const order = Array.from({ length: n }, (_, k) => k).sort((x, y) => d[x] - d[y]);
+      const start = new Float32Array(n), s0 = a + 1.2, sorted = new Float32Array(n);
+      order.forEach((k, rank) => { start[k] = rank === 0 ? a : s0 + (b - s0) * Math.log1p(rank) / Math.log1p(n - 1); sorted[rank] = start[k]; });
+      const nodeT = new Float32Array(nodes.length).fill(Infinity);
+      edges.forEach(([p, c], k) => { nodeT[p] = Math.min(nodeT[p], start[k]); nodeT[c] = Math.min(nodeT[c], start[k] + 0.3); });
+      const ringT = Array.from({ length: L }, (_, l) => Math.min(...nodes.map((nm, i) => level(nm) === l + 1 ? nodeT[i] : Infinity)));
+      const out = { start, sorted, nodeT, ringT, from }; growCache.set(key, out); return out;
+    };
+    const started = (G, t) => { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (G.sorted[m] <= t) lo = m + 1; else hi = m; } return lo; };
+    const drawFor = (k, G) => (k === G.from ? 0.8 : 0.4);
+
     function draw(t, o = {}) {
       if (o.camera) S.path(o.camera, t);
       const rev = o.reveal ? ramp(t, o.reveal[0], o.reveal[1]) * (L + 2) : L + 2;
@@ -135,16 +158,25 @@
       const lit = Math.max(hint, o.lit ? glide(t, o.lit[0], o.lit[1]) : 0);
       const off = o.off ? offTimes(o.off[0], o.off[1]) : null;
       const [lr, lg, lb] = colors.line;
+      const G = o.grow ? growTimes(o.grow[0], o.grow[1], o.from) : null;
+      // each line's brightness: with grow, about 65 lines' worth of light shared by those drawn so far
+      const each = G ? clamp(65 / Math.max(1, started(G, t)), base, 1) : base;
       for (let k = 0; k < n; k++) {
-        const shown = clamp(rev - lev[k]), dark = off ? ramp(t, off[k], off[k] + 0.25) : 0, a = base * shown * (1 - dark);
+        const g = G ? ramp(t, G.start[k], G.start[k] + drawFor(k, G)) : 1;
+        const shown = G ? (g > 0 ? 1 : 0) : clamp(rev - lev[k]), dark = off ? ramp(t, off[k], off[k] + 0.25) : 0, a = each * shown * (1 - dark);
         col[k * 6] = col[k * 6 + 3] = lr * a; col[k * 6 + 1] = col[k * 6 + 4] = lg * a; col[k * 6 + 2] = col[k * 6 + 5] = lb * a;
+        if (G) for (let i = 0; i < 3; i++) pos[k * 6 + 3 + i] = lerp(full[k * 6 + i], full[k * 6 + 3 + i], g);
       }
-      geo.attributes.color.needsUpdate = true;
-      rings.forEach((ring, l) => { ring.material.opacity = 0.9 * clamp(rev - (l + 1)); });
+      geo.attributes.color.needsUpdate = true; if (G) geo.attributes.position.needsUpdate = true;
+      rings.forEach((ring, l) => { ring.material.opacity = 0.9 * (G ? ramp(t, G.ringT[l], G.ringT[l] + 0.4) : clamp(rev - (l + 1))); });
+      // the first connection, alone, as a tube while it draws itself (when it is a kept one)
+      const solo = G ? ramp(t, G.start[G.from], G.start[G.from] + 0.5) * (1 - ramp(t, G.sorted[1] + 0.6, G.sorted[1] + 1.4)) : 0;
       const cutEdge = o.cut ? o.cut[0] : -1, cutU = o.cut ? glide(t, o.cut[1], o.cut[2]) : 0;
       keptList.forEach((k, i) => {
-        const A = xyz[edges[k][0]], B = xyz[edges[k][1]], M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
-        const r = 0.045 * lit, g = k === cutEdge ? 0.35 * cutU : 0;   // the cut opens a gap of up to 35% each side of the middle
+        const gk = G ? ramp(t, G.start[k], G.start[k] + drawFor(k, G)) : 1;
+        const A = xyz[edges[k][0]], B0 = xyz[edges[k][1]], B = [0, 1, 2].map((j) => lerp(A[j], B0[j], gk));
+        const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+        const r = 0.045 * Math.max(lit, G && k === G.from ? solo : 0), g = k === cutEdge ? 0.35 * cutU : 0;   // the cut opens a gap of up to 35% each side of the middle
         halfTube(2 * i, A, [lerp(M[0], A[0], g), lerp(M[1], A[1], g), lerp(M[2], A[2], g)], r);
         halfTube(2 * i + 1, [lerp(M[0], B[0], g), lerp(M[1], B[1], g), lerp(M[2], B[2], g)], B, r);
         tmp.copy(cKept).lerp(cGrey, k === cutEdge ? cutU : 0);
@@ -152,16 +184,18 @@
       });
       tubes.instanceMatrix.needsUpdate = true; if (tubes.instanceColor) tubes.instanceColor.needsUpdate = true;
       nodes.forEach((_, i) => {
-        const shown = clamp(rev - level(nodes[i])), bright = keptNodes.has(i) ? lit : 0;
+        const shown = G ? ramp(t, G.nodeT[i], G.nodeT[i] + 0.3) : clamp(rev - level(nodes[i])), bright = keptNodes.has(i) ? lit : 0;
         tmp.copy(cNode).multiplyScalar(0.55 * shown * (1 - 0.5 * (off ? ramp(t, o.off[0], o.off[1]) : 0))).lerp(cKept, bright * shown);
         dots.setColorAt(i, tmp);
+        m4.makeScale(shown, shown, shown); m4.setPosition(xyz[i][0], xyz[i][1], xyz[i][2]); dots.setMatrixAt(i, m4);   // a node not reached yet isn't there
       });
-      if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
+      dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
       S.render();
     }
     // a point just outside a node's ring, below it on screen: where a label for that end of the stack can sit
     const below = (name, k = 1.35) => { const p = xyz[byName.get(name)]; return axis === "x" ? [p[0], p[1] - radius * k, p[2]] : [p[0] + radius * k, p[1], p[2]]; };
-    return { draw, xyz: (name) => xyz[byName.get(name)], below, layers: L, heads, group };
+    const count = (t, o) => (o.grow ? started(growTimes(o.grow[0], o.grow[1], o.from), t) : n);
+    return { draw, count, first, mid: edgeMid, xyz: (name) => xyz[byName.get(name)], below, layers: L, heads, group };
   }
 
   window.Scene3D = { stage, network };

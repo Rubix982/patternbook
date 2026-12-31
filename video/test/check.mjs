@@ -66,7 +66,9 @@ expect("engines.html films", re.status === 0);
 if (re.status === 0) {
   const ea = JSON.parse(fs.readFileSync(eo.replace(/\.mp4$/, ".audit.json"), "utf8"));
   const op = (text, t) => ea.samples.find((x) => Math.abs(x.t - t) < 1e-6)?.items.find((i) => i.text === text)?.opacity ?? 0;
-  expect("three.js draws in the headless browser, on every frame", ea.samples.every((x) => x.items.some((i) => i.text === "webgl ok")));
+  expect("three.js draws in the headless browser, on every frame once the graph has started", ea.samples.filter((x) => x.t >= 0.5).every((x) => x.items.some((i) => i.text === "webgl ok")));
+  const built = (t) => ea.samples.find((x) => Math.abs(x.t - t) < 1e-6)?.items.find((i) => / built$/.test(i.text))?.text;
+  expect("grow: one connection alone first, then all of them", built(0) === "0 built" && built(0.5) === "1 built" && built(2) === "8 built");
   expect("a CSS animation is at the video's time: a quarter at 0.5 s, half at 1 s of 2", Math.abs(op("css fade", 0.5) - 0.25) < 0.05 && Math.abs(op("css fade", 1) - 0.5) < 0.05);
   expect("Timeline.animate keeps the CSS before it starts, then runs on the video's time", op("animate fade", 0.5) < 0.05 && Math.abs(op("animate fade", 1.5) - 0.5) < 0.05 && op("animate fade", 2.5) > 0.95);
 }
