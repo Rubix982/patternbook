@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--skip-render]
+// node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--shown PX] [--skip-render]
 //
 // One command from a scene page to a checked video: films the page (video/render.mjs, with the text audit), measures
 // the video (tools/video-profile.py), and writes DIR/report.md and DIR/report.json with every check this library
@@ -9,8 +9,11 @@
 // The checks, and where each came from:
 //   format          the feed's file: size, 30 fps, H.264 in yuv420p, no audio, length inside --secs (C-044's brief)
 //   default         METHOD.md's video default checklist (C-044): 0–6, lower is further from what an unguided agent makes
-//   type            sentences under 48 px and labels under 39 px: a phone shows the 1080-wide frame about 390 px wide,
-//                   so these read as about 17 px and 14 px, where the writeup pages settled (field notes, 2026-12-06)
+//   type            sentences under 48 px and labels under 39 px in a 1080-wide frame: a phone shows it about 390
+//                   px wide, so these read as about 17 and 14 px, where the writeup pages settled (field notes,
+//                   2026-12-06). --shown PX is the width the frame is shown at (390, a phone, by default), and the
+//                   thresholds are those 17 and 14 px at that width: a wide video for a README read on a desktop
+//                   (--shown 830) is held to what its reader sees (2026-12-30: a 1600-wide video failed at 44 px)
 //   reading time    every text of 3 or more words stays readable for at least words / 3 + 0.5 s (about 180 words a
 //                   minute, the rate subtitle guidelines allow)
 //   thumbnail       the first frame's text, since the feed shows it before anything plays (all three C-044 agents
@@ -21,6 +24,16 @@
 //   handovers       hard cuts, where one picture is swapped for the next in a single frame. Not wrong in themselves, but
 //                   the first prmap video had one at every change of scene, and its viewer found it abrupt
 //   story           every sentence in order, to read aloud against four questions a script can't answer
+//   clipped         text cut off by the sheet it sits on, for 1.5 s or more (2026-12-30: the last line of two sheets
+//                   was hidden once their labels went up to 48 px, and nothing else noticed)
+//   empty sheets    a sheet on screen with nothing on it (2026-12-30: a tally sheet grew as an empty box before its
+//                   numbers came in; the README already said not to, and it happened anyway)
+//   stillness       still frames over 60%. The prmap videos the viewer called "really great" were 52-56% still; the
+//                   2026-12-30 video was 75% still, sheets sliding with pictures on them that arrived whole, and the
+//                   viewer asked for "actual animations": numbers that count, bars that fill, 3D turns. (The Bending
+//                   Spoons videos, liked in their time, were 69-94%, so this is a warning, not a rule.)
+//
+// Every failed check ends up in "To fix" at the end of the report, with the helper in lib/timeline.js that fixes it.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -30,10 +43,12 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(h
 const args = process.argv.slice(2);
 const flag = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const page = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--")));
-if (!page) { console.log("usage: node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--skip-render]"); process.exit(1); }
+if (!page) { console.log("usage: node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--shown PX] [--skip-render]"); process.exit(1); }
 const dir = path.resolve(flag("out", path.dirname(page)));
 const size = flag("size", "1080x1350"), fps = +flag("fps", 30);
 const [W, H] = size.split("x").map(Number);
+// the type thresholds in the frame's own pixels: about 17 and 14 px as seen, at the width the frame is shown at
+const shown = +flag("shown", 390), SENT_PX = Math.round(17.33 * W / shown), LABEL_PX = Math.round(14.04 * W / shown);
 const [minS, maxS] = flag("secs", "30-45").split("-").map(Number);
 const video = path.join(dir, "video.mp4"), auditFile = path.join(dir, "video.audit.json");
 fs.mkdirSync(dir, { recursive: true });
@@ -96,19 +111,35 @@ const defScore = def.filter((d) => d[2]).length;
 // ---- text: type size, reading time, thumbnail, controls ----
 const words = (s) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const isSentence = (s) => words(s) >= 5 || /[.!?:]$/.test(s);
+// A counter (0 of 197, 3 of 197, … 81 of 197) is one text whose number changes: grouped by its words, shown as the last.
+const shape = (t) => t.replace(/\d+(?:[.,]\d+)*/g, "#");
 const texts = new Map();
 for (const smp of audit?.samples || []) for (const it of smp.items) {
   if (it.opacity < 0.6) continue;
-  const e = texts.get(it.text) || { text: it.text, px: it.px, first: smp.t, seen: 0, top: it.top };
-  e.px = Math.min(e.px, it.px); e.seen += 1; e.top = Math.max(e.top, it.top); texts.set(it.text, e);
+  const key = shape(it.text), e = texts.get(key) || { text: it.text, sizes: [], first: smp.t, seen: 0, top: it.top };
+  e.text = it.text; e.sizes.push(it.px); e.seen += 1; e.top = Math.max(e.top, it.top); texts.set(key, e);
 }
+// Type size at rest: the size the text is shown at most of the time, not while its sheet grows or turns (the median).
+for (const e of texts.values()) { const z = [...e.sizes].sort((a, b) => a - b); e.px = z[Math.floor(z.length / 2)]; }
 const every = audit?.every_s || 0.5;
-// text written in letter by letter shows up as many prefixes of one text: keep only the finished text
-const all = [...texts.values()].filter((e) => ![...texts.keys()].some((k) => k !== e.text && k.startsWith(e.text)));
-const smallSent = all.filter((e) => isSentence(e.text) && e.px < 48);
-const smallLabel = all.filter((e) => !isSentence(e.text) && e.px < 39);
+// Text written in letter by letter shows up as many partial texts of one text: keep only the finished one. A partial
+// text is a shorter text whose letters all appear, in order, in a longer one that starts the same way (typed text can
+// end in a word that was already there, like an answer after a blank).
+const within = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
+const partial = (a, b) => a.length >= 6 && a.length < b.length && b.startsWith(a.slice(0, 6)) && within(a, b);
+const all = [...texts.values()].filter((e) => ![...texts.values()].some((o) => o !== e && partial(e.text, o.text)));
+const smallSent = all.filter((e) => isSentence(e.text) && e.px < SENT_PX);
+const smallLabel = all.filter((e) => !isSentence(e.text) && e.px < LABEL_PX);
 const tooShort = all.filter((e) => words(e.text) >= 3).map((e) => ({ ...e, had: +(e.seen * every).toFixed(1), need: +(words(e.text) / 3 + 0.5).toFixed(1) })).filter((e) => e.had < e.need);
 const bottom = all.filter((e) => e.top > H - 140);
+// clipped: seen cut off by its sheet in 3 or more samples (a sheet growing over its contents clips them for about a second)
+const clipCount = new Map();
+for (const smp of audit?.samples || []) for (const it of smp.items) if (it.clipped && it.opacity >= 0.6) clipCount.set(it.text, (clipCount.get(it.text) || 0) + 1);
+const clipped = [...clipCount].filter(([, n]) => n >= 3).map(([text, n]) => ({ text, seconds: +(n * every).toFixed(1) }));
+// empty sheets: when each sheet was on screen with nothing on it
+const empties = new Map();
+for (const smp of audit?.samples || []) for (const id of smp.empty_sheets || []) empties.set(id, [...(empties.get(id) || []), smp.t]);
+const empty = [...empties].map(([sheet, at]) => ({ sheet, at }));
 const first = (audit?.samples?.[0]?.items || []).filter((it) => it.opacity >= 0.6).map((it) => it.text);
 const sceneStarts = [0, ...m.scene_changes_at_s];
 const scenes = sceneStarts.map((s) => {
@@ -129,10 +160,12 @@ md += `## The video default checklist: ${defScore}/6\n\nWhat an unguided agent m
 md += `## Handovers\n\n${cutsAt.length ? `Hard cuts at ${cutsAt.map((s) => s + " s").join(", ")}. For each: what in the picture before could the next one grow out of? Keep a cut only if the jump is the point.` : "No hard cuts."}\n\n`;
 if (!audit) md += `## Text\n\nNo text audit (the page draws on a canvas, or the render ran with --audit 0), so type size and reading time weren't checked.\n\n`;
 else {
-  md += `## Type size\n\n${all.length} texts seen. Sentences under 48 px: ${smallSent.length}. Labels under 39 px: ${smallLabel.length}.\n\n`;
+  md += `## Type size\n\n${all.length} texts seen. Sentences under ${SENT_PX} px: ${smallSent.length}. Labels under ${LABEL_PX} px: ${smallLabel.length} (the frame shown ${shown} px wide).\n\n`;
   for (const e of [...smallSent, ...smallLabel]) md += `- ${e.px} px at ${e.first} s — “${short(e.text)}”\n`;
   md += `\n## Reading time\n\nTexts of 3 or more words on screen for less than words / 3 + 0.5 s: ${tooShort.length}.\n\n`;
   for (const e of tooShort) md += `- ${e.had} s, needs ${e.need} s — “${short(e.text)}”\n`;
+  md += `\n## Clipped by its sheet\n\n${clipped.length ? clipped.map((e) => `- ${e.seconds} s — “${short(e.text)}”`).join("\n") : "- nothing"}\n`;
+  md += `\n## Sheets with nothing on them\n\n${empty.length ? empty.map((e) => `- ${e.sheet} at ${e.at.map((t) => t.toFixed(1) + " s").join(", ")}`).join("\n") : "- none"}\n`;
   md += `\n## Thumbnail (frame 0)\n\n${first.length ? first.map((t) => `- “${short(t, 120)}”`).join("\n") : "- **no text**: the feed shows this frame before anything plays"}\n\n`;
   md += `## Bottom 140 px (may sit under the feed's controls)\n\n${bottom.length ? bottom.map((e) => `- “${short(e.text)}” (top at ${e.top} px)`).join("\n") : "- nothing"}\n\n`;
   md += `## The story, to read aloud\n\n${script.map((e) => `- ${e.first.toFixed(1)} s: “${short(e.text, 140)}”`).join("\n")}\n\nWho has the problem? Does something go wrong for them? Would a viewer say "that has happened to me"? Does the ending answer the opening?\n\n`;
@@ -140,9 +173,25 @@ else {
   for (const s of scenes) md += `- **${s.at.toFixed(1)} s**: ${s.text.length ? s.text.map((t) => `“${short(t, 140)}”`).join(" / ") : "(no sentences)"}\n`;
 }
 md += `\n## Motion\n\n${m.scenes} scenes (median ${m.median_scene_s} s), ${profile.cuts_at_s.length} cuts; still ${(m.still_share * 100).toFixed(0)}% of frames, large motion ${(m.large_motion_share * 100).toFixed(0)}%; ${m.holds_over_1s} holds over 1 s (${m.hold_seconds_total} s, longest ${m.longest_hold_s} s).\n`;
+const still = m.still_share > 0.6;
+// What to do about each failed check, with the helper that does it.
+const fixes = [
+  ...format.filter((x) => !x[2]).map((x) => `format: ${x[0]} is ${x[1]}`),
+  ...smallSent.map((e) => /[.!?:]$/.test(e.text) ? `“${short(e.text, 60)}” is a sentence at ${e.px} px: set it at ${SENT_PX} px or more`
+    : `“${short(e.text, 60)}” is a label of ${words(e.text)} words at ${e.px} px: cut it to 4 words, or set it at ${SENT_PX} px`),
+  ...smallLabel.map((e) => `“${short(e.text, 60)}” is a label at ${e.px} px: set it at ${LABEL_PX} px or more`),
+  ...tooShort.map((e) => `“${short(e.text, 60)}” needs ${(e.need - e.had).toFixed(1)} s more: build the holds with Timeline.holds(SAY, { end }) and Timeline.clock()`),
+  ...clipped.map((e) => `“${short(e.text, 60)}” is cut off by its sheet: make the sheet taller or the text shorter`),
+  ...empty.map((e) => `${e.sheet} is on screen empty at ${e.at[0].toFixed(1)} s: show its contents while it grows, or hand over with Timeline.flip`),
+  ...(still ? [`${(m.still_share * 100).toFixed(0)}% of frames are still: move what's on the sheets with what is said (Timeline.count, bar, flip, hinge, typed)`] : []),
+  ...(first.length ? [] : ["frame 0 has no text: the feed shows it before anything plays"]),
+];
+md += `\n## To fix\n\n${fixes.length ? fixes.map((x) => `- ${x}`).join("\n") : "- nothing"}\n`;
 fs.writeFileSync(path.join(dir, "report.md"), md);
 fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ format, default: { score: defScore, traits: def }, type: { sentences_under_48: smallSent, labels_under_39: smallLabel },
-  handovers: { hard_cuts_at_s: cutsAt }, story: script.map((e) => ({ t: e.first, text: e.text })), reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
+  handovers: { hard_cuts_at_s: cutsAt }, clipped, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
 console.log(`\n${path.relative(process.cwd(), path.join(dir, "report.md"))}`);
 console.log(`  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · ` +
-  (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit"));
+  (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +
+  ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}`);
+if (fixes.length) { console.log(`  to fix (${fixes.length}):`); for (const x of fixes) console.log(`   - ${x}`); }

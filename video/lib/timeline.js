@@ -133,5 +133,101 @@
     return { frames, fps, get ready() { return ready; } };
   }
 
-  window.Timeline = { film, filming, clamp, ramp, lerp, seeded, cubicOut, cubicInOut, steps, glide, between, rectOf, place, captions, held, pen, penTime, typedCount, show, $, $$ };
+  // ---- reading time ------------------------------------------------------------------------------------------------
+  // How long a text needs on screen to pass make.mjs's reading check (words / 3 + 0.5 s), plus a margin for the fades
+  // and the check's 0.5 s sampling. Without the margin, 4 of 15 captions still failed by 0.2–0.5 s (2026-12-30).
+  const readFor = (text, margin = 0.7) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length / 3 + 0.5 + margin;
+  // The holds that give every caption its reading time, so they never have to be found by hand: for each caption whose
+  // window (until the next one, or `end`) is too short, the story waits just before the next caption comes in. A hold
+  // in the middle of a move stutters, so `at` moves a caption's hold to a still moment: { 7: 39.8 } holds caption 7 at
+  // story time 39.8. Returns [[when, how long]] in story time, for clock().
+  function holds(says, { end, at = {}, before = 0.45, margin = 0.7 } = {}) {
+    const out = [];
+    says.forEach(([t, text], i) => {
+      const next = i + 1 < says.length ? says[i + 1][0] : end;
+      if (next === undefined) return;
+      const short = readFor(text, margin) - (next - t);
+      if (short > 0.05) out.push([at[i] ?? next - before, +short.toFixed(2)]);
+    });
+    return out.sort((a, b) => a[0] - b[0]);
+  }
+  // A story clock that stops for each hold: story(s) turns time since the story began into story time, and extra is the
+  // seconds the holds add to the film.
+  function clock(pauses) {
+    const story = (s) => { let t = s; for (const [a, d] of pauses) t = t <= a ? t : Math.max(a, t - d); return t; };
+    return { story, extra: pauses.reduce((a, [, d]) => a + d, 0) };
+  }
+
+  // The story as a list of beats, timed from their content, so no time is typed in by hand: each beat lasts as long as
+  // its caption needs (readFor), coming in `lead` s after the beat's picture starts to move (the README's handover
+  // rule), or its moves take (`moves`, seconds from the beat's start), whichever is longer, and at least `min`.
+  // Scenes are written against beats: B.when("ask", 0.4) is 0.4 s into beat "ask". Returns the captions
+  // for captions(), the beats' times, and the story's end. (The 2026-12-30 video had about 80 typed-in times, and
+  // re-timing it took several rounds.)
+  function beats(list, { gap = 0, margin = 0.7, lead = 0.4 } = {}) {
+    let t = 0;
+    const at = {}, says = [];
+    for (const b of list) {
+      const l = b.lead ?? lead, d = Math.max(b.say ? l + readFor(b.say, margin) : 0, b.moves || 0, b.min || 0);
+      at[b.id] = { t0: t, t1: t + d, d };
+      if (b.say) says.push([t + l, b.say]);
+      t += d + gap;
+    }
+    const when = (id, dt = 0) => { if (!at[id]) throw new Error(`no beat "${id}"`); return at[id].t0 + dt; };
+    return { at, says, end: t, when };
+  }
+
+  // ---- things that move inside a scene ---------------------------------------------------------------------------
+  // A video whose sheets slide while what's on them arrives whole and sits still reads as pictures, not animation
+  // (2026-12-30, at 75% still frames: "make the animations actually animations ... 3D rotations, the bar filling up").
+  // These make the inside of a scene move with what it says.
+  // A number counting from one value to another as u goes 0 → 1 (with a bar, give both the same u).
+  function count(el, from, to, u, digits = 0, suffix = "") { el.textContent = lerp(from, to, clamp(u)).toFixed(digits) + suffix; }
+  // A bar filled to value / max of its track, u of the way there.
+  function bar(el, value, max, u) { el.style.width = (100 * clamp(value / max) * clamp(u)) + "%"; }
+  // One sheet turned over to show another on its back, both at rectangle r: u 0 → 1. A real 3D turn: give the stage a
+  // perspective and both sheets backface-visibility: hidden. axis "Y" turns like a page, "X" like a flap.
+  function flip(front, back, r, u, axis = "Y") {
+    const a = 180 * clamp(u);
+    place(front, r); place(back, r);
+    front.style.transform = `rotate${axis}(${a}deg)`; back.style.transform = `rotate${axis}(${a - 180}deg)`;
+    show(front, a < 90 ? 1 : 0); show(back, a >= 90 ? 1 : 0);
+  }
+  // A sheet hinged at one edge, swung up from lying `from` degrees back to facing the viewer: u 0 → 1.
+  function hinge(el, u, { edge = "top", from = 80 } = {}) {
+    const ax = edge === "top" || edge === "bottom" ? "X" : "Y", sign = edge === "top" || edge === "right" ? -1 : 1;
+    el.style.transformOrigin = { top: "50% 0", bottom: "50% 100%", left: "0 50%", right: "100% 50%" }[edge];
+    el.style.transform = `rotate${ax}(${sign * from * (1 - clamp(u))}deg)`;
+  }
+  // A tally of k out of n: one square per item on a canvas, turned over one after another from t0 across `span` s to
+  // show its face (`on` for a 1, `off` for a 0). Returns how many 1s are face up, for a counter beside it
+  // (count(el, …) or el.textContent). For any "k of n" result; first made for the 81 of 197 reversals (2026-12-30).
+  function tally(canvas, flags, t, t0, { size = 34, cols = 25, span = 2.4, turn = 0.35, on = "#e76624", off = "#2b3346", back = "#3d4559", inset = 3 } = {}) {
+    const c = canvas.getContext && canvas.getContext("2d");
+    if (c) c.clearRect(0, 0, canvas.width, canvas.height);
+    let up = 0;
+    flags.forEach((f, k) => {
+      const t1 = t0 + span * k / flags.length, th = Math.PI * glide(t, t1, t1 + turn), face = th >= Math.PI / 2;
+      if (face && f) up++;
+      if (!c) return;
+      const x = (k % cols) * size, y = Math.floor(k / cols) * size, w = Math.abs(Math.cos(th)) * (size - 2 * inset);
+      c.fillStyle = face ? (f ? on : off) : back;
+      c.fillRect(x + size / 2 - w / 2, y + inset, w, size - 2 * inset);
+    });
+    return up;
+  }
+  // Text typed in at an uneven, seeded rate (the audit keeps only the finished text).
+  function typed(el, text, t, t0, cps, seed = 1) { el.textContent = text.slice(0, typedCount(text, t, t0, cps, seed)); }
+  // A link that may break only after a slash, never inside a word or at a hyphen (a long URL broke mid-word, then at a
+  // hyphen, on an end card, 2026-12-30).
+  function link(el, url) {
+    el.textContent = "";
+    url.split(/(?<=\/)/).forEach((part, i) => {
+      if (i) el.append(document.createElement("wbr"));
+      const span = document.createElement("span"); span.style.whiteSpace = "nowrap"; span.textContent = part; el.append(span);
+    });
+  }
+
+  window.Timeline = { film, filming, clamp, ramp, lerp, seeded, cubicOut, cubicInOut, steps, glide, between, rectOf, place, captions, held, pen, penTime, typedCount, show, $, $$,
+    readFor, holds, clock, beats, count, bar, flip, hinge, tally, typed, link };
 })();

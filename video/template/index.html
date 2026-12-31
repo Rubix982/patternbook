@@ -4,10 +4,15 @@
   the problem, what goes wrong, what they missed, what changes. Then:
     1. set the look's colours and type below from the look's own process (T-062; video/README.md), not the
        unguided default (METHOD.md, the video default checklist);
-    2. put the story's sentences in SAY, and set every element for time t in draw(t): nothing may depend on the clock;
+    2. write the story as beats (Timeline.beats): each beat's caption, and how long its moves take. The times come
+       from those, so none is typed in; set every element for time t in draw(t), against its beat: nothing may depend
+       on the clock;
     3. give each scene something to grow out of: here the opening line moves off as a card comes up, and the card opens
        into the page. Don't hide one scene and show the next;
-    4. node video/make.mjs <your>/index.html --secs 30-60, and read "Handovers" and "The story" in report.md.
+    4. make what is on each sheet move with what is said: numbers count (Timeline.count), bars fill (bar), sheets turn
+       over to the next (flip) or swing up (hinge). Here the two readings count up as the card comes in;
+    5. node video/make.mjs <your>/index.html --secs 30-60, and fix what its "To fix" list says. Beats give every
+       caption its reading time, so that check passes without a manual pass.
   Keep text in the DOM or SVG, not on a canvas: the text audit (type size, reading time, thumbnail) can only read DOM.
   Open the file in a browser to preview it: space pauses, the arrow keys step a frame, ?t=4.5 opens at 4.5 s.
 -->
@@ -35,7 +40,7 @@
 <div id="title">The bill that doubled</div>
 <div id="say"></div>
 <div id="sheet">
-  <div id="ask">March: 212 kWh<br>April: 431 kWh</div>
+  <div id="ask">March: <span id="m1"></span> kWh<br>April: <span id="m2"></span> kWh</div>
   <svg width="888" height="800" viewBox="0 0 888 800">
     <path id="line" d="M60 620 C 220 610, 330 600, 440 590 S 640 250, 820 170" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"/>
     <text class="label" id="lab" x="60" y="720">the week the heater came on</text>
@@ -43,27 +48,29 @@
 </div>
 <script src="../lib/timeline.js"></script>
 <script>
-const { film, ramp, glide, between, place, captions, show, pen, penTime, $ } = Timeline;
-const SAY = [
-  [0, "Your electricity bill arrives, and it has doubled."],
-  [5.4, "Nothing in the flat has changed. So what used the power?"],
-  [12, "One heater, left on for a week."],
-];
+const { film, ramp, glide, between, place, captions, show, pen, penTime, beats, count, $ } = Timeline;
+const PEN = 240;   // px a second: the line is drawn at a hand's speed, and the beat lasts as long as that takes
+const B = beats([
+  { id: "bill", say: "Your electricity bill arrives, and it has doubled.", moves: 2.4, lead: 0 },
+  { id: "why", say: "Nothing in the flat has changed. So what used the power?", moves: 1.2 + penTime($("#line"), PEN) },
+  { id: "heater", say: "One heater, left on for a week.", min: 3 },
+]);
 const OPEN = 3, BELOW = { x: 96, y: 1360, w: 700, h: 220 }, CARD = { x: 96, y: 420, w: 700, h: 220 }, PAGE = { x: 96, y: 420, w: 888, h: 800 };
 film({
-  secs: 18,
+  secs: OPEN + B.end,
   setup: async () => { /* fetch or inline the data here */ },
   draw: (time) => {
     // The opening: a title alone long enough to read, then it moves off as the first card comes up under it.
-    const up = glide(time, OPEN - 0.8, OPEN + 0.6), t = Math.max(0, time - OPEN);
+    const up = glide(time, OPEN - 0.8, OPEN + 0.6), t = Math.max(0, time - OPEN), w = B.when;
     $("#title").style.top = 420 - 600 * up + "px"; show($("#title"), 1 - ramp(time, OPEN - 0.3, OPEN + 0.2));
-    captions($("#say"), SAY, t);
+    captions($("#say"), B.says, t);
     if (time < OPEN + 0.6) show($("#say"), ramp(time, OPEN + 0.2, OPEN + 0.6));
     // The card opens into the page: the same sheet, so nothing is swapped.
-    place($("#sheet"), t < 5 ? between(BELOW, CARD, up) : between(CARD, PAGE, glide(t, 5, 6)));
-    show($("#ask"), 1 - ramp(t, 5.1, 5.6));
-    const line = $("#line"); pen(line, t, 5.8, 240);
-    show($("#lab"), ramp(t, 11.8, 12.2));
+    place($("#sheet"), t < w("why") ? between(BELOW, CARD, up) : between(CARD, PAGE, glide(t, w("why"), w("why", 1))));
+    show($("#ask"), 1 - ramp(t, w("why", 0.1), w("why", 0.6)));
+    count($("#m1"), 0, 212, glide(t, 0.4, 1.4)); count($("#m2"), 0, 431, glide(t, 1.2, 2.4));
+    pen($("#line"), t, w("why", 0.8), PEN);
+    show($("#lab"), ramp(t, w("heater"), w("heater", 0.4)));
   },
 });
 </script>
