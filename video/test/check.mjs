@@ -59,6 +59,17 @@ if (r.status === 0) {
   expect("plain story: its failures are in To fix", rep.to_fix.some((x) => x.startsWith("plain story")));
   expect("every fault has a line in To fix", rep.to_fix.length >= 5);
 }
+// The engines: three.js through lib/scene3d.js, and CSS / Web Animations put at the video's time by film().
+const eo = path.join(out, "engines.mp4");
+const re = spawnSync("node", [path.join(video, "render.mjs"), path.join(here, "engines.html"), "--size", "640x480", "--fps", "10", "--out", eo, "--audit", "0.5"], { encoding: "utf8" });
+expect("engines.html films", re.status === 0);
+if (re.status === 0) {
+  const ea = JSON.parse(fs.readFileSync(eo.replace(/\.mp4$/, ".audit.json"), "utf8"));
+  const op = (text, t) => ea.samples.find((x) => Math.abs(x.t - t) < 1e-6)?.items.find((i) => i.text === text)?.opacity ?? 0;
+  expect("three.js draws in the headless browser, on every frame", ea.samples.every((x) => x.items.some((i) => i.text === "webgl ok")));
+  expect("a CSS animation is at the video's time: a quarter at 0.5 s, half at 1 s of 2", Math.abs(op("css fade", 0.5) - 0.25) < 0.05 && Math.abs(op("css fade", 1) - 0.5) < 0.05);
+  expect("Timeline.animate keeps the CSS before it starts, then runs on the video's time", op("animate fade", 0.5) < 0.05 && Math.abs(op("animate fade", 1.5) - 0.5) < 0.05 && op("animate fade", 2.5) > 0.95);
+}
 fs.rmSync(out, { recursive: true, force: true });
 console.log(failed ? `${failed} failed` : "all passed");
 process.exit(failed ? 1 : 0);

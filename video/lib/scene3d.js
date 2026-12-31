@@ -1,0 +1,168 @@
+// Scene3D: three.js scenes that film frame by frame. Load lib/vendor/three.js and lib/timeline.js first.
+//
+// render.mjs films a page by asking for frame i and taking a screenshot, so a 3D scene here is drawn from the time
+// alone: the camera follows keyframes and what is lit follows a schedule, as with Strip. Words stay in the page, as HTML
+// placed over the scene with label(), so the text checks (type size, reading time, the plain-story check) still see
+// them. Use depth where it shows something about the subject (a model's layers, a path through them), not as a look.
+//
+//   const S = Scene3D.stage(canvas, { background })         a renderer, scene and camera on a canvas sized in pixels
+//   S.path([[t, { az, el, dist, at }], ...], t)               the camera at time t: degrees round, degrees up, distance
+//   S.label(el, [x, y, z], { dx, dy })                        put a page element over a 3D point
+//   const net = Scene3D.network(S, { nodes, edges, kept })   a transformer's graph, layers stacked bottom to top
+//   net.draw(t, { reveal, hint, off, lit, cut, camera })     what is lit at time t, then render; see network() below
+(function () {
+  const T = window.THREE, TL = window.Timeline;
+  if (!T) throw new Error("Scene3D needs lib/vendor/three.js loaded first");
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const ramp = TL ? TL.ramp : (t, a, b) => clamp((t - a) / (b - a));
+  const glide = TL ? TL.glide : (t, a, b) => { const u = ramp(t, a, b); return u * u * (3 - 2 * u); };
+  const seeded = TL ? TL.seeded : (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const lerp = (a, b, u) => a + (b - a) * u;
+
+  function stage(canvas, { fov = 30, near = 0.1, far = 400, background = null } = {}) {
+    // preserveDrawingBuffer keeps the frame for the screenshot; pixel ratio 1 because the canvas is sized in the
+    // video's own pixels
+    // background: the sheet's colour, opaque. Lines added on top of each other (network's) need one: on a transparent
+    // canvas a line drawn dark still paints its pixels black over the sheet
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: background === null, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1); renderer.setSize(canvas.width, canvas.height, false);
+    renderer.setClearColor(background ?? 0x000000, background === null ? 0 : 1);
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(fov, canvas.width / canvas.height, near, far);
+    const target = new T.Vector3(), v = new T.Vector3();
+    const look = ({ az = 0, el = 15, dist = 30, at = [0, 0, 0] }) => {
+      target.set(at[0], at[1], at[2]);
+      const A = az * Math.PI / 180, E = el * Math.PI / 180;
+      camera.position.set(target.x + dist * Math.cos(E) * Math.sin(A), target.y + dist * Math.sin(E), target.z + dist * Math.cos(E) * Math.cos(A));
+      camera.lookAt(target);
+    };
+    // the camera between keyframes, gliding from one to the next; the first holds before, the last after
+    const path = (keys, t) => {
+      let k = 0; while (k < keys.length - 1 && t >= keys[k + 1][0]) k++;
+      const [t0, a] = keys[k], [t1, b] = keys[Math.min(k + 1, keys.length - 1)];
+      const u = t1 > t0 ? glide(t, t0, t1) : 1, mix = {};
+      for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        const x = a[key] ?? b[key], y = b[key] ?? a[key];
+        mix[key] = Array.isArray(x) ? x.map((xi, i) => lerp(xi, y[i], u)) : lerp(x, y, u);
+      }
+      look(mix);
+    };
+    // a page element over a 3D point, in the canvas's pixels (give it position: absolute in the canvas's parent)
+    const label = (el, [x, y, z], { dx = 0, dy = 0 } = {}) => {
+      v.set(x, y, z).project(camera);
+      el.style.left = ((v.x + 1) / 2 * canvas.width + dx) + "px"; el.style.top = ((1 - v.y) / 2 * canvas.height + dy) + "px";
+      return v.z < 1;
+    };
+    look({});
+    return { THREE: T, renderer, scene, camera, look, path, label, render: () => renderer.render(scene, camera) };
+  }
+
+  // A transformer's graph as its layers stacked from the input (bottom, or left with axis "x") to the output: each layer a ring of its
+  // attention heads around its MLP, every connection a line from the node that writes to the node that reads, and the
+  // kept connections (a circuit) as tubes that can be lit. Node names follow TransformerLens and MIB: "input",
+  // "a3.h7" (layer 3, head 7), "m3" (layer 3's MLP), "logits". edges: [[from, to, qkv], ...] as indices into nodes,
+  // qkv 0 none, 1 q, 2 k, 3 v (a head's three inputs are drawn a little apart, so they read as one thicker bundle).
+  //
+  // draw(t, o) lights the graph for time t, every field optional, times in video seconds:
+  //   reveal [a, b]          layers light from the bottom up
+  //   hint [a, b, c, d]      the kept connections glow up over a..b and fade over c..d (pointing at them before they matter)
+  //   off [a, b]             every connection not kept goes dark, each at its own moment in a..b
+  //   lit [a, b]             the kept connections come up and stay
+  //   cut [edge, a, b]       one kept connection is cut: its tube greys and opens in the middle
+  //   camera [[t, view]...]  the camera's keyframes (see stage().path)
+  // base: each line's brightness. Lines add up, so the default comes from how many there are: about 65 lines on top of
+  // each other make full brightness (GPT-2 small's 32,491 edges get 0.002; at 0.007 its middle layers were solid white)
+  function network(S, { nodes, edges, kept = [], gap = 2.0, radius = 4.4, axis = "y", seed = 7, base = Math.min(0.5, Math.max(0.0015, 65 / edges.length)),
+                        colors = { line: [0.42, 0.62, 0.66], kept: 0x3fd9b8, node: 0x9fb2bf, ring: 0x2a3446 } } = {}) {
+    const layerOf = (n) => n === "input" ? -1 : n === "logits" ? Infinity : +n.slice(1).split(".")[0];
+    const L = Math.max(...nodes.map(layerOf).filter(Number.isFinite)) + 1;
+    const heads = Math.max(...nodes.filter((n) => /^a\d+\.h\d+$/.test(n)).map((n) => +n.split(".h")[1])) + 1;
+    const level = (n) => { const l = layerOf(n); return l === -1 ? 0 : l === Infinity ? L + 1 : l + 1; };
+    // u runs along the stack (input to output), (a, b) round each layer's ring; axis "y" stands the stack up, "x" lays it
+    // left to right (input on the left), which fits a landscape sheet
+    const P = axis === "x" ? (u, a, b) => [u, a, b] : (u, a, b) => [a, u, b];
+    const u0 = -(L + 1) * gap / 2, U = (lv) => u0 + lv * gap;
+    const xyz = nodes.map((n) => {
+      if (/^a\d+\.h\d+$/.test(n)) { const h = +n.split(".h")[1], a = 2 * Math.PI * h / heads; return P(U(level(n)), radius * Math.cos(a), radius * Math.sin(a)); }
+      return P(U(level(n)), 0, 0);
+    });
+    const byName = new Map(nodes.map((n, i) => [n, i]));
+    const group = new T.Group(); S.scene.add(group);
+
+    // the layers' floors: a faint ring each
+    const ringMat = new T.LineBasicMaterial({ color: colors.ring, transparent: true, opacity: 0.9 });
+    const rings = [];
+    for (let l = 0; l < L; l++) {
+      const pts = Array.from({ length: 73 }, (_, k) => { const a = 2 * Math.PI * k / 72; return new T.Vector3(...P(U(l + 1), radius * Math.cos(a), radius * Math.sin(a))); });
+      const ring = new T.Line(new T.BufferGeometry().setFromPoints(pts), ringMat.clone()); group.add(ring); rings.push(ring);
+    }
+    // every connection: one line each, added together so a dense bundle glows
+    const n = edges.length, pos = new Float32Array(n * 6), col = new Float32Array(n * 6), lev = new Float32Array(n);
+    edges.forEach(([p, c, q], k) => {
+      const a = xyz[p], b = xyz[c], d = P(q ? (q - 2) * 0.14 : 0, 0, 0);   // q, k, v end a little apart along the stack
+      pos.set([a[0], a[1], a[2], b[0] + d[0], b[1] + d[1], b[2] + d[2]], k * 6); lev[k] = level(nodes[p]);
+    });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.BufferAttribute(pos, 3)); geo.setAttribute("color", new T.BufferAttribute(col, 3));
+    group.add(new T.LineSegments(geo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false })));
+    // the kept connections: two half tubes each, so a cut can open in the middle
+    const keptList = [...kept], tubeGeo = new T.CylinderGeometry(1, 1, 1, 8, 1, true);
+    const tubeMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+    const tubes = new T.InstancedMesh(tubeGeo, tubeMat, keptList.length * 2); group.add(tubes);
+    const nodeMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true });
+    const dots = new T.InstancedMesh(new T.SphereGeometry(0.17, 14, 10), nodeMat, nodes.length); group.add(dots);
+    const keptNodes = new Set(keptList.flatMap((k) => [edges[k][0], edges[k][1]]));
+    const m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), dir = new T.Vector3(), mid = new T.Vector3(), sc = new T.Vector3();
+    const cNode = new T.Color(colors.node), cKept = new T.Color(colors.kept), cGrey = new T.Color(0x56607a), tmp = new T.Color();
+    nodes.forEach((_, i) => { m4.makeTranslation(...xyz[i]); dots.setMatrixAt(i, m4); });
+    const halfTube = (slot, A, B, r) => {   // a cylinder from A to B of radius r
+      dir.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]); const len = dir.length();
+      if (len < 1e-6 || r <= 0) { m4.makeScale(0, 0, 0); tubes.setMatrixAt(slot, m4); return; }
+      mid.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2); q4.setFromUnitVectors(up, dir.normalize()); sc.set(r, len, r);
+      m4.compose(mid, q4, sc); tubes.setMatrixAt(slot, m4);
+    };
+    const offCache = new Map();
+    const offTimes = (a, b) => {   // each connection's own moment to go dark, the same on every frame
+      const key = a + ":" + b; if (offCache.has(key)) return offCache.get(key);
+      const r = seeded(seed), keptSet = new Set(keptList);
+      const out = Float32Array.from({ length: n }, (_, k) => keptSet.has(k) ? Infinity : a + (b - a) * r());
+      offCache.set(key, out); return out;
+    };
+
+    function draw(t, o = {}) {
+      if (o.camera) S.path(o.camera, t);
+      const rev = o.reveal ? ramp(t, o.reveal[0], o.reveal[1]) * (L + 2) : L + 2;
+      const hint = o.hint ? ramp(t, o.hint[0], o.hint[1]) * (1 - ramp(t, o.hint[2], o.hint[3])) : 0;
+      const lit = Math.max(hint, o.lit ? glide(t, o.lit[0], o.lit[1]) : 0);
+      const off = o.off ? offTimes(o.off[0], o.off[1]) : null;
+      const [lr, lg, lb] = colors.line;
+      for (let k = 0; k < n; k++) {
+        const shown = clamp(rev - lev[k]), dark = off ? ramp(t, off[k], off[k] + 0.25) : 0, a = base * shown * (1 - dark);
+        col[k * 6] = col[k * 6 + 3] = lr * a; col[k * 6 + 1] = col[k * 6 + 4] = lg * a; col[k * 6 + 2] = col[k * 6 + 5] = lb * a;
+      }
+      geo.attributes.color.needsUpdate = true;
+      rings.forEach((ring, l) => { ring.material.opacity = 0.9 * clamp(rev - (l + 1)); });
+      const cutEdge = o.cut ? o.cut[0] : -1, cutU = o.cut ? glide(t, o.cut[1], o.cut[2]) : 0;
+      keptList.forEach((k, i) => {
+        const A = xyz[edges[k][0]], B = xyz[edges[k][1]], M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+        const r = 0.045 * lit, g = k === cutEdge ? 0.35 * cutU : 0;   // the cut opens a gap of up to 35% each side of the middle
+        halfTube(2 * i, A, [lerp(M[0], A[0], g), lerp(M[1], A[1], g), lerp(M[2], A[2], g)], r);
+        halfTube(2 * i + 1, [lerp(M[0], B[0], g), lerp(M[1], B[1], g), lerp(M[2], B[2], g)], B, r);
+        tmp.copy(cKept).lerp(cGrey, k === cutEdge ? cutU : 0);
+        tubes.setColorAt(2 * i, tmp); tubes.setColorAt(2 * i + 1, tmp);
+      });
+      tubes.instanceMatrix.needsUpdate = true; if (tubes.instanceColor) tubes.instanceColor.needsUpdate = true;
+      nodes.forEach((_, i) => {
+        const shown = clamp(rev - level(nodes[i])), bright = keptNodes.has(i) ? lit : 0;
+        tmp.copy(cNode).multiplyScalar(0.55 * shown * (1 - 0.5 * (off ? ramp(t, o.off[0], o.off[1]) : 0))).lerp(cKept, bright * shown);
+        dots.setColorAt(i, tmp);
+      });
+      if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
+      S.render();
+    }
+    // a point just outside a node's ring, below it on screen: where a label for that end of the stack can sit
+    const below = (name, k = 1.35) => { const p = xyz[byName.get(name)]; return axis === "x" ? [p[0], p[1] - radius * k, p[2]] : [p[0] + radius * k, p[1], p[2]]; };
+    return { draw, xyz: (name) => xyz[byName.get(name)], below, layers: L, heads, group };
+  }
+
+  window.Scene3D = { stage, network };
+})();

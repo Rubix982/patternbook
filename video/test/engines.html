@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- The two engines a scene page can use besides its own drawing, filmed by video/test/check.mjs:
+     three.js through lib/scene3d.js (a tiny two-layer graph, lit, cut, the camera moving), with a probe that reads the
+     frame back and says whether WebGL drew anything; and the Web Animations API, a CSS @keyframes animation and one
+     made with Timeline.animate, which film() must put at the video's time. -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:640px;height:480px;overflow:hidden;background:#0c0e13;color:#eee;font:40px/1.2 sans-serif}
+#gl{position:absolute;left:0;top:0} #probe{position:absolute;left:20px;top:20px}
+#cssf{position:absolute;left:20px;top:300px;animation:fade 2s linear both} #anim{position:absolute;left:20px;top:380px;opacity:0}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style></head><body>
+<canvas id="gl" width="640" height="480"></canvas>
+<div id="probe"></div><div id="cssf">css fade</div><div id="anim">animate fade</div>
+<script src="../lib/vendor/three.js"></script>
+<script src="../lib/timeline.js"></script>
+<script src="../lib/scene3d.js"></script>
+<script>
+const { $ } = Timeline;
+const nodes = ["input", "a0.h0", "a0.h1", "m0", "a1.h0", "a1.h1", "m1", "logits"];
+const edges = [[0, 1, 1], [0, 1, 3], [0, 3, 0], [1, 4, 2], [3, 6, 0], [4, 7, 0], [6, 7, 0], [2, 5, 1]];
+let S, net, px;
+Timeline.film({ secs: 3, setup: () => {
+  S = Scene3D.stage($("#gl")); net = Scene3D.network(S, { nodes, edges, kept: [0, 3, 5], base: 0.6 });
+  Timeline.animate($("#anim"), [{ opacity: 0 }, { opacity: 1 }], { at: 1, dur: 1, ease: "linear" });
+  px = new Uint8Array(640 * 480 * 4);
+}, draw: (t) => {
+  net.draw(t, { reveal: [0, 0.5], lit: [0.5, 1], cut: [3, 1.5, 2.5], camera: [[0, { az: -30, el: 20, dist: 18 }], [3, { az: 30, el: 10, dist: 16 }]] });
+  const gl = S.renderer.getContext(); gl.readPixels(0, 0, 640, 480, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let lit = 0; for (let i = 3; i < px.length; i += 4) lit += px[i] > 0;
+  $("#probe").textContent = lit > 200 ? "webgl ok" : "webgl failed";
+}});
+</script></body></html>

@@ -58,8 +58,9 @@ be read or its moves take, so no time is typed in, and every scene is written ag
 For a page timed by hand, `Timeline.holds(SAY, { end, at })` and `Timeline.clock(holds)` add the waits a caption
 needs. What is on a sheet
 moves with what is said: `Timeline.count` (a number counting), `bar` (a bar filling), `flip` (a sheet turned over in 3D
-to the next one), `hinge` (a sheet swung up from lying flat), `typed`, and `link` (a URL that breaks only after a
-slash).
+to the next one), `hinge` (a sheet swung up from lying flat), `typed`, `link` (a URL that breaks only after a
+slash), and `animate` (a Web Animations keyframe animation declared once in video seconds). For depth, see "3D scenes
+and CSS animations" below.
 
 Write the story before the scenes, with the plain-story skill (`skill/plain-story`): why first, one idea a beat,
 every field word explained where it first appears, one example followed through, the main point said in words, the
@@ -70,6 +71,27 @@ failure in To fix (2026-12-31: a video that passed every other check here was un
 `video.audit.json` (the text on screen every half second), `profile.json` and a contact sheet (from
 `tools/video-profile.py`), and `report.md` / `report.json`. A 40-second page films in under two minutes on the M2 Pro
 (about 12 frames a second); several renders at once slow each other down.
+
+## 3D scenes and CSS animations
+
+Two engines a page can use besides drawing on a canvas, both filmed frame by frame and both checked by
+`test/check.mjs` (which films `test/engines.html`):
+
+- **three.js, through `lib/scene3d.js`.** Load `lib/vendor/three.js` (three.js as one plain script, so the page still
+  opens from disk; rebuild it with `sh video/tools/vendor-three.sh`, pinned to 0.188.0), then `lib/timeline.js` and
+  `lib/scene3d.js`. `Scene3D.stage(canvas, { background })` gives a renderer, scene and camera; `S.path(keys, t)` moves
+  the camera between keyframes `[t, { az, el, dist, at }]`; `S.label(el, point)` puts a page element over a 3D point,
+  so words stay HTML and the text checks still read them. `Scene3D.network(S, { nodes, edges, kept, axis })` draws a
+  transformer's graph (TransformerLens / MIB node names: `input`, `a3.h7`, `m3`, `logits`) as its layers stacked from
+  input to output, every connection a line, the kept ones (a circuit) as tubes; `net.draw(t, { reveal, hint, off, lit,
+  cut, camera })` lights it for time t from beat times, like `Strip`. Each line's brightness comes from how many there
+  are, so a dense graph doesn't wash out. Give the stage the sheet's colour as its background. Use depth where it shows
+  the subject (a model's layers, a route through them), not as a look.
+- **CSS and the Web Animations API.** `film()` pauses every animation on the page and puts it at the video's time
+  before each frame, so `@keyframes` with an `animation-delay` in video seconds just work. `Timeline.animate(el,
+  keyframes, { at, dur, ease })` declares one in video seconds from `setup()`, with no per-frame code. The element keeps
+  its CSS before the animation starts, so set the starting state there; don't also set that property in `draw()`. CSS
+  transitions are finished at once (they start when a style changes, which has no place in the video's time).
 
 ## Treated pictures (`video/lib/ink.js`)
 
