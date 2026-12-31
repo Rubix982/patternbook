@@ -53,10 +53,12 @@ second.
     swap did the same thing both times), a twist, a question or a topic.
 13. **Run the check and read the narration aloud.** Fix every FAIL. Then read the paragraph it prints straight
     through: could the newcomer from step 1 retell the story after hearing it once?
-14. **Read it against the writing brain** (agentic-crafter's writing-brain skill): one name per thing
-    (write.one-name-per-thing), old information before new (write.old-before-new), the point in the title
-    (write.point-in-the-title). On 2026-12-31 that reading found what the check can't: one word for two measures, a
-    word ("flip") never named, sentences that start with what's new.
+14. **When a reader names a problem, revise against the writing brain** (agentic-crafter's writing-brain skill), using
+    the cards for that problem: a renamed term (write.one-name-per-thing), sentences that don't follow
+    (write.old-before-new), a title that hides the point (write.point-in-the-title). On 2026-12-31, after the viewer
+    called a line "AI writing", that reading found what the check can't: one word for two measures, a word ("flip")
+    never named, sentences that start with what's new. Don't draft with it: in the writing brain's own blind test the
+    user preferred explanations written without it in 7 of 8 pairs.
 15. **Only then make the pictures**, one per beat, moving with what the beat says.
 
 ## The spine for a research result
@@ -101,7 +103,8 @@ titles (the tab, h1, #title), and puts each failure in the report's "To fix". in
   untested.
 - The check catches words, labels, bare numbers, missing roles, teaser titles and lists of counted fragments. It
   can't see two names for one thing, new information before old, whether the beats are in the order a newcomer would
-  ask for them, or whether the comparison maps; steps 13 and 14 are for that.
+  ask for them, or whether the comparison maps; step 13's reading aloud is for that, and step 14 when a reader has
+  named a problem.
 - The list rule is narrow on purpose: three or more parts, two of them short and led by a count. Other lists without
   a verb pass it.
 - The field-word list is for AI research. Another field needs its own list.

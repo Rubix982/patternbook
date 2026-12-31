@@ -34,10 +34,11 @@ html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#0c0e13
 <script src="../lib/timeline.js"></script>
 <script>
 const { place, show, captions, glide, ramp, $ } = Timeline;
-const SAY = [[0, "This first caption has quite a few words in it, too many for its time."], [1.5, "Then a second one that has its own time."]];
+const SAY = [[0, "This first caption has quite a few words in it, too many for its time."], [1.5, "Then a second one that has its own time."],
+  [6.2, "Nothing moves after this."]];   // planted: a beat where nothing moves, while the second has a counter and a sheet growing
 // the narration, opening on why but with no main point or limits marked, and a field word on screen before any explanation
-window.__story = { beats: [{ say: SAY[0][1], at: 0, role: "why" }, { say: SAY[1][1], at: 1.5 }], terms: [] };
-Timeline.film({ secs: 6, draw: (t) => {
+window.__story = { beats: [{ say: SAY[0][1], at: 0, role: "why" }, { say: SAY[1][1], at: 1.5 }, { say: SAY[2][1], at: 6.2 }], terms: [] };
+Timeline.film({ secs: 8.6, draw: (t) => {
   captions($("#cap"), SAY, t);
   // fine: text typed in before a fixed word, a counter, and a sheet whose text is small only while it grows in
   Timeline.typed($("#ty"), "When two friends met at the park, one waved to", t, 0, 30);

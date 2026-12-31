@@ -38,7 +38,7 @@ const B2 = T.beats([{ id: "a", say: "one two three" }, { id: "b", say: "four", m
 expect("story: caption times and beat ends shifted by the opening, terms kept", St.beats[0].at === B2.story[0].at + 3 && St.beats[1].end === B2.at.b.t1 + 3 && St.terms[0] === "x");
 
 // The pipeline's checks, on a page with each fault planted.
-const r = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", out, "--secs", "5-7"], { encoding: "utf8" });
+const r = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", out, "--secs", "8-9"], { encoding: "utf8" });
 expect("make.mjs runs", r.status === 0);
 if (r.status === 0) {
   const rep = JSON.parse(fs.readFileSync(path.join(out, "report.json"), "utf8"));
@@ -51,7 +51,8 @@ if (r.status === 0) {
   expect("a sheet on screen with nothing on it is reported", has(rep.empty_sheets, "b"));
   expect("a sheet with text on it is not", !has(rep.empty_sheets, "a"));
   expect("a sheet parked out of sight behind its stage's edge is not", !has(rep.empty_sheets, "parked"));
-  expect("mostly still frames are reported", rep.still_over_60 === true);
+  expect("a beat where nothing moves is reported, by its caption", rep.still_beats.some((b) => b.say === "Nothing moves after this."));
+  expect("beats where something moves are not, though most frames are still", rep.still_beats.length === 1 && rep.still_over_60 === false);
   expect("text typed in is read once, finished", !rep.reading_time.some((e) => e.text.startsWith("When two")) || rep.reading_time.filter((e) => e.text.startsWith("When two")).length === 1);
   expect("a counter is one text, not one per number", !has(rep.reading_time, "0 of 50") && !has(rep.reading_time, "1"));
   expect("type is measured at rest, not while its sheet grows in", !has(rep.type.sentences_under_48, "When two") && !has(rep.type.labels_under_39, "50 of 50"));
@@ -77,7 +78,7 @@ if (r.status === 0) {
 // --text: the same text checks without filming, quicker
 {
   const tout = path.join(out, "text"), t1 = Date.now();
-  const rt = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", tout, "--secs", "5-7", "--text"], { encoding: "utf8" });
+  const rt = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", tout, "--secs", "8-9", "--text"], { encoding: "utf8" });
   const rep = rt.status === 0 ? JSON.parse(fs.readFileSync(path.join(tout, "report.json"), "utf8")) : null;
   expect("make.mjs --text runs the text checks without a film", rep && !fs.existsSync(path.join(tout, "video.mp4")) && rep.hidden.some((e) => e.text === "hidden label") && rep.to_fix.some((x) => x.startsWith("plain story")));
   console.log(`        (--text took ${((Date.now() - t1) / 1000).toFixed(0)} s)`);
