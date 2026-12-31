@@ -157,7 +157,7 @@ The judge liked the strip first and the loupe second (2026-12-09).
 | `window.__ready = true` | after data, fonts (`document.fonts.ready`) and the first frame |
 | `window.__error = "…"` | if it can't run |
 | `window.__poster = seconds` | optional: the moment that is the video's picture; `render.mjs --stills poster` writes it as `poster.png`, for a card image or a post |
-| `window.__story = { beats, terms }` | the narration as beats, for the plain-story check: `{ beats: B.story }` from `Timeline.beats` (shift each `at` by any opening). Mark the beats `role: "why"`, `"turn"` and `"limits"`; `defines` lists the field words a beat explains. Without it, `make.mjs` puts "the page sets no window.__story" in To fix |
+| `window.__story = { beats, terms }` | the narration as beats, for the plain-story check and the storyboard: `Timeline.story(B, OPEN, { terms })` from `Timeline.beats`. Mark the beats `role: "why"`, `"turn"` and `"limits"`; `defines` lists the field words a beat explains. Without it, `make.mjs` puts "the page sets no window.__story" in To fix |
 
 The page is opened with `?render&w=…&h=…&fps=…`. Nothing in it may depend on the clock: the same frame number always
 draws the same picture, so a slow machine only takes longer. WebGPU is switched on, so a shader page can be filmed the

@@ -192,12 +192,19 @@
     for (const b of list) {
       const l = b.lead ?? lead, d = Math.max(b.say ? l + readFor(b.say, margin) : 0, b.moves || 0, b.min || 0);
       at[b.id] = { t0: t, t1: t + d, d };
-      if (b.say) { says.push([t + l, b.say]); story.push({ id: b.id, say: b.say, at: t + l, role: b.role, defines: b.defines }); }
+      if (b.say) { says.push([t + l, b.say]); story.push({ id: b.id, say: b.say, at: t + l, end: t + d, role: b.role, defines: b.defines }); }
       t += d + gap;
     }
     const when = (id, dt = 0) => { if (!at[id]) throw new Error(`no beat "${id}"`); return at[id].t0 + dt; };
     // story: the narration for the plain-story check (window.__story = { beats: shifted by any opening, terms })
     return { at, says, end: t, when, story };
+  }
+
+  // The story for window.__story, in video time: each beat's caption time (at) and end shifted by the page's opening, so
+  // a page writes window.__story = Timeline.story(B, OPEN, { terms }) and nothing else. The plain-story check reads the
+  // captions; video/storyboard.mjs shoots each beat just before its end.
+  function story(B, offset = 0, extra = {}) {
+    return { beats: B.story.map((b) => ({ ...b, at: b.at + offset, end: b.end + offset })), ...extra };
   }
 
   // ---- things that move inside a scene ---------------------------------------------------------------------------
@@ -252,5 +259,5 @@
   }
 
   window.Timeline = { film, filming, clamp, ramp, lerp, seeded, cubicOut, cubicInOut, steps, glide, between, rectOf, place, captions, held, pen, penTime, typedCount, show, $, $$,
-    readFor, holds, clock, beats, count, bar, flip, hinge, tally, typed, link, animate, seekCSS };
+    readFor, holds, clock, beats, story, count, bar, flip, hinge, tally, typed, link, animate, seekCSS };
 })();

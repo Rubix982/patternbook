@@ -33,6 +33,8 @@ expect("tally: nothing face up before it starts, all of it after", T.tally(stub,
 expect("beats: captions and end follow", B.says.length === 2 && Math.abs(B.end - (B.at.a.d + 3 + 2)) < 1e-9);
 const S = T.beats([{ id: "a", say: "why", role: "why" }, { id: "b", moves: 1 }, { id: "c", say: "x", defines: ["edge"] }]).story;
 expect("beats: the story carries each caption with its time, role and the words it explains", S.length === 2 && S[0].role === "why" && S[1].defines[0] === "edge" && S[1].at > S[0].at);
+const B2 = T.beats([{ id: "a", say: "one two three" }, { id: "b", say: "four", moves: 2 }]), St = T.story(B2, 3, { terms: ["x"] });
+expect("story: caption times and beat ends shifted by the opening, terms kept", St.beats[0].at === B2.story[0].at + 3 && St.beats[1].end === B2.at.b.t1 + 3 && St.terms[0] === "x");
 
 // The pipeline's checks, on a page with each fault planted.
 const r = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", out, "--secs", "5-7"], { encoding: "utf8" });

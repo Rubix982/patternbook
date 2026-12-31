@@ -163,7 +163,8 @@ if (stills) {
   if (stills.includes("beats")) {
     const st = await evaluate("window.__story || null"), secs = info.frames / fps;
     if (!st?.beats?.length) { console.log("  the page sets no window.__story"); await quit(1); }
-    const B = st.beats, shots = B.map((b, k) => ({ t: Math.max(b.at + 0.3, (k + 1 < B.length ? B[k + 1].at : secs) - 0.35),
+    // just before the beat ends (Timeline.story gives `end`), or before the next caption when a page has no ends
+    const B = st.beats, shots = B.map((b, k) => ({ t: Math.max(b.at + 0.3, b.end !== undefined ? Math.min(b.end, secs) - 0.1 : (k + 1 < B.length ? B[k + 1].at : secs) - 0.35),
       name: `beat${String(k + 1).padStart(2, "0")}-${String(b.id || "").replace(/[^\w-]/g, "")}.png`, id: b.id, say: b.say, at: b.at }));
     fs.writeFileSync(path.join(dir, "beats.json"), JSON.stringify(shots, null, 1));
     stills.splice(stills.indexOf("beats"), 1, ...shots);
