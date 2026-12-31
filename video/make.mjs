@@ -29,7 +29,9 @@
 //                   skill/plain-story/check_story.py: field words before they are explained, internal names, numbers
 //                   with nothing to compare to, and no why, main point or limits (2026-12-31: the epistasis video
 //                   passed every check here, and its viewer said "it assumes vast built knowledge ... no one can read
-//                   this outside of mechanistics")
+//                   this outside of mechanistics"); and the page's titles (tab, h1, #title), which must state the
+//                   finding, and lists of counted fragments ("one model, one task, three runs."), both added
+//                   2026-12-31 when a hook title and such a list read to the viewer as machine writing
 //   clipped         text cut off by the sheet it sits on, for 1.5 s or more (2026-12-30: the last line of two sheets
 //                   was hidden once their labels went up to 48 px, and nothing else noticed)
 //   hidden          text that is shown but under another element in every frame it is shown in (2026-12-31: a label
@@ -212,7 +214,7 @@ if (audit?.story?.beats?.length) {
   const says = new Set(audit.story.beats.map((b) => b.say));
   const labels = all.filter((e) => !says.has(e.text)).map((e) => ({ text: e.text, at: e.first }));
   const sf = path.join(dir, "story.json"), lf = path.join(dir, "labels.json");
-  fs.writeFileSync(sf, JSON.stringify(audit.story, null, 1)); fs.writeFileSync(lf, JSON.stringify(labels, null, 1));
+  fs.writeFileSync(sf, JSON.stringify({ ...audit.story, titles: audit.titles || [] }, null, 1)); fs.writeFileSync(lf, JSON.stringify(labels, null, 1));
   const pc = spawnSync(py, ["-I", path.join(root, "skill/plain-story/check_story.py"), sf, "--labels", lf, "--json"], { encoding: "utf8" });
   try { plain = JSON.parse(pc.stdout); } catch { console.log(`  the plain-story check failed to run: ${pc.stderr}`); }
 }
@@ -261,10 +263,10 @@ const fixes = [
   ...outside.map((e) => `“${short(e.text, 60)}” runs outside the frame: shorten it (a caption: split the beat) or give its box room`),
   ...overlaps.map((e) => `“${short(e.a, 40)}” and “${short(e.b, 40)}” sit on top of each other from ${e.first.toFixed(1)} s: move one of them`),
   ...waiting.map((e) => `“${short(e.text, 40)}” waits at zero for ${(e.n * (audit?.every_s || 0.5)).toFixed(1)} s from ${e.first.toFixed(1)} s: show it when it starts to count`),
-  ...empty.map((e) => `${e.sheet} is on screen empty at ${e.at[0].toFixed(1)} s: show its contents while it grows, or hand over with Timeline.flip`),
+  ...empty.map((e) => `${e.sheet} is on screen empty at ${e.at[0].toFixed(1)} s: let its contents ride the sheet's own fade (show them at full from the moment the sheet starts to appear), cross-fade one content into the next with Timeline.crossfade, or hand over to another sheet with Timeline.flip`),
   ...(still ? [`${(m.still_share * 100).toFixed(0)}% of frames are still: move what's on the sheets with what is said (Timeline.count, bar, flip, hinge, typed)`] : []),
   ...(first.length ? [] : ["frame 0 has no text: the feed shows it before anything plays"]),
-  ...(plain ? plain.fails.map((f) => `plain story, beat ${f.beat}: ${f.fix}${f.text ? ` (“${short(f.text, 60)}”)` : ""}`)
+  ...(plain ? plain.fails.map((f) => `plain story, ${f.beat ? `beat ${f.beat}` : f.kind === "title" ? "title" : "story"}: ${f.fix}${f.text ? ` (“${short(f.text, 60)}”)` : ""}`)
     : audit ? ["the page sets no window.__story: set window.__story = { beats: B.story } (Timeline.beats) so the plain-story check runs"] : []),
 ];
 md += `\n## To fix\n\n${fixes.length ? fixes.map((x) => `- ${x}`).join("\n") : "- nothing"}\n`;

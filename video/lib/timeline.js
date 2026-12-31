@@ -156,6 +156,10 @@
   // ---- reading time ------------------------------------------------------------------------------------------------
   // How long a text needs on screen to pass make.mjs's reading check (words / 3 + 0.5 s), plus a margin for the fades
   // and the check's 0.5 s sampling. Without the margin, 4 of 15 captions still failed by 0.2–0.5 s (2026-12-30).
+  // Two contents of one sheet handing over: exact complements, so one of them is always at least half visible (the
+  // empty-sheet check counts a content as shown above 0.3; two separate fades meet near 0.25 and leave the sheet
+  // empty for a moment, which happened twice on 2026-12-31). show(a, out); show(b, inn) with [out, inn] = crossfade(u).
+  const crossfade = (u) => { const v = Math.min(1, Math.max(0, u)); return [1 - v, v]; };
   const readFor = (text, margin = 0.7) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length / 3 + 0.5 + margin;
   // The holds that give every caption its reading time, so they never have to be found by hand: for each caption whose
   // window (until the next one, or `end`) is too short, the story waits just before the next caption comes in. A hold
@@ -259,5 +263,5 @@
   }
 
   window.Timeline = { film, filming, clamp, ramp, lerp, seeded, cubicOut, cubicInOut, steps, glide, between, rectOf, place, captions, held, pen, penTime, typedCount, show, $, $$,
-    readFor, holds, clock, beats, story, count, bar, flip, hinge, tally, typed, link, animate, seekCSS };
+    readFor, holds, clock, beats, story, crossfade, count, bar, flip, hinge, tally, typed, link, animate, seekCSS };
 })();

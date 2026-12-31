@@ -64,8 +64,15 @@ and CSS animations" below.
 
 Write the story before the scenes, with the plain-story skill (`skill/plain-story`): why first, one idea a beat,
 every field word explained where it first appears, one example followed through, the main point said in words, the
-limits kept. `make.mjs` runs that skill's check on `window.__story` and on every label on screen, and lists each
-failure in To fix (2026-12-31: a video that passed every other check here was unreadable outside the field).
+limits kept. `make.mjs` runs that skill's check on `window.__story`, on every label on screen and on the page's titles
+(the tab, h1, #title), and lists each failure in To fix (2026-12-31: a video that passed every other check here was
+unreadable outside the field; later the same day its teaser title and a list of counted fragments read as machine
+writing). The title states the finding and stays up for its reading time (`OPEN = readFor(TITLE)`, as the template
+does). Before filming, read the script against agentic-crafter's writing brain for what no check sees: one name per
+thing, old information before new.
+
+When one content on a sheet hands over to the next, fade them as exact complements (`Timeline.crossfade(u)` gives
+`[out, in]`); two separate fades meet near a quarter each and leave the sheet empty for a moment.
 
 Before filming, look at the whole video in a minute: `node video/storyboard.mjs <page.html> --size 1080x1350` takes
 a still at the end of every beat (from `window.__story`) and tiles them, with `storyboard.md` listing each beat's

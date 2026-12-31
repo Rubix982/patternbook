@@ -144,6 +144,9 @@ const AUDIT = `(() => {
 
 // Sheets on screen with nothing on them: a box marked .sheet or [data-sheet], at least 2% of the frame, visible, with
 // no visible text, picture or canvas inside. A sheet that grows empty and fills afterwards reads as a blank box.
+// The titles a reader sees (the tab, h1, #title, [data-title]), for the plain-story check: a title is read first, so
+// it has to state the finding (2026-12-31: a hook title survived the story's rewrite because nothing read it).
+const TITLES = `[...new Set([document.title, ...[...document.querySelectorAll("h1, #title, [data-title]")].map((e) => e.textContent.trim())].filter(Boolean))]`;
 const SHEETS = `(() => {
   const shown = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return 0; o *= +cs.opacity; } return o; };
   const out = [];
@@ -202,8 +205,8 @@ if (stills) {
 if (args.includes("--audit-only")) {
   const step = Math.max(1, Math.round((auditEvery || 0.5) * fps));
   for (let i = 0; i < info.frames; i += step) { await evaluate(`window.__frame(${i})`); audits.push({ t: +(i / fps).toFixed(3), items: await evaluate(AUDIT), empty_sheets: await evaluate(SHEETS) }); }
-  const story = await evaluate("window.__story || null").catch(() => null);
-  fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: step / fps, size: [W, H], story, samples: audits }));
+  const story = await evaluate("window.__story || null").catch(() => null), titles = await evaluate(TITLES).catch(() => []);
+  fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: step / fps, size: [W, H], story, titles, samples: audits }));
   console.log(`${audits.length} moments audited, no film (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   await quit(0);
 }
@@ -224,8 +227,8 @@ for (let i = 0; i < info.frames; i++) {
 }
 ff.stdin.end();
 await new Promise((r) => ff.on("close", r));
-const story = auditStep ? await evaluate("window.__story || null").catch(() => null) : null;
-if (auditStep) fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: auditStep / fps, size: [W, H], story, samples: audits }));
+const story = auditStep ? await evaluate("window.__story || null").catch(() => null) : null, titles = auditStep ? await evaluate(TITLES).catch(() => []) : [];
+if (auditStep) fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: auditStep / fps, size: [W, H], story, titles, samples: audits }));
 if (logs.length) console.log(`\n  page errors:\n  ${logs.slice(0, 10).join("\n  ")}`);
 console.log(`\n  done in ${((Date.now() - t0) / 1000).toFixed(0)} s → ${out}`);
 await quit(0);
