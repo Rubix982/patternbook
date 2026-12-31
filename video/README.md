@@ -58,13 +58,55 @@ be read or its moves take, so no time is typed in, and every scene is written ag
 For a page timed by hand, `Timeline.holds(SAY, { end, at })` and `Timeline.clock(holds)` add the waits a caption
 needs. What is on a sheet
 moves with what is said: `Timeline.count` (a number counting), `bar` (a bar filling), `flip` (a sheet turned over in 3D
-to the next one), `hinge` (a sheet swung up from lying flat), `typed`, and `link` (a URL that breaks only after a
-slash).
+to the next one), `hinge` (a sheet swung up from lying flat), `typed`, `link` (a URL that breaks only after a
+slash), and `animate` (a Web Animations keyframe animation declared once in video seconds). For depth, see "3D scenes
+and CSS animations" below.
+
+Write the story before the scenes, with the plain-story skill (`skill/plain-story`): why first, one idea a beat,
+every field word explained where it first appears, one example followed through, the main point said in words, the
+limits kept. `make.mjs` runs that skill's check on `window.__story` and on every label on screen, and lists each
+failure in To fix (2026-12-31: a video that passed every other check here was unreadable outside the field).
+
+Before filming, look at the whole video in a minute: `node video/storyboard.mjs <page.html> --size 1080x1350` takes
+a still at the end of every beat (from `window.__story`) and tiles them, with `storyboard.md` listing each beat's
+caption, into `storyboard/<size>/` beside the page. It is for what no check judges: a sheet dimmed until it reads as
+empty, a picture that doesn't match its caption.
+
+Then check the text without filming: `node video/make.mjs <page.html> --text` draws only the moments the audit samples
+(every half second) and runs every check on the text and the story (type size, reading time, clipped, hidden, outside
+the frame, overlapping, waiting at zero, empty sheets, plain story) in well under a minute, against about twelve for a
+200-second film. Film once it reports nothing to fix; the film adds format, motion and stillness.
 
 `make.mjs` writes, beside the page (or in `--out`): `video.mp4` (1080×1350, 30 fps, H.264 in yuv420p, no audio),
 `video.audit.json` (the text on screen every half second), `profile.json` and a contact sheet (from
 `tools/video-profile.py`), and `report.md` / `report.json`. A 40-second page films in under two minutes on the M2 Pro
 (about 12 frames a second); several renders at once slow each other down.
+
+## 3D scenes and CSS animations
+
+Two engines a page can use besides drawing on a canvas, both filmed frame by frame and both checked by
+`test/check.mjs` (which films `test/engines.html`):
+
+- **three.js, through `lib/scene3d.js`.** Load `lib/vendor/three.js` (three.js as one plain script, so the page still
+  opens from disk; rebuild it with `sh video/tools/vendor-three.sh`, pinned to 0.188.0), then `lib/timeline.js` and
+  `lib/scene3d.js`. `Scene3D.stage(canvas, { background })` gives a renderer, scene and camera; `S.path(keys, t)` moves
+  the camera between keyframes `[t, { az, el, dist, at }]`, and `S.fit(points, { az, el }, { margin })` makes such a
+  view framing the given points for the canvas's shape, so no distance is tuned by hand; `S.label(el, point, { show })`
+  puts a page element over a 3D point, so words stay HTML and the text checks still read them, and hides it while its
+  point is outside the canvas. `Scene3D.network(S, { nodes, edges, kept, axis })` draws a
+  transformer's graph (TransformerLens / MIB node names: `input`, `a3.h7`, `m3`, `logits`) as its layers stacked from
+  input to output, every connection a line, the kept ones (a circuit) as tubes; `net.draw(t, { reveal, hint, off, lit,
+  cut, camera })` lights it for time t from beat times, like `Strip`. `grow` builds it in front of the viewer instead of
+  `reveal`: one connection draws itself alone, then the rest spread out from it, a few and then thousands, while
+  `net.count(t, o)` gives the number so far for a label, and `net.first` / `net.mid(k)` aim the camera at the start
+  (2026-12-31: all at once, "it looks just like a clear mesh"). Each line's brightness comes from how many there
+  are, so a dense graph doesn't wash out. Give the stage the sheet's colour as its background. Use depth where it shows
+  the subject (a model's layers, a route through them), not as a look.
+- **CSS and the Web Animations API.** `film()` pauses every animation on the page and puts it at the video's time
+  before each frame, so `@keyframes` with an `animation-delay` in video seconds just work. `Timeline.animate(el,
+  keyframes, { at, dur, ease })` declares one in video seconds from `setup()`, with no per-frame code. The element keeps
+  its CSS before the animation starts, so set the starting state there; don't also set that property in `draw()`. CSS
+  transitions are finished at once (they start when a style changes, which has no place in the video's time).
 
 ## Treated pictures (`video/lib/ink.js`)
 
@@ -120,6 +162,7 @@ The judge liked the strip first and the loupe second (2026-12-09).
 | `window.__ready = true` | after data, fonts (`document.fonts.ready`) and the first frame |
 | `window.__error = "…"` | if it can't run |
 | `window.__poster = seconds` | optional: the moment that is the video's picture; `render.mjs --stills poster` writes it as `poster.png`, for a card image or a post |
+| `window.__story = { beats, terms }` | the narration as beats, for the plain-story check and the storyboard: `Timeline.story(B, OPEN, { terms })` from `Timeline.beats`. Mark the beats `role: "why"`, `"turn"` and `"limits"`; `defines` lists the field words a beat explains. Without it, `make.mjs` puts "the page sets no window.__story" in To fix |
 
 The page is opened with `?render&w=…&h=…&fps=…`. Nothing in it may depend on the clock: the same frame number always
 draws the same picture, so a slow machine only takes longer. WebGPU is switched on, so a shader page can be filmed the

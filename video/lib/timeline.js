@@ -90,17 +90,37 @@
   function show(el, o = 1) { el.style.opacity = String(o); el.style.visibility = o > 0.001 ? "visible" : "hidden"; }
 
   // ---- the contract ------------------------------------------------------------------------------------------------
+  // CSS animations, and animations made with animate() below, are put at the video's time before every frame: paused
+  // and seeked, so a page can use @keyframes and still be filmed frame by frame. Declare them from the start (an
+  // animation-delay in video seconds), not by adding a class in draw(). A CSS transition is finished at once, since it
+  // starts whenever a style changes and has no place in the video's time: move things in draw() instead.
+  function seekCSS(t) {
+    if (!document.getAnimations) return;
+    for (const a of document.getAnimations()) {
+      if (typeof CSSTransition !== "undefined" && a instanceof CSSTransition) { a.finish(); continue; }
+      a.pause(); a.currentTime = t * 1000;
+    }
+  }
+  // An animation declared once, in video seconds (Web Animations API), that film() seeks every frame: no per-frame code.
+  // animate($("#x"), [{ opacity: 0 }, { opacity: 1 }], { at: w("job", 0.4), dur: 0.6 }). It holds its last keyframe
+  // after it ends; before it starts the element keeps its CSS, so set the starting state there. Several on one property
+  // chain in the order they were made. Don't also set that property in draw(): an animation wins over inline styles.
+  function animate(el, keyframes, { at = 0, dur = 0.6, ease = "cubic-bezier(.45,0,.2,1)", fill = "forwards", ...rest } = {}) {
+    const a = el.animate(keyframes, { delay: at * 1000, duration: dur * 1000, easing: ease, fill, ...rest });
+    a.pause(); return a;
+  }
+
   function film({ secs, fps = +(q.get("fps") || 30), setup = async () => {}, draw }) {
     const frames = Math.round(secs * fps);
     let ready = false;
     const paint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.__info = { frames, fps };
-    window.__frame = async (i) => { await draw(i / fps, i); await paint(); return true; };   // draw may be async (ink.js)
+    window.__frame = async (i) => { seekCSS(i / fps); await draw(i / fps, i); await paint(); return true; };   // draw may be async (ink.js)
     (async () => {
       try {
         await setup();
         if (document.fonts) await document.fonts.ready;
-        await draw(0, 0);
+        seekCSS(0); await draw(0, 0);
         await paint();
         ready = true;
         window.__ready = true;
@@ -124,7 +144,7 @@
         if (playing) { t += (now - last) / 1000; if (t > secs) t = 0; }
         last = now;
         const i = Math.min(frames - 1, Math.floor(t * fps));
-        draw(i / fps, i);
+        seekCSS(i / fps); draw(i / fps, i);
         tag.textContent = `${(i / fps).toFixed(2)} s / ${secs} s${playing ? "" : " · paused"}`;
         requestAnimationFrame(loop);
       };
@@ -161,20 +181,30 @@
   // The story as a list of beats, timed from their content, so no time is typed in by hand: each beat lasts as long as
   // its caption needs (readFor), coming in `lead` s after the beat's picture starts to move (the README's handover
   // rule), or its moves take (`moves`, seconds from the beat's start), whichever is longer, and at least `min`.
+  // A beat can carry role ("why", "turn" or "limits") and defines (the field words it explains), for the plain-story
+  // check that video/make.mjs runs on B.story.
   // Scenes are written against beats: B.when("ask", 0.4) is 0.4 s into beat "ask". Returns the captions
   // for captions(), the beats' times, and the story's end. (The 2026-12-30 video had about 80 typed-in times, and
   // re-timing it took several rounds.)
   function beats(list, { gap = 0, margin = 0.7, lead = 0.4 } = {}) {
     let t = 0;
-    const at = {}, says = [];
+    const at = {}, says = [], story = [];
     for (const b of list) {
       const l = b.lead ?? lead, d = Math.max(b.say ? l + readFor(b.say, margin) : 0, b.moves || 0, b.min || 0);
       at[b.id] = { t0: t, t1: t + d, d };
-      if (b.say) says.push([t + l, b.say]);
+      if (b.say) { says.push([t + l, b.say]); story.push({ id: b.id, say: b.say, at: t + l, end: t + d, role: b.role, defines: b.defines }); }
       t += d + gap;
     }
     const when = (id, dt = 0) => { if (!at[id]) throw new Error(`no beat "${id}"`); return at[id].t0 + dt; };
-    return { at, says, end: t, when };
+    // story: the narration for the plain-story check (window.__story = { beats: shifted by any opening, terms })
+    return { at, says, end: t, when, story };
+  }
+
+  // The story for window.__story, in video time: each beat's caption time (at) and end shifted by the page's opening, so
+  // a page writes window.__story = Timeline.story(B, OPEN, { terms }) and nothing else. The plain-story check reads the
+  // captions; video/storyboard.mjs shoots each beat just before its end.
+  function story(B, offset = 0, extra = {}) {
+    return { beats: B.story.map((b) => ({ ...b, at: b.at + offset, end: b.end + offset })), ...extra };
   }
 
   // ---- things that move inside a scene ---------------------------------------------------------------------------
@@ -229,5 +259,5 @@
   }
 
   window.Timeline = { film, filming, clamp, ramp, lerp, seeded, cubicOut, cubicInOut, steps, glide, between, rectOf, place, captions, held, pen, penTime, typedCount, show, $, $$,
-    readFor, holds, clock, beats, count, bar, flip, hinge, tally, typed, link };
+    readFor, holds, clock, beats, story, count, bar, flip, hinge, tally, typed, link, animate, seekCSS };
 })();

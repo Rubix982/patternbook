@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--shown PX] [--skip-render]
+// node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--shown PX] [--skip-render] [--text]
+// --text runs every check on the text and the story in about a minute without filming; film once they pass.
 //
 // One command from a scene page to a checked video: films the page (video/render.mjs, with the text audit), measures
 // the video (tools/video-profile.py), and writes DIR/report.md and DIR/report.json with every check this library
@@ -24,8 +25,18 @@
 //   handovers       hard cuts, where one picture is swapped for the next in a single frame. Not wrong in themselves, but
 //                   the first prmap video had one at every change of scene, and its viewer found it abrupt
 //   story           every sentence in order, to read aloud against four questions a script can't answer
+//   plain story     the page's narration (window.__story, from Timeline.beats) and its labels, through
+//                   skill/plain-story/check_story.py: field words before they are explained, internal names, numbers
+//                   with nothing to compare to, and no why, main point or limits (2026-12-31: the epistasis video
+//                   passed every check here, and its viewer said "it assumes vast built knowledge ... no one can read
+//                   this outside of mechanistics")
 //   clipped         text cut off by the sheet it sits on, for 1.5 s or more (2026-12-30: the last line of two sheets
 //                   was hidden once their labels went up to 48 px, and nothing else noticed)
+//   hidden          text that is shown but under another element in every frame it is shown in (2026-12-31: a label
+//                   under the sheet in front of it, and one under a 3D canvas, both found only by eye)
+//   outside         text running outside the frame (2026-12-31: a four-line caption cut off at the top of its bar)
+//   overlaps        two visible texts on top of each other (2026-12-31: a sketch's label on the line's label)
+//   waiting at 0    a number sitting at zero for 2 s or more before it counts (2026-12-31: "0%" for 9 s)
 //   empty sheets    a sheet on screen with nothing on it (2026-12-30: a tally sheet grew as an empty box before its
 //                   numbers came in; the README already said not to, and it happened anyway)
 //   stillness       still frames over 60%. The prmap videos the viewer called "really great" were 52-56% still; the
@@ -53,14 +64,19 @@ const [minS, maxS] = flag("secs", "30-45").split("-").map(Number);
 const video = path.join(dir, "video.mp4"), auditFile = path.join(dir, "video.audit.json");
 fs.mkdirSync(dir, { recursive: true });
 
+// --text: every check on the text and the story, without filming (format, motion and the default checklist need the film)
+const TEXT = args.includes("--text");
 if (!args.includes("--skip-render")) {
-  const r = spawnSync("node", [path.join(here, "render.mjs"), page, "--size", size, "--fps", String(fps), "--out", video, "--audit", "0.5"], { stdio: "inherit" });
+  const r = spawnSync("node", [path.join(here, "render.mjs"), page, "--size", size, "--fps", String(fps), "--out", video, "--audit", "0.5", ...(TEXT ? ["--audit-only"] : [])], { stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status || 1);
 }
 const py = fs.existsSync(path.join(root, ".venv/bin/python")) ? path.join(root, ".venv/bin/python") : "python3";
-const pr = spawnSync(py, ["-I", path.join(root, "tools/video-profile.py"), video, "--out", dir], { encoding: "utf8" });
-if (pr.status !== 0) { console.log(pr.stdout, pr.stderr); process.exit(1); }
-const profile = Object.values(JSON.parse(fs.readFileSync(path.join(dir, "profile.json"), "utf8")))[0];
+let profile = { format: null, colours: null, motion: null, cuts_at_s: [], contact_sheet: "(text only: not filmed)" };
+if (!TEXT) {
+  const pr = spawnSync(py, ["-I", path.join(root, "tools/video-profile.py"), video, "--out", dir], { encoding: "utf8" });
+  if (pr.status !== 0) { console.log(pr.stdout, pr.stderr); process.exit(1); }
+  profile = Object.values(JSON.parse(fs.readFileSync(path.join(dir, "profile.json"), "utf8")))[0];
+}
 const audit = fs.existsSync(auditFile) ? JSON.parse(fs.readFileSync(auditFile, "utf8")) : null;
 const source = [page, ...fs.readdirSync(path.dirname(page)).filter((f) => /\.(js|mjs|css)$/.test(f) && !/^(timeline|render|make)\.m?js$/.test(f)).map((f) => path.join(path.dirname(page), f))]
   .filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
@@ -78,7 +94,7 @@ const hexes = [...new Set((source.match(/#[0-9a-fA-F]{6}\b/g) || []).map((h) => 
 
 // ---- format ----
 const f = profile.format;
-const format = [
+const format = !f ? [] : [
   ["size", `${f.width}×${f.height}`, f.width === W && f.height === H],
   ["frame rate", `${f.fps} fps`, Math.abs(f.fps - fps) < 0.01],
   ["codec", `${f.codec} ${f.pix_fmt}`, f.codec === "h264" && f.pix_fmt === "yuv420p"],
@@ -93,8 +109,8 @@ const upper = (/text-transform:\s*uppercase/.test(source) && /letter-spacing/.te
 // Fade-and-rise: a vertical offset that shrinks while the opacity grows (translateY in CSS, or a "rise" on a canvas).
 const rises = /translateY|\brise\b|fadeRise|riseIn/.test(source);
 const cubic = /Math\.pow\(\s*1\s*-\s*\w+\s*,\s*3\s*\)|4\s*\*\s*(\w)\s*\*\s*\1\s*\*\s*\1|cubic-bezier|ease-out|ease-in-out|cubicOut\(|cubicInOut\(/.test(source);
-const c = profile.colours, m = profile.motion;
-const def = [
+const c = profile.colours, m = profile.motion || { scene_changes_at_s: [], still_share: 0, scenes: 0, median_scene_s: 0, large_motion_share: 0, holds_over_1s: 0, hold_seconds_total: 0, longest_hold_s: 0 };
+const def = !c ? [] : [
   ["near-black blue-green ground", `${c.ground} (hue ${c.ground_hue}°, light ${c.ground_light})`,
     c.ground_light < 0.16 && c.ground_sat > 0.08 && c.ground_hue >= 150 && c.ground_hue <= 235],
   ["warm off-white text", hexes.filter((h) => { const x = hls(h); return x.l > 0.82 && x.h >= 25 && x.h <= 55 && x.s > 0.08 && x.s < 0.7; }).join(" ") || "none in the source",
@@ -114,8 +130,10 @@ const isSentence = (s) => words(s) >= 5 || /[.!?:]$/.test(s);
 // A counter (0 of 197, 3 of 197, … 81 of 197) is one text whose number changes: grouped by its words, shown as the last.
 const shape = (t) => t.replace(/\d+(?:[.,]\d+)*/g, "#");
 const texts = new Map();
+// Read only where it can be read: shown, and not behind a sheet (2026-12-31: labels on a sheet that had stepped back,
+// a little smaller, behind another were measured at 38 px; nobody reads them there)
 for (const smp of audit?.samples || []) for (const it of smp.items) {
-  if (it.opacity < 0.6) continue;
+  if (it.opacity < 0.6 || (it.covered && !it.underText)) continue;
   const key = shape(it.text), e = texts.get(key) || { text: it.text, sizes: [], first: smp.t, seen: 0, top: it.top };
   e.text = it.text; e.sizes.push(it.px); e.seen += 1; e.top = Math.max(e.top, it.top); texts.set(key, e);
 }
@@ -137,6 +155,43 @@ const clipCount = new Map();
 for (const smp of audit?.samples || []) for (const it of smp.items) if (it.clipped && it.opacity >= 0.6) clipCount.set(it.text, (clipCount.get(it.text) || 0) + 1);
 const clipped = [...clipCount].filter(([, n]) => n >= 3).map(([text, n]) => ({ text, seconds: +(n * every).toFixed(1) }));
 // empty sheets: when each sheet was on screen with nothing on it
+// Text never seen: shown (opacity 0.6+) in 3 or more samples and under another element in every one of them. Text that
+// is visible first and covered later (a sheet coming forward) is ordinary layering and is not counted.
+const cover = new Map();
+for (const smp of audit?.samples || []) for (const it of smp.items) {
+  if (it.opacity < 0.6 || it.clipped || it.covered === undefined) continue;
+  const e = cover.get(shape(it.text)) || { text: it.text, shown: 0, covered: 0, first: smp.t }; e.shown += 1; e.covered += it.covered ? 1 : 0; cover.set(shape(it.text), e);
+}
+const hidden = [...cover.values()].filter((e) => e.shown >= 3 && e.covered === e.shown);
+// Text running outside the frame (a caption too long for its bar) in 3 or more samples.
+const outCount = new Map();
+for (const smp of audit?.samples || []) for (const it of smp.items) if (it.outside && it.opacity >= 0.6) outCount.set(shape(it.text), { text: it.text, n: (outCount.get(shape(it.text))?.n || 0) + 1 });
+const outside = [...outCount.values()].filter((e) => e.n >= 3);
+// Two visible texts on top of each other (more than a fifth of the smaller one's box) in 3 or more samples.
+const pairs = new Map();
+for (const smp of audit?.samples || []) {
+  const vis = smp.items.filter((it) => it.box && it.opacity >= 0.6 && (!it.covered || it.underText));   // not text behind a sheet
+  const area = (r) => Math.max(0, r[2] - r[0]) * Math.max(0, r[3] - r[1]);
+  const meet = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+    const A = vis[i].lines?.length ? vis[i].lines : [vis[i].box], B = vis[j].lines?.length ? vis[j].lines : [vis[j].box];   // line by line
+    const both = A.reduce((s, a) => s + B.reduce((t, b) => t + meet(a, b), 0), 0);
+    const small = Math.min(A.reduce((s, a) => s + area(a), 0), B.reduce((s, b) => s + area(b), 0));
+    if (both < 0.2 * small) continue;
+    const key = [shape(vis[i].text), shape(vis[j].text)].sort().join(" | ");
+    const e = pairs.get(key) || { a: vis[i].text, b: vis[j].text, n: 0, first: smp.t }; e.n += 1; pairs.set(key, e);
+  }
+}
+const overlaps = [...pairs.values()].filter((e) => e.n >= 3);
+// A number waiting at zero ("0%", "0 of 197") for 2 s or more before it counts: show it when it starts to move.
+const zeros = new Map();
+for (const smp of audit?.samples || []) for (const it of smp.items) {
+  const nums = it.text.match(/\d[\d,.]*/g);
+  if (!nums || it.opacity < 0.6 || !nums.every((x) => +x.replace(/,/g, "") === 0)) continue;
+  const e = zeros.get(it.text) || { text: it.text, n: 0, first: smp.t }; e.n += 1; zeros.set(it.text, e);
+}
+const waiting = [...zeros.values()].filter((e) => e.n * (audit?.every_s || 0.5) >= 2);
+
 const empties = new Map();
 for (const smp of audit?.samples || []) for (const id of smp.empty_sheets || []) empties.set(id, [...(empties.get(id) || []), smp.t]);
 const empty = [...empties].map(([sheet, at]) => ({ sheet, at }));
@@ -150,6 +205,17 @@ const scenes = sceneStarts.map((s) => {
 // The sentences in the order they appear, leaving out ones that only sit in a page or a file being shown (small type).
 const script = all.filter((e) => isSentence(e.text) && e.px >= 40 && !/[{};=]/.test(e.text)).sort((a, b) => a.first - b.first);
 const cutsAt = profile.cuts_at_s;
+
+// The plain-story check (skill/plain-story), on the narration and on every other text on screen.
+let plain = null;
+if (audit?.story?.beats?.length) {
+  const says = new Set(audit.story.beats.map((b) => b.say));
+  const labels = all.filter((e) => !says.has(e.text)).map((e) => ({ text: e.text, at: e.first }));
+  const sf = path.join(dir, "story.json"), lf = path.join(dir, "labels.json");
+  fs.writeFileSync(sf, JSON.stringify(audit.story, null, 1)); fs.writeFileSync(lf, JSON.stringify(labels, null, 1));
+  const pc = spawnSync(py, ["-I", path.join(root, "skill/plain-story/check_story.py"), sf, "--labels", lf, "--json"], { encoding: "utf8" });
+  try { plain = JSON.parse(pc.stdout); } catch { console.log(`  the plain-story check failed to run: ${pc.stderr}`); }
+}
 
 // ---- report ----
 const ok = (b) => (b ? "✓" : "✗");
@@ -165,15 +231,24 @@ else {
   md += `\n## Reading time\n\nTexts of 3 or more words on screen for less than words / 3 + 0.5 s: ${tooShort.length}.\n\n`;
   for (const e of tooShort) md += `- ${e.had} s, needs ${e.need} s — “${short(e.text)}”\n`;
   md += `\n## Clipped by its sheet\n\n${clipped.length ? clipped.map((e) => `- ${e.seconds} s — “${short(e.text)}”`).join("\n") : "- nothing"}\n`;
+  md += `\n## Hidden, outside the frame, on top of each other, waiting at zero\n\n${[...hidden.map((e) => `- never visible: “${short(e.text)}”`), ...outside.map((e) => `- outside the frame: “${short(e.text)}”`),
+    ...overlaps.map((e) => `- on top of each other: “${short(e.a, 50)}” / “${short(e.b, 50)}”`), ...waiting.map((e) => `- waits at zero: “${short(e.text)}”`)].join("\n") || "- nothing"}\n`;
   md += `\n## Sheets with nothing on them\n\n${empty.length ? empty.map((e) => `- ${e.sheet} at ${e.at.map((t) => t.toFixed(1) + " s").join(", ")}`).join("\n") : "- none"}\n`;
   md += `\n## Thumbnail (frame 0)\n\n${first.length ? first.map((t) => `- “${short(t, 120)}”`).join("\n") : "- **no text**: the feed shows this frame before anything plays"}\n\n`;
   md += `## Bottom 140 px (may sit under the feed's controls)\n\n${bottom.length ? bottom.map((e) => `- “${short(e.text)}” (top at ${e.top} px)`).join("\n") : "- nothing"}\n\n`;
-  md += `## The story, to read aloud\n\n${script.map((e) => `- ${e.first.toFixed(1)} s: “${short(e.text, 140)}”`).join("\n")}\n\nWho has the problem? Does something go wrong for them? Would a viewer say "that has happened to me"? Does the ending answer the opening?\n\n`;
+  if (plain) {
+    const st = plain.stats;
+    md += `## Plain story (skill/plain-story)\n\n${st.beats} beats, ${st.words} words, ${st.words_per_sentence} words a sentence, reading ease ${st.reading_ease} (60+ is plain English).\n\nRead it aloud, as someone new to the field would hear it:\n\n> ${plain.narration}\n\n`;
+    md += plain.fails.length || plain.warnings.length
+      ? [...plain.fails.map((f) => `- ✗ ${f.kind}, beat ${f.beat}: ${f.fix}${f.text ? ` — “${short(f.text, 100)}”` : ""}`),
+         ...plain.warnings.map((f) => `- · ${f.kind}, beat ${f.beat}: ${f.fix}`)].join("\n") + "\n\n"
+      : "Nothing to fix: no field word before it is explained, no internal names, no bare numbers; the why, the main point and the limits are marked.\n\n";
+  } else md += `## The story, to read aloud\n\n${script.map((e) => `- ${e.first.toFixed(1)} s: “${short(e.text, 140)}”`).join("\n")}\n\nThe page sets no window.__story, so the plain-story check didn't run.\n\n`;
   md += `## Scenes, to read for what a script can't judge\n\nDoes the first scene say what was found and why? Is every term defined where it first appears?\n\n`;
   for (const s of scenes) md += `- **${s.at.toFixed(1)} s**: ${s.text.length ? s.text.map((t) => `“${short(t, 140)}”`).join(" / ") : "(no sentences)"}\n`;
 }
-md += `\n## Motion\n\n${m.scenes} scenes (median ${m.median_scene_s} s), ${profile.cuts_at_s.length} cuts; still ${(m.still_share * 100).toFixed(0)}% of frames, large motion ${(m.large_motion_share * 100).toFixed(0)}%; ${m.holds_over_1s} holds over 1 s (${m.hold_seconds_total} s, longest ${m.longest_hold_s} s).\n`;
-const still = m.still_share > 0.6;
+md += TEXT ? "\n## Motion\n\nNot filmed (--text): format, motion and the default checklist weren't checked.\n" : `\n## Motion\n\n${m.scenes} scenes (median ${m.median_scene_s} s), ${profile.cuts_at_s.length} cuts; still ${(m.still_share * 100).toFixed(0)}% of frames, large motion ${(m.large_motion_share * 100).toFixed(0)}%; ${m.holds_over_1s} holds over 1 s (${m.hold_seconds_total} s, longest ${m.longest_hold_s} s).\n`;
+const still = !TEXT && m.still_share > 0.6;
 // What to do about each failed check, with the helper that does it.
 const fixes = [
   ...format.filter((x) => !x[2]).map((x) => `format: ${x[0]} is ${x[1]}`),
@@ -182,16 +257,22 @@ const fixes = [
   ...smallLabel.map((e) => `“${short(e.text, 60)}” is a label at ${e.px} px: set it at ${LABEL_PX} px or more`),
   ...tooShort.map((e) => `“${short(e.text, 60)}” needs ${(e.need - e.had).toFixed(1)} s more: build the holds with Timeline.holds(SAY, { end }) and Timeline.clock()`),
   ...clipped.map((e) => `“${short(e.text, 60)}” is cut off by its sheet: make the sheet taller or the text shorter`),
+  ...hidden.map((e) => `“${short(e.text, 60)}” is never visible: it is under another element from ${e.first.toFixed(1)} s on (raise its z-index, or check which sheet is in front)`),
+  ...outside.map((e) => `“${short(e.text, 60)}” runs outside the frame: shorten it (a caption: split the beat) or give its box room`),
+  ...overlaps.map((e) => `“${short(e.a, 40)}” and “${short(e.b, 40)}” sit on top of each other from ${e.first.toFixed(1)} s: move one of them`),
+  ...waiting.map((e) => `“${short(e.text, 40)}” waits at zero for ${(e.n * (audit?.every_s || 0.5)).toFixed(1)} s from ${e.first.toFixed(1)} s: show it when it starts to count`),
   ...empty.map((e) => `${e.sheet} is on screen empty at ${e.at[0].toFixed(1)} s: show its contents while it grows, or hand over with Timeline.flip`),
   ...(still ? [`${(m.still_share * 100).toFixed(0)}% of frames are still: move what's on the sheets with what is said (Timeline.count, bar, flip, hinge, typed)`] : []),
   ...(first.length ? [] : ["frame 0 has no text: the feed shows it before anything plays"]),
+  ...(plain ? plain.fails.map((f) => `plain story, beat ${f.beat}: ${f.fix}${f.text ? ` (“${short(f.text, 60)}”)` : ""}`)
+    : audit ? ["the page sets no window.__story: set window.__story = { beats: B.story } (Timeline.beats) so the plain-story check runs"] : []),
 ];
 md += `\n## To fix\n\n${fixes.length ? fixes.map((x) => `- ${x}`).join("\n") : "- nothing"}\n`;
 fs.writeFileSync(path.join(dir, "report.md"), md);
 fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ format, default: { score: defScore, traits: def }, type: { sentences_under_48: smallSent, labels_under_39: smallLabel },
-  handovers: { hard_cuts_at_s: cutsAt }, clipped, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
+  handovers: { hard_cuts_at_s: cutsAt }, clipped, hidden, outside, overlaps, waiting_at_zero: waiting, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), plain_story: plain, reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
 console.log(`\n${path.relative(process.cwd(), path.join(dir, "report.md"))}`);
-console.log(`  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · ` +
-  (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +
-  ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}`);
+console.log((TEXT ? "  text only, not filmed · " : `  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · `) +
+  (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · hidden ${hidden.length} · outside ${outside.length} · overlaps ${overlaps.length} · at zero ${waiting.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +
+  (TEXT ? "" : ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}`) + ` · plain story ${plain ? `${plain.fails.length} to fix` : "not checked"}`);
 if (fixes.length) { console.log(`  to fix (${fixes.length}):`); for (const x of fixes) console.log(`   - ${x}`); }

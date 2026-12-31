@@ -17,15 +17,32 @@ html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#0c0e13
 <div style="position:absolute;left:0;top:1100px;width:1080px;height:200px;overflow:hidden"><div class="sheet" id="parked" style="top:220px;height:200px"></div></div>
 <div class="sheet" id="c"><div class="in"><p><span id="ty"></span> <b>Sal</b></p><p><span id="cnt"></span> of 50</p></div></div>
 <div id="cap"></div>
+<div id="jar" style="position:absolute;left:60px;top:20px">the logit</div>
+<!-- hidden: a label under a box drawn after it; on top of each other: two labels; outside: a line below the frame;
+     waiting at zero: a percentage at 0 for 3 s before it counts -->
+<div style="position:absolute;left:640px;top:480px">hidden label</div>
+<div style="position:absolute;left:620px;top:460px;width:420px;height:100px;background:#0c0e13"></div>
+<div style="position:absolute;left:60px;top:470px">first label</div><div style="position:absolute;left:80px;top:488px">second label</div>
+<div style="position:absolute;left:60px;top:1325px">spills below the frame</div>
+<div id="zero" style="position:absolute;left:640px;top:20px"></div>
+<!-- fine, and once reported by mistake (2026-12-31): a text under an element faded to nothing (it still answers a hit
+     test), a text under a see-through wrapper, and a word set apart at the end of a sentence's second line -->
+<div style="position:absolute;left:640px;top:380px">seen under a ghost</div>
+<div style="position:absolute;left:620px;top:360px;width:440px;height:90px;opacity:0"><div style="visibility:visible;height:100%;background:#123">x</div></div>
+<div style="position:absolute;left:60px;top:390px">seen under a wrapper</div><div style="position:absolute;left:40px;top:370px;width:560px;height:100px"></div>
+<p style="position:absolute;left:60px;top:1150px;width:600px;margin:0;font-size:48px">A sentence long enough to wrap onto a second <span style="display:inline-block">line</span></p>
 <script src="../lib/timeline.js"></script>
 <script>
 const { place, show, captions, glide, ramp, $ } = Timeline;
 const SAY = [[0, "This first caption has quite a few words in it, too many for its time."], [1.5, "Then a second one that has its own time."]];
+// the narration, opening on why but with no main point or limits marked, and a field word on screen before any explanation
+window.__story = { beats: [{ say: SAY[0][1], at: 0, role: "why" }, { say: SAY[1][1], at: 1.5 }], terms: [] };
 Timeline.film({ secs: 6, draw: (t) => {
   captions($("#cap"), SAY, t);
   // fine: text typed in before a fixed word, a counter, and a sheet whose text is small only while it grows in
   Timeline.typed($("#ty"), "When two friends met at the park, one waved to", t, 0, 30);
   Timeline.count($("#cnt"), 0, 50, glide(t, 1, 3));
+  Timeline.count($("#zero"), 0, 50, glide(t, 3, 4), 0, "%");
   $("#c .in").style.transform = `scale(${0.3 + 0.7 * glide(t, 0, 1)})`;
   // sheet b grows with nothing on it
   show($("#b"), ramp(t, 1, 1.2)); place($("#b"), { x: 60, y: 600, w: 960, h: 130 + 300 * glide(t, 1, 3) });
