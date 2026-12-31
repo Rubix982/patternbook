@@ -41,10 +41,11 @@
 //   waiting at 0    a number sitting at zero for 2 s or more before it counts (2026-12-31: "0%" for 9 s)
 //   empty sheets    a sheet on screen with nothing on it (2026-12-30: a tally sheet grew as an empty box before its
 //                   numbers came in; the README already said not to, and it happened anyway)
-//   stillness       still frames over 60%. The prmap videos the viewer called "really great" were 52-56% still; the
-//                   2026-12-30 video was 75% still, sheets sliding with pictures on them that arrived whole, and the
-//                   viewer asked for "actual animations": numbers that count, bars that fill, 3D turns. (The Bending
-//                   Spoons videos, liked in their time, were 69-94%, so this is a warning, not a rule.)
+//   still beats     beats in which nothing moves outside the captions for even a quarter of a second: a slide with
+//                   a caption. On 2026-12-30 the viewer asked for "actual animations": numbers that count, bars that
+//                   fill, 3D turns. This replaced "still frames over 60%" on 2026-12-31, which mostly measured the
+//                   time captions are read (the epistasis videos were 75-77% still and the warning was dismissed every
+//                   time); the share is still reported, and still judged at 60% for a page with no story.
 //
 // Every failed check ends up in "To fix" at the end of the report, with the helper in lib/timeline.js that fixes it.
 import fs from "node:fs";
@@ -73,13 +74,23 @@ if (!args.includes("--skip-render")) {
   if (r.status !== 0) process.exit(r.status || 1);
 }
 const py = fs.existsSync(path.join(root, ".venv/bin/python")) ? path.join(root, ".venv/bin/python") : "python3";
+const audit = fs.existsSync(auditFile) ? JSON.parse(fs.readFileSync(auditFile, "utf8")) : null;
+// The captions' boxes, left out when measuring whether the picture moves: a new caption changes pixels, not the picture.
+const capBox = (() => {
+  const says = new Set((audit?.story?.beats || []).map((b) => b.say));
+  let u = null;
+  for (const smp of audit?.samples || []) for (const it of smp.items || []) if (says.has(it.text) && it.box) {
+    const [x0, y0, x1, y1] = it.box;
+    u = u ? [Math.min(u[0], x0), Math.min(u[1], y0), Math.max(u[2], x1), Math.max(u[3], y1)] : [x0, y0, x1, y1];
+  }
+  return u && [u[0] - 8, u[1] - 8, u[2] + 8, u[3] + 8];
+})();
 let profile = { format: null, colours: null, motion: null, cuts_at_s: [], contact_sheet: "(text only: not filmed)" };
 if (!TEXT) {
-  const pr = spawnSync(py, ["-I", path.join(root, "tools/video-profile.py"), video, "--out", dir], { encoding: "utf8" });
+  const pr = spawnSync(py, ["-I", path.join(root, "tools/video-profile.py"), video, "--out", dir, ...(capBox ? ["--mask", capBox.join(",")] : [])], { encoding: "utf8" });
   if (pr.status !== 0) { console.log(pr.stdout, pr.stderr); process.exit(1); }
   profile = Object.values(JSON.parse(fs.readFileSync(path.join(dir, "profile.json"), "utf8")))[0];
 }
-const audit = fs.existsSync(auditFile) ? JSON.parse(fs.readFileSync(auditFile, "utf8")) : null;
 const source = [page, ...fs.readdirSync(path.dirname(page)).filter((f) => /\.(js|mjs|css)$/.test(f) && !/^(timeline|render|make)\.m?js$/.test(f)).map((f) => path.join(path.dirname(page), f))]
   .filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
 
@@ -250,7 +261,20 @@ else {
   for (const s of scenes) md += `- **${s.at.toFixed(1)} s**: ${s.text.length ? s.text.map((t) => `“${short(t, 140)}”`).join(" / ") : "(no sentences)"}\n`;
 }
 md += TEXT ? "\n## Motion\n\nNot filmed (--text): format, motion and the default checklist weren't checked.\n" : `\n## Motion\n\n${m.scenes} scenes (median ${m.median_scene_s} s), ${profile.cuts_at_s.length} cuts; still ${(m.still_share * 100).toFixed(0)}% of frames, large motion ${(m.large_motion_share * 100).toFixed(0)}%; ${m.holds_over_1s} holds over 1 s (${m.hold_seconds_total} s, longest ${m.longest_hold_s} s).\n`;
-const still = !TEXT && m.still_share > 0.6;
+// Beats where nothing moves outside the captions. A picture holding still while a caption is read is fine, and the
+// share of still frames mostly measured that reading time (the epistasis videos: 75-77%, every one dismissed); a beat
+// in which nothing moves at all is a slide (2026-12-30: "make it so that the animations are actually animations, not
+// pictures"). Pages with no story fall back to the share of still frames.
+const beatsS = audit?.story?.beats || [], perFrame = m.per_frame_changed_outside || [], vfps = f?.fps || fps;
+const stillBeats = [];
+if (!TEXT && perFrame.length && beatsS.length) beatsS.forEach((b, i) => {
+  const from = Math.max(0, b.at - 0.4), to = b.end ?? beatsS[i + 1]?.at ?? perFrame.length / vfps;
+  let moving = 0;
+  for (let k = Math.floor(from * vfps); k < Math.min(perFrame.length, Math.ceil(to * vfps)); k++) if (perFrame[k] >= 0.0005) moving++;
+  if (moving < vfps / 4) stillBeats.push({ at: b.at, end: to, id: b.id, say: b.say });
+});
+const still = !TEXT && !beatsS.length && m.still_share > 0.6;
+if (!TEXT && beatsS.length) md += `\nBeats where nothing moves outside the captions: ${stillBeats.length} of ${beatsS.length}${stillBeats.length ? "\n\n" + stillBeats.map((b) => `- ${b.at.toFixed(1)} s: “${short(b.say, 100)}”`).join("\n") : "."}\n`;
 // What to do about each failed check, with the helper that does it.
 const fixes = [
   ...format.filter((x) => !x[2]).map((x) => `format: ${x[0]} is ${x[1]}`),
@@ -265,6 +289,7 @@ const fixes = [
   ...waiting.map((e) => `“${short(e.text, 40)}” waits at zero for ${(e.n * (audit?.every_s || 0.5)).toFixed(1)} s from ${e.first.toFixed(1)} s: show it when it starts to count`),
   ...empty.map((e) => `${e.sheet} is on screen empty at ${e.at[0].toFixed(1)} s: let its contents ride the sheet's own fade (show them at full from the moment the sheet starts to appear), cross-fade one content into the next with Timeline.crossfade, or hand over to another sheet with Timeline.flip`),
   ...(still ? [`${(m.still_share * 100).toFixed(0)}% of frames are still: move what's on the sheets with what is said (Timeline.count, bar, flip, hinge, typed)`] : []),
+  ...(stillBeats.length ? [`nothing moves while ${stillBeats.length === 1 ? "this is" : `these ${stillBeats.length} are`} said: ${stillBeats.map((b) => `“${short(b.say, 50)}” (${b.at.toFixed(1)} s)`).join(", ")}: move what's on the sheets with what is said (Timeline.count, bar, flip, hinge, typed), or fold the caption into the beat before it`] : []),
   ...(first.length ? [] : ["frame 0 has no text: the feed shows it before anything plays"]),
   ...(plain ? plain.fails.map((f) => `plain story, ${f.beat ? `beat ${f.beat}` : f.kind === "title" ? "title" : "story"}: ${f.fix}${f.text ? ` (“${short(f.text, 60)}”)` : ""}`)
     : audit ? ["the page sets no window.__story: set window.__story = { beats: B.story } (Timeline.beats) so the plain-story check runs"] : []),
@@ -272,9 +297,9 @@ const fixes = [
 md += `\n## To fix\n\n${fixes.length ? fixes.map((x) => `- ${x}`).join("\n") : "- nothing"}\n`;
 fs.writeFileSync(path.join(dir, "report.md"), md);
 fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ format, default: { score: defScore, traits: def }, type: { sentences_under_48: smallSent, labels_under_39: smallLabel },
-  handovers: { hard_cuts_at_s: cutsAt }, clipped, hidden, outside, overlaps, waiting_at_zero: waiting, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), plain_story: plain, reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
+  handovers: { hard_cuts_at_s: cutsAt }, clipped, hidden, outside, overlaps, waiting_at_zero: waiting, empty_sheets: empty, still_over_60: still, still_beats: stillBeats, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), plain_story: plain, reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
 console.log(`\n${path.relative(process.cwd(), path.join(dir, "report.md"))}`);
 console.log((TEXT ? "  text only, not filmed · " : `  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · `) +
   (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · hidden ${hidden.length} · outside ${outside.length} · overlaps ${overlaps.length} · at zero ${waiting.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +
-  (TEXT ? "" : ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}`) + ` · plain story ${plain ? `${plain.fails.length} to fix` : "not checked"}`);
+  (TEXT ? "" : ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}${beatsS.length ? ` · still beats ${stillBeats.length}` : ""}`) + ` · plain story ${plain ? `${plain.fails.length} to fix` : "not checked"}`);
 if (fixes.length) { console.log(`  to fix (${fixes.length}):`); for (const x of fixes) console.log(`   - ${x}`); }

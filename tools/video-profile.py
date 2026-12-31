@@ -14,7 +14,7 @@ Built for C-044 (what an unguided agent's explainer video defaults to). Reads th
                 saturated mid-lightness colours as accents with their hue
 and writes a contact sheet (one frame every 2 s) for reading by eye: what moves, words on screen, type size.
 
-Usage: .venv/bin/python -I tools/video-profile.py video.mp4 [more.mp4 ...] [--out DIR]
+Usage: .venv/bin/python -I tools/video-profile.py video.mp4 [more.mp4 ...] [--out DIR] [--mask "x0,y0,x1,y1;..."]
        (needs numpy and Pillow from requirements.txt, and ffmpeg/ffprobe on PATH)
 """
 import colorsys
@@ -71,12 +71,23 @@ def frames(path, w, h, scale=1, gray=False):
     p.wait()
 
 
-def motion(path, info):
-    changed, moved, prev, ring, half = [], [], None, [], []
+def motion(path, info, mask=None):
+    """mask: boxes (x0, y0, x1, y1) in the video's pixels left out of per_frame_changed_outside, such as the captions,
+    whose own changes say nothing about whether the picture moves."""
+    changed, outside, moved, prev, ring, half, mk = [], [], [], None, [], [], None
     lag = max(1, round(info["fps"] / 2))
     for f in frames(path, info["width"], info["height"], SCALE, gray=True):
         f = f.astype(np.int16)
-        changed.append(0.0 if prev is None else float((np.abs(f - prev) > CHANGE).mean()))
+        if mk is None:
+            mk = np.zeros(f.shape, bool)
+            for x0, y0, x1, y1 in mask or []:
+                mk[max(0, int(y0 // SCALE)):int(-(-y1 // SCALE)), max(0, int(x0 // SCALE)):int(-(-x1 // SCALE))] = True
+        if prev is None:
+            changed.append(0.0); outside.append(0.0)
+        else:
+            d = np.abs(f - prev) > CHANGE
+            changed.append(float(d.mean()))
+            outside.append(float(d[~mk].mean()) if (~mk).any() else 0.0)
         # moved: the share of what is drawn that jumps by more than MOVE between two frames. A fade changes every drawn
         # pixel a little each frame and stays under it; a sheet or text sliding takes pixels from ground to ink at once,
         # even when the sheet is the ground's colour and so changes few pixels of the whole frame (C-045).
@@ -123,7 +134,8 @@ def motion(path, info):
             "holds_over_1s": len(holds), "hold_seconds_total": round(sum(holds), 2),
             "longest_hold_s": max(holds, default=0),
             "per_second_changed_share": [round(float(np.mean(changed[i:i + int(fps)])), 4)
-                                         for i in range(0, n, int(fps))]}
+                                         for i in range(0, n, int(fps))],
+            "per_frame_changed_outside": [round(x, 4) for x in outside]}
 
 
 def colours(path, info):
@@ -187,6 +199,11 @@ def main(argv):
         i = argv.index("--out")
         out_dir = pathlib.Path(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
+    mask = None
+    if "--mask" in argv:   # "x0,y0,x1,y1;x0,y0,x1,y1": boxes left out of per_frame_changed_outside
+        i = argv.index("--mask")
+        mask = [tuple(float(v) for v in b.split(",")) for b in argv[i + 1].split(";") if b]
+        argv = argv[:i] + argv[i + 2:]
     results = {}
     for v in argv:
         v = pathlib.Path(v)
@@ -195,7 +212,7 @@ def main(argv):
         bounds = [0.0] + c + [info["duration_s"]]
         shots = [round(b - a, 2) for a, b in zip(bounds, bounds[1:])]
         r = {"format": info, "cuts_at_s": c, "shots": len(shots), "median_shot_s": float(np.median(shots)),
-             "motion": motion(v, info), "colours": colours(v, info)}
+             "motion": motion(v, info, mask), "colours": colours(v, info)}
         d = out_dir or v.parent
         d.mkdir(parents=True, exist_ok=True)
         r["contact_sheet"] = sheet(v, info, d / f"{v.parent.name}-{v.stem}-sheet.png")

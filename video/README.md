@@ -68,8 +68,8 @@ limits kept. `make.mjs` runs that skill's check on `window.__story`, on every la
 (the tab, h1, #title), and lists each failure in To fix (2026-12-31: a video that passed every other check here was
 unreadable outside the field; later the same day its teaser title and a list of counted fragments read as machine
 writing). The title states the finding and stays up for its reading time (`OPEN = readFor(TITLE)`, as the template
-does). Before filming, read the script against agentic-crafter's writing brain for what no check sees: one name per
-thing, old information before new.
+does). When a reader says the script is confusing or reads as machine writing, revise it against agentic-crafter's
+writing brain for what no check sees (one name per thing, old information before new); don't draft with it.
 
 When one content on a sheet hands over to the next, fade them as exact complements (`Timeline.crossfade(u)` gives
 `[out, in]`); two separate fades meet near a quarter each and leave the sheet empty for a moment.
@@ -82,7 +82,10 @@ empty, a picture that doesn't match its caption.
 Then check the text without filming: `node video/make.mjs <page.html> --text` draws only the moments the audit samples
 (every half second) and runs every check on the text and the story (type size, reading time, clipped, hidden, outside
 the frame, overlapping, waiting at zero, empty sheets, plain story) in well under a minute, against about twelve for a
-200-second film. Film once it reports nothing to fix; the film adds format, motion and stillness.
+200-second film. Film once it reports nothing to fix; the film adds format, motion and the beats where nothing
+moves: each beat in which nothing outside the captions moves for a quarter of a second is named by its caption, since
+a beat like that is a slide. The share of still frames is still reported, but only judged for a page with no story:
+it mostly measured the time captions are read.
 
 `make.mjs` writes, beside the page (or in `--out`): `video.mp4` (1080×1350, 30 fps, H.264 in yuv420p, no audio),
 `video.audit.json` (the text on screen every half second), `profile.json` and a contact sheet (from
