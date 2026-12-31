@@ -22,6 +22,7 @@
 // video's own page, not from a separate screenshot script.
 // window.__story = { beats: [{ say, at, role, defines }], terms } is the narration as beats (Timeline.beats returns it as
 // B.story); it goes into the audit, and video/make.mjs checks it with patternbook's plain-story skill.
+// --audit-only records the audit without filming (video/make.mjs --text).
 // --audit S records the text on screen every S seconds (what it says, its size in pixels, how visible it is) to
 // <out>.audit.json; video/make.mjs turns that into the type-size and reading-time checks. 0 turns it off.
 import fs from "node:fs";
@@ -110,14 +111,23 @@ const AUDIT = `(() => {
       l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, outside: false, covered: true };
     it.px.push(Math.round(px)); it.opacity = Math.max(it.opacity, Math.round(o * 100) / 100);
     it.l = Math.min(it.l, box.left); it.t = Math.min(it.t, box.top); it.r = Math.max(it.r, box.right); it.b = Math.max(it.b, box.bottom);
+    // its lines, for overlaps: one box round a two-line sentence also covers the gap at the end of its first line
+    it.lines = it.lines || []; for (const q of r.getClientRects()) if (q.width >= 1 && it.lines.length < 16) it.lines.push([Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)]);
     // partly outside the frame (a caption too long for its bar, a label pushed off the edge)
     if (box.top < -2 || box.bottom > innerHeight + 2 || box.left < -2 || box.right > innerWidth + 2) it.outside = true;
     // on top where it is drawn? The element at the middle of its visible part should be it, or inside it
     const cx = (Math.max(box.left, 0) + Math.min(box.right, innerWidth)) / 2, cy = (Math.max(box.top, 0) + Math.min(box.bottom, innerHeight)) / 2;
-    const hit = document.elementFromPoint(cx, cy);
-    if (hit && (el.contains(hit) || hit.contains(el))) it.covered = false;
-    // under another text (two labels on top of each other), not under a sheet: the covering block has text of its own
-    else if (hit) { const hb = blockOf(hit); it.underText = [...hb.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()); }
+    // Everything stacked at that point, top first: skip what is faded out (it still answers a hit test) and what paints
+    // nothing (a see-through wrapper); the first thing left either is the text, or a box drawn over it, or another text.
+    const paints = (h) => h instanceof HTMLCanvasElement || h instanceof HTMLImageElement || h instanceof HTMLVideoElement || h instanceof SVGSVGElement ||
+      getComputedStyle(h).backgroundImage !== "none" || !/^(transparent|rgba\\(.*,\\s*0\\))$/.test(getComputedStyle(h).backgroundColor);
+    const ownText = (h) => [...h.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+    for (const h of document.elementsFromPoint(cx, cy)) {
+      if (h === el || el.contains(h) || h.contains(el)) { it.covered = false; break; }
+      if (shown(h) < 0.05) continue;
+      if (paints(h)) { it.underText = false; break; }
+      if (ownText(blockOf(h))) { it.underText = true; break; }
+    }
     // cut off by a box smaller than the frame that hides its overflow (a sheet): the frame's own edge is not counted
     for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
       const cs = getComputedStyle(e);
@@ -129,7 +139,7 @@ const AUDIT = `(() => {
     items.set(b, it);
   }
   return [...items.values()].map((it) => ({ text: it.text, px: Math.min(...it.px), opacity: it.opacity, top: it.top, clipped: it.clipped,
-    box: [Math.round(it.l), Math.round(it.t), Math.round(it.r), Math.round(it.b)], outside: it.outside, covered: it.covered, underText: !!it.underText }));
+    box: [Math.round(it.l), Math.round(it.t), Math.round(it.r), Math.round(it.b)], lines: it.lines, outside: it.outside, covered: it.covered, underText: !!it.underText }));
 })()`;
 
 // Sheets on screen with nothing on them: a box marked .sheet or [data-sheet], at least 2% of the frame, visible, with
@@ -187,6 +197,16 @@ if (stills) {
   await quit(0);
 }
 
+// --audit-only: draw only the moments the audit samples and record the text, no screenshots and no video (a text check
+// in about a minute instead of a film's twelve)
+if (args.includes("--audit-only")) {
+  const step = Math.max(1, Math.round((auditEvery || 0.5) * fps));
+  for (let i = 0; i < info.frames; i += step) { await evaluate(`window.__frame(${i})`); audits.push({ t: +(i / fps).toFixed(3), items: await evaluate(AUDIT), empty_sheets: await evaluate(SHEETS) }); }
+  const story = await evaluate("window.__story || null").catch(() => null);
+  fs.writeFileSync(out.replace(/\.mp4$/, "") + ".audit.json", JSON.stringify({ fps, every_s: step / fps, size: [W, H], story, samples: audits }));
+  console.log(`${audits.length} moments audited, no film (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  await quit(0);
+}
 console.log(`${info.frames} frames · ${W}×${H} @ ${fps} fps (${(info.frames / fps).toFixed(1)} s) → ${path.relative(process.cwd(), out)}`);
 const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-i", "-", "-an",
   "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",

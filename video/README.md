@@ -72,6 +72,11 @@ a still at the end of every beat (from `window.__story`) and tiles them, with `s
 caption, into `storyboard/<size>/` beside the page. It is for what no check judges: a sheet dimmed until it reads as
 empty, a picture that doesn't match its caption.
 
+Then check the text without filming: `node video/make.mjs <page.html> --text` draws only the moments the audit samples
+(every half second) and runs every check on the text and the story (type size, reading time, clipped, hidden, outside
+the frame, overlapping, waiting at zero, empty sheets, plain story) in well under a minute, against about twelve for a
+200-second film. Film once it reports nothing to fix; the film adds format, motion and stillness.
+
 `make.mjs` writes, beside the page (or in `--out`): `video.mp4` (1080×1350, 30 fps, H.264 in yuv420p, no audio),
 `video.audit.json` (the text on screen every half second), `profile.json` and a contact sheet (from
 `tools/video-profile.py`), and `report.md` / `report.json`. A 40-second page films in under two minutes on the M2 Pro

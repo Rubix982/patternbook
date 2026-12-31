@@ -62,12 +62,23 @@ if (r.status === 0) {
   expect("labels apart are not", !rep.overlaps.some((e) => [e.a, e.b].includes("the logit")));
   expect("a number waiting at zero for 3 s is reported", has(rep.waiting_at_zero, "0%"));
   expect("a counter that starts after 1 s is not", !has(rep.waiting_at_zero, "0 of 50"));
+  expect("text under an element faded to nothing is not reported hidden", !has(rep.hidden, "seen under a ghost"));
+  expect("text under a see-through wrapper is not reported hidden", !has(rep.hidden, "seen under a wrapper"));
+  expect("a word set apart on a sentence's second line is not an overlap", !rep.overlaps.some((e) => [e.a, e.b].some((x) => x.startsWith("A sentence long"))));
   const pf = rep.plain_story?.fails || [];
   expect("plain story: a field word on screen before the story explains it is reported", pf.some((f) => f.kind === "term" && f.term === "logit"));
   expect("plain story: no main point and no limits are reported", ["turn", "limits"].every((r) => pf.some((f) => f.kind === "roles" && f.term === r)));
   expect("plain story: an opening marked why is not", !pf.some((f) => f.term === "why"));
   expect("plain story: its failures are in To fix", rep.to_fix.some((x) => x.startsWith("plain story")));
   expect("every fault has a line in To fix", rep.to_fix.length >= 5);
+}
+// --text: the same text checks without filming, quicker
+{
+  const tout = path.join(out, "text"), t1 = Date.now();
+  const rt = spawnSync("node", [path.join(video, "make.mjs"), path.join(here, "faults.html"), "--out", tout, "--secs", "5-7", "--text"], { encoding: "utf8" });
+  const rep = rt.status === 0 ? JSON.parse(fs.readFileSync(path.join(tout, "report.json"), "utf8")) : null;
+  expect("make.mjs --text runs the text checks without a film", rep && !fs.existsSync(path.join(tout, "video.mp4")) && rep.hidden.some((e) => e.text === "hidden label") && rep.to_fix.some((x) => x.startsWith("plain story")));
+  console.log(`        (--text took ${((Date.now() - t1) / 1000).toFixed(0)} s)`);
 }
 // The engines: three.js through lib/scene3d.js, and CSS / Web Animations put at the video's time by film().
 const eo = path.join(out, "engines.mp4");

@@ -25,6 +25,12 @@ html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#0c0e13
 <div style="position:absolute;left:60px;top:470px">first label</div><div style="position:absolute;left:80px;top:488px">second label</div>
 <div style="position:absolute;left:60px;top:1325px">spills below the frame</div>
 <div id="zero" style="position:absolute;left:640px;top:20px"></div>
+<!-- fine, and once reported by mistake (2026-12-31): a text under an element faded to nothing (it still answers a hit
+     test), a text under a see-through wrapper, and a word set apart at the end of a sentence's second line -->
+<div style="position:absolute;left:640px;top:380px">seen under a ghost</div>
+<div style="position:absolute;left:620px;top:360px;width:440px;height:90px;opacity:0"><div style="visibility:visible;height:100%;background:#123">x</div></div>
+<div style="position:absolute;left:60px;top:390px">seen under a wrapper</div><div style="position:absolute;left:40px;top:370px;width:560px;height:100px"></div>
+<p style="position:absolute;left:60px;top:1150px;width:600px;margin:0;font-size:48px">A sentence long enough to wrap onto a second <span style="display:inline-block">line</span></p>
 <script src="../lib/timeline.js"></script>
 <script>
 const { place, show, captions, glide, ramp, $ } = Timeline;

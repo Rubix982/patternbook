@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--shown PX] [--skip-render]
+// node video/make.mjs <page.html> [--out DIR] [--size 1080x1350] [--fps 30] [--secs 30-45] [--shown PX] [--skip-render] [--text]
+// --text runs every check on the text and the story in about a minute without filming; film once they pass.
 //
 // One command from a scene page to a checked video: films the page (video/render.mjs, with the text audit), measures
 // the video (tools/video-profile.py), and writes DIR/report.md and DIR/report.json with every check this library
@@ -63,14 +64,19 @@ const [minS, maxS] = flag("secs", "30-45").split("-").map(Number);
 const video = path.join(dir, "video.mp4"), auditFile = path.join(dir, "video.audit.json");
 fs.mkdirSync(dir, { recursive: true });
 
+// --text: every check on the text and the story, without filming (format, motion and the default checklist need the film)
+const TEXT = args.includes("--text");
 if (!args.includes("--skip-render")) {
-  const r = spawnSync("node", [path.join(here, "render.mjs"), page, "--size", size, "--fps", String(fps), "--out", video, "--audit", "0.5"], { stdio: "inherit" });
+  const r = spawnSync("node", [path.join(here, "render.mjs"), page, "--size", size, "--fps", String(fps), "--out", video, "--audit", "0.5", ...(TEXT ? ["--audit-only"] : [])], { stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status || 1);
 }
 const py = fs.existsSync(path.join(root, ".venv/bin/python")) ? path.join(root, ".venv/bin/python") : "python3";
-const pr = spawnSync(py, ["-I", path.join(root, "tools/video-profile.py"), video, "--out", dir], { encoding: "utf8" });
-if (pr.status !== 0) { console.log(pr.stdout, pr.stderr); process.exit(1); }
-const profile = Object.values(JSON.parse(fs.readFileSync(path.join(dir, "profile.json"), "utf8")))[0];
+let profile = { format: null, colours: null, motion: null, cuts_at_s: [], contact_sheet: "(text only: not filmed)" };
+if (!TEXT) {
+  const pr = spawnSync(py, ["-I", path.join(root, "tools/video-profile.py"), video, "--out", dir], { encoding: "utf8" });
+  if (pr.status !== 0) { console.log(pr.stdout, pr.stderr); process.exit(1); }
+  profile = Object.values(JSON.parse(fs.readFileSync(path.join(dir, "profile.json"), "utf8")))[0];
+}
 const audit = fs.existsSync(auditFile) ? JSON.parse(fs.readFileSync(auditFile, "utf8")) : null;
 const source = [page, ...fs.readdirSync(path.dirname(page)).filter((f) => /\.(js|mjs|css)$/.test(f) && !/^(timeline|render|make)\.m?js$/.test(f)).map((f) => path.join(path.dirname(page), f))]
   .filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
@@ -88,7 +94,7 @@ const hexes = [...new Set((source.match(/#[0-9a-fA-F]{6}\b/g) || []).map((h) => 
 
 // ---- format ----
 const f = profile.format;
-const format = [
+const format = !f ? [] : [
   ["size", `${f.width}×${f.height}`, f.width === W && f.height === H],
   ["frame rate", `${f.fps} fps`, Math.abs(f.fps - fps) < 0.01],
   ["codec", `${f.codec} ${f.pix_fmt}`, f.codec === "h264" && f.pix_fmt === "yuv420p"],
@@ -103,8 +109,8 @@ const upper = (/text-transform:\s*uppercase/.test(source) && /letter-spacing/.te
 // Fade-and-rise: a vertical offset that shrinks while the opacity grows (translateY in CSS, or a "rise" on a canvas).
 const rises = /translateY|\brise\b|fadeRise|riseIn/.test(source);
 const cubic = /Math\.pow\(\s*1\s*-\s*\w+\s*,\s*3\s*\)|4\s*\*\s*(\w)\s*\*\s*\1\s*\*\s*\1|cubic-bezier|ease-out|ease-in-out|cubicOut\(|cubicInOut\(/.test(source);
-const c = profile.colours, m = profile.motion;
-const def = [
+const c = profile.colours, m = profile.motion || { scene_changes_at_s: [], still_share: 0, scenes: 0, median_scene_s: 0, large_motion_share: 0, holds_over_1s: 0, hold_seconds_total: 0, longest_hold_s: 0 };
+const def = !c ? [] : [
   ["near-black blue-green ground", `${c.ground} (hue ${c.ground_hue}°, light ${c.ground_light})`,
     c.ground_light < 0.16 && c.ground_sat > 0.08 && c.ground_hue >= 150 && c.ground_hue <= 235],
   ["warm off-white text", hexes.filter((h) => { const x = hls(h); return x.l > 0.82 && x.h >= 25 && x.h <= 55 && x.s > 0.08 && x.s < 0.7; }).join(" ") || "none in the source",
@@ -165,10 +171,13 @@ const outside = [...outCount.values()].filter((e) => e.n >= 3);
 const pairs = new Map();
 for (const smp of audit?.samples || []) {
   const vis = smp.items.filter((it) => it.box && it.opacity >= 0.6 && (!it.covered || it.underText));   // not text behind a sheet
+  const area = (r) => Math.max(0, r[2] - r[0]) * Math.max(0, r[3] - r[1]);
+  const meet = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
   for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
-    const [a, b] = [vis[i].box, vis[j].box], w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
-    const small = Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
-    if (w <= 0 || h <= 0 || w * h < 0.2 * small) continue;
+    const A = vis[i].lines?.length ? vis[i].lines : [vis[i].box], B = vis[j].lines?.length ? vis[j].lines : [vis[j].box];   // line by line
+    const both = A.reduce((s, a) => s + B.reduce((t, b) => t + meet(a, b), 0), 0);
+    const small = Math.min(A.reduce((s, a) => s + area(a), 0), B.reduce((s, b) => s + area(b), 0));
+    if (both < 0.2 * small) continue;
     const key = [shape(vis[i].text), shape(vis[j].text)].sort().join(" | ");
     const e = pairs.get(key) || { a: vis[i].text, b: vis[j].text, n: 0, first: smp.t }; e.n += 1; pairs.set(key, e);
   }
@@ -238,8 +247,8 @@ else {
   md += `## Scenes, to read for what a script can't judge\n\nDoes the first scene say what was found and why? Is every term defined where it first appears?\n\n`;
   for (const s of scenes) md += `- **${s.at.toFixed(1)} s**: ${s.text.length ? s.text.map((t) => `“${short(t, 140)}”`).join(" / ") : "(no sentences)"}\n`;
 }
-md += `\n## Motion\n\n${m.scenes} scenes (median ${m.median_scene_s} s), ${profile.cuts_at_s.length} cuts; still ${(m.still_share * 100).toFixed(0)}% of frames, large motion ${(m.large_motion_share * 100).toFixed(0)}%; ${m.holds_over_1s} holds over 1 s (${m.hold_seconds_total} s, longest ${m.longest_hold_s} s).\n`;
-const still = m.still_share > 0.6;
+md += TEXT ? "\n## Motion\n\nNot filmed (--text): format, motion and the default checklist weren't checked.\n" : `\n## Motion\n\n${m.scenes} scenes (median ${m.median_scene_s} s), ${profile.cuts_at_s.length} cuts; still ${(m.still_share * 100).toFixed(0)}% of frames, large motion ${(m.large_motion_share * 100).toFixed(0)}%; ${m.holds_over_1s} holds over 1 s (${m.hold_seconds_total} s, longest ${m.longest_hold_s} s).\n`;
+const still = !TEXT && m.still_share > 0.6;
 // What to do about each failed check, with the helper that does it.
 const fixes = [
   ...format.filter((x) => !x[2]).map((x) => `format: ${x[0]} is ${x[1]}`),
@@ -263,7 +272,7 @@ fs.writeFileSync(path.join(dir, "report.md"), md);
 fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ format, default: { score: defScore, traits: def }, type: { sentences_under_48: smallSent, labels_under_39: smallLabel },
   handovers: { hard_cuts_at_s: cutsAt }, clipped, hidden, outside, overlaps, waiting_at_zero: waiting, empty_sheets: empty, still_over_60: still, to_fix: fixes, story: script.map((e) => ({ t: e.first, text: e.text })), plain_story: plain, reading_time: tooShort, thumbnail: first, bottom, scenes, motion: m }, null, 1));
 console.log(`\n${path.relative(process.cwd(), path.join(dir, "report.md"))}`);
-console.log(`  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · ` +
-  (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +
-  ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}` + ` · plain story ${plain ? `${plain.fails.length} to fix` : "not checked"}`);
+console.log((TEXT ? "  text only, not filmed · " : `  format ${format.every((x) => x[2]) ? "ok" : "✗ " + format.filter((x) => !x[2]).map((x) => x[0]).join(", ")} · default ${defScore}/6 · hard cuts ${cutsAt.length} · `) +
+  (audit ? `small sentences ${smallSent.length} · small labels ${smallLabel.length} · too short ${tooShort.length} · clipped ${clipped.length} · hidden ${hidden.length} · outside ${outside.length} · overlaps ${overlaps.length} · at zero ${waiting.length} · empty sheets ${empty.length} · thumbnail ${first.length ? "has text" : "EMPTY"}` : "no text audit") +
+  (TEXT ? "" : ` · still ${(m.still_share * 100).toFixed(0)}%${still ? " (over 60%)" : ""}`) + ` · plain story ${plain ? `${plain.fails.length} to fix` : "not checked"}`);
 if (fixes.length) { console.log(`  to fix (${fixes.length}):`); for (const x of fixes) console.log(`   - ${x}`); }
